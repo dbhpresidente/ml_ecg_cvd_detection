@@ -1,0 +1,127 @@
+
+%% ---------------------------- Copyright page ------------------------------ %%
+%% Comment the next line if you don't want the copyright page included.
+\makecopyrightpage
+
+%% -------------------------------- Title page ------------------------------ %%
+%\maketitlepage
+
+%% -------------------------------- Dedication ------------------------------ %%
+% \begin{dedication}
+% \centering To my parents.
+% \end{dedication}
+
+% % -------------------------------- Biography ------------------------------- %%
+% \begin{biography}
+% The author was born in a small town \ldots
+% \end{biography}
+
+
+
+\newpage
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=18cm]{CartaCesion_cropped.pdf}
+\end{figure}
+
+
+\newpage
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=18cm]{SIP-14_cropped.pdf}
+\end{figure}
+
+
+%% ------------------------------ Abstract ---------------------------------- %%
+\begin{resumen}
+Las enfermedades cardiovasculares representan un grupo de trastornos del corazón y los vasos sanguíneos que constituyen una de las principales causas de muerte a nivel mundial, según datos de la Organización Mundial de la Salud.
+
+En esta tesis, se propuso aprovechar los avances tecnológicos y la digitalización de variables en los electrocardiogramas para utilizar técnicas de ciencia de datos e inteligencia artificial. El objetivo era brindar apoyo a la toma de decisiones clínicas en el diagnóstico de enfermedades cardiovasculares.
+
+La investigación se centró en identificar las variables clave relacionadas con el comportamiento del electrocardiograma, así como en explorar diferentes bases de datos y métodos para la interpretación de los electrocardiogramas. La base de datos utilizada en este estudio contenía 549 registros de 290 sujetos, cuyas edades oscilaban entre 17 y 87 años (con una media de 57.2). Del total de sujetos, 209 eran hombres con una edad media de 55.5, mientras que 81 eran mujeres con una edad media de 61.6. Las edades de una mujer y 14 hombres no fueron registradas. Los sujetos tenían diagnósticos que incluían infarto de miocardio, miocardiopatía/insuficiencia cardíaca, bloqueo de rama, arritmia, hipertrofia miocárdica, enfermedad cardíaca valvular, miocardiopatía, así como casos sin ninguna afección de salud.
+
+Se desarrolló un algoritmo para identificar puntos relevantes a partir de los datos mediante cortes estadísticos. Además, se aplicó ingeniería de variables para obtener la vectorización del electrocardiograma, es decir, el mapeo de la señal eléctrica del corazón y las variables discretas del paciente en un espacio de características multidimensional ( $\mathbb{R}^n$). Este conjunto de datos se utilizó para entrenar el modelo de clasificación.
+
+Por último, se emplearon técnicas de explicación de características, que permiten comprender las razones detrás de las decisiones tomadas por el modelo con respecto a las variables relevantes. Estas herramientas analíticas resultan útiles para los médicos al respaldar el diagnóstico de enfermedades cardiovasculares basado en algoritmos de aprendizaje automático.
+
+\end{resumen}
+
+
+
+\begin{abstract}
+Cardiovascular diseases encompass a group of heart and blood vessel disorders and stand as one of the leading causes of death worldwide, as per data from the World Health Organization.
+
+This thesis aimed to harness technological advancements and the digitization of variables in electrocardiograms for data analysis using the principles of data science and artificial intelligence. The objective was to support clinical decision-making in the diagnosis of cardiovascular diseases.
+
+The research focused on identifying key variables related to electrocardiogram behavior and exploring different databases and methods for electrocardiogram interpretation. The analyzed database consisted of 549 records from 290 subjects, ranging in age from 17 to 87 years (mean: 57.2). Of these subjects, 209 were males with a mean age of 55.5, while 81 were females with a mean age of 61.6. The ages of one woman and 14 men were not recorded. The subjects were diagnosed with conditions including myocardial infarction, cardiomyopathy/heart failure, bundle branch block, arrhythmia, myocardial hypertrophy, valvular heart disease, cardiomyopathy, and cases with no known health issues.
+
+An algorithm was designed to identify significant points through statistical thresholds applied to the data. Variable engineering techniques were employed to obtain the vectorization of the electrocardiogram, mapping the electrical signal of the heart together with discrete patient variables into an n-dimensional feature space ($\mathbb{R}^n$). This dataset was then used to train the classification model.
+
+Lastly, feature explanation techniques were utilized, providing insights into the reasons behind the model's decision-making regarding relevant variables. These analytical tools offer valuable support to physicians in the diagnosis of cardiovascular diseases based on machine learning algorithms.
+
+\end{abstract}
+
+
+
+%% ----------------------------- Acknowledgements --------------------------- %%
+
+%\begin{acknowledgements}
+%Thanks to family, advisor, committee, office friends, etc. ...
+%\end{acknowledgements}
+
+\begin{acknowledgements}
+Agradezco primeramente a \textbf{Dios}, a \textbf{Cristo} y al \textbf{Apóstol de Jesucristo Naasón Joaquín García}. Por estar conmigo siempre y motivar a superarme, siendo los pilares de mi esencia y al enseñarme a ser un buen cristiano para Dios y un buen ciudadano para el mundo.
+\begin{flushright}
+\textit{
+ `` ... nuevas son tus misericordias cada día; la gratitud es la primera lección que aprendemos para adorarte; tu pueblo crece en conocimiento y reconocimiento. ¡Soy feliz!, ¡Gracias Cristo! ¡Soy Feliz!, ¡Gracias Dios eterno! ... "} 
+ \\
+ \textbf{Naasón Joaquín García }
+ \\
+ 10 de Mayo de 2018\\ Guadalajara, Jalisco. México
+ 
+
+\end{flushright}
+
+A mi primo \textbf{Abisaí Alejandro Barrera Ángeles} por sembrar el amor a la ciencia y siempre confiar en mi.
+\\
+\\
+A mis padres y hermanos por brindarme todo su apoyo en todo momento. (\textbf{Rubén Barrera Millán}, \textbf{Griselda Hernández Méndez}, \textbf{Betzabe Barrera Hernández}, \textbf{Rubén Barrera Hernández} y \textbf{Pablo Barrera Hernández}). Hago extensivo mi agradecimiento a los miembros de mi \textbf{familia}.
+\\
+\\
+A los doctores que me guiaron y apoyaron en el desarrollo de este proyecto:
+\begin{itemize}
+    \item \textbf{Dr. Ricardo García Salcedo}
+    \item \textbf{Dr. Isidro Gómez Vargas  }
+    \item \textbf{Dr. Teodoro Rivera Montalvo }
+    \item \textbf{Dr. Carlos Israel Aguirre Vélez  }
+\end{itemize}
+
+\\
+A todos mis \textbf{profesores y compañeros} del posgrado, de quienes aprendí demasiado y compartí gratas experiencias académicas.
+
+\\
+\\
+Finalmente, a todas mis \textbf{hermanos y amigos} que me han motivado a través de algún consejo o ejemplo.
+
+\end{acknowledgements}
+
+
+\thesistableofcontents
+
+\thesislistoftables
+
+\thesislistoffigures
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Acronym definitions
+%\newacronym{NP}{nanoparticles}
+%\newacronym{MRI}{magnetic resonance imaging}
+%\newacronym{MHT}{magnetic hyperthermia}
+%\newacronym{fcc}{face-centered cubic}
+%\newacronym{NP}{nanoparticles}
+%\newacronym{$H_C$}{coercive field}
+%\newacronym{$T_B$}{blocking temperature}
+%\newacronym{NP}{nanoparticles}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+

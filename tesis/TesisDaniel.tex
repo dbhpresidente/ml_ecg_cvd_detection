@@ -1,0 +1,193 @@
+\documentclass[12pt,          % font size: 11pt or 12pt
+               phd,           % degree:    ms or phd
+               onehalfspacing % spacing: onehalfspacing or doublespacing
+               ]{ncsuthesis}
+
+%%----------------------------------------------------------------------------%%
+%%------------------------------ Import Packages -----------------------------%%
+%%----------------------------------------------------------------------------%%
+
+\usepackage{booktabs}  % professionally typeset tables
+\usepackage{amsmath}
+\usepackage{textcomp}  % better copyright sign, among other things
+\usepackage[table]{xcolor}
+\usepackage{lipsum}    % filler text
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{float}
+\usepackage{appendix}
+\usepackage{comment}
+\usepackage{cite}
+
+%Import the natbib package and sets a bibliography and citation styles
+\usepackage{natbib,stfloats}
+\bibliographystyle{agsm}
+\setcitestyle{authoryear,open={(},close={)}}
+
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{titlecaps, stringstrings}
+\usepackage{float}
+\usepackage{lscape}
+
+\usepackage{longtable}
+\usepackage{tabu}
+
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{ulem}
+\usepackage{sidecap}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\bea}{\begin{eqnarray}}
+\newcommand{\eea}{\end{eqnarray}}
+\newcommand{\bee}{\begin{enumerate}}
+\newcommand{\eee}{\end{enumerate}}
+
+\newcommand{\aqui}{\textcolor{red}{{\\ \Large -- here -- \\}}}
+\newcommand{\rgs}[1]{\textcolor{red}{(RGS: #1)}}
+\newcommand{\isidro}[1]{\textcolor{blue}{(Isidro: #1)}}
+\newcommand{\dbh}[1]{\textcolor{cyan}{(dbh: #1)}}
+
+\renewcommand{\chaptername}{Capítulo}
+\renewcommand{\appendixname}{Apéndice}
+\renewcommand{\tablename}{Tabla}
+
+\renewcommand{\listfigurename}{Índice de Figuras}
+\def\figurename{Figura}
+\renewcommand{\listtablename}{Índice de Tablas}
+
+\setlength{\arrayrulewidth}{0.5mm}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.3}
+
+%%----------------------------------------------------------------------------%%
+%%---------------------------- Formatting Options ----------------------------%%
+%%----------------------------------------------------------------------------%%
+
+\dispositionformat{\bfseries}
+
+\headingformat{\large\MakeUppercase}
+
+\frenchspacing
+
+\include{optional}
+\setlength{\headheight}{26.94345pt}
+\fancyhead[L]{\vspace{1mm}}
+
+%---------------------------------
+
+
+\begin{document}
+%%---------------------------------------------------------------------------%%
+
+%------------------------------
+
+    \begin{titlepage}
+        \thispagestyle{empty}
+        \begin{minipage}[c][0.17\textheight][c]{0.26\textwidth}
+            \begin{center}
+                \includegraphics[width=4.5cm, height=4.5cm]{IPN.jpg}
+            \end{center}
+        \end{minipage}
+        \begin{minipage}[c][0.195\textheight][t]{0.75\textwidth}
+            \begin{center}
+
+                \vspace{0.5cm}
+                \textsc{\Large Instituto Polit\'ecnico Nacional}
+                \vspace{0.1cm} \\
+                \normalsize Centro de Investigaci\'on en Ciencia Aplicada y
+                \vspace{0.1cm} \\
+                \normalsize Tecnolog\'ia Avanzada - Legaria \\[0.2cm]
+                \vspace{0.1cm}
+                \hrule height2.5pt
+                \vspace{.1cm}
+                \hrule height1pt
+                \vspace{.1cm}
+                \hrule height2.5pt
+                \vspace{.1cm}
+            \end{center}
+        \end{minipage}
+
+        \begin{minipage}[c][0.81\textheight][t]{0.25\textwidth}
+            \vspace*{5mm}
+            \begin{center}
+                \hskip2.0mm
+                \vrule width1pt height13cm
+                \vspace{5mm}
+                \hskip2pt
+                \vrule width2.5pt height13cm
+                \hskip2mm
+                \vrule width1pt height13cm \\
+                \vspace{5mm}
+                \includegraphics[height=2.5cm]{CICATA.jpg}
+            \end{center}
+        \end{minipage}
+        \begin{minipage}[c][0.81\textheight][t]{0.75\textwidth}
+            \begin{center}
+                \vspace{1cm}
+
+                {\Large\textbf{Clasificación Multi-etiqueta de Electrocardiogramas mediante Ensamble Heterogéneo de Redes Convolucionales y Modelos de Fundación para la Detección de Enfermedades Cardiovasculares}\\[.1in]}
+
+                \vspace{2cm}
+
+                \textsc{\LARGE T\hspace{1.5cm}E\hspace{1.5cm}S\hspace{1.5cm}I\hspace{1.5cm}S}\\[0.5cm]
+                \textsc{\large que para obtener el grado de:}\\[0.5cm]
+                \textsc{\large Maestría en Tecnología Avanzada}\\[0.5cm]
+                \textsc{\large presenta:}\\[1cm]
+                {\large \textbf{Daniel Barrera Hernández}}\\[2cm]
+
+                \vspace{0.5cm}
+
+                {\large\scshape Directores de Tesis:\\[0.3cm] {Dr. Ricardo García Salcedo} \\ {Dr. Isidro Gómez Vargas}}\\[.2in]
+
+                \vspace{0.5cm}
+
+                \large{Ciudad de M\'exico}{\hspace*{4cm} }{2024}
+            \end{center}
+        \end{minipage}
+    \end{titlepage}
+
+\frontmatter
+
+\newpage
+
+\include{front}
+
+%%---------------------------------------------------------------------------%%
+\mainmatter
+
+
+% Chapters
+\include{C1_intro}
+\include{C2_marcoteo}
+\include{C3_metodo}
+\include{C4_resultados}
+\include{C5_conclusion}
+
+%%---------------------------------------------------------------------------%%
+%%  Bibliography
+\bibliography{TesisDaniel}
+
+%%---------------------------------------------------------------------------%%
+% Appendices
+\restoregeometry
+\appendix
+
+\include{Apendice1}
+
+\restoregeometry
+
+%%---------------------------------------------------------------------------%%
+\backmatter
+
+\end{document}

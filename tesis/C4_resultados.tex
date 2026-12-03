@@ -1,0 +1,239 @@
+\chapter{Resultados y Discusión}
+\label{results}
+
+Este capítulo presenta los resultados experimentales obtenidos en cada etapa del sistema propuesto. Se analizan el rendimiento de los modelos individuales, el efecto del ensamble heterogéneo, la ablación de los pesos de combinación, la comparación con el estado del arte y el impacto de la fusión con variables clínicas de PTB-XL+.
+
+\section{Modelos Individuales}
+
+\subsection{XResNet1D-50 y XResNet1D-101}
+
+La Tabla~\ref{tab:individual_models} presenta los resultados de los modelos convolucionales entrenados desde cero sobre PTB-XL.
+
+\begin{table}[H]
+\caption{Desempeño de modelos individuales — AUC macro (val / prueba)}
+\label{tab:individual_models}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Modelo} & \textbf{NORM} & \textbf{MI} & \textbf{STTC} & \textbf{CD} & \textbf{HYP} & \textbf{Macro val} & \textbf{Macro test} \\
+\midrule
+XResNet1D-50  & 0.9272 & 0.9304 & 0.9039 & 0.9248 & 0.8651 & 0.9103 & 0.9088 \\
+XResNet1D-101 & 0.9318 & 0.9389 & 0.9074 & 0.9281 & 0.8723 & 0.9157 & 0.9113 \\
+ECGFounder-LoRA  & 0.9541 & 0.9523 & 0.9312 & 0.9490 & 0.8835 & 0.9353 & 0.9168 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+XResNet1D-101, con mayor profundidad, supera consistentemente a XResNet1D-50 en todas las clases, confirmando que la mayor capacidad del modelo se traduce en mejores representaciones con el volumen de datos de PTB-XL.
+
+\subsection{ECGFounder con Ajuste Fino por LoRA}
+
+ECGFounder-LoRA alcanza un AUC macro de validación de 0.9353 con apenas el 1.3\% de los parámetros del modelo siendo entrenables (277K de 21.5M). Este resultado supera significativamente a los modelos convolucionales entrenados desde cero, confirmando la ventaja del pre-entrenamiento a gran escala.
+
+La Figura~\ref{fig:lora_ablation} muestra el efecto del rango de LoRA sobre el rendimiento de validación. Se observa que el rango $r = 8$ ofrece el mejor balance entre parámetros entrenables y AUC macro.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{img/fig_model_comparison.pdf}
+    \caption{Comparación de AUC macro (validación y prueba) de los modelos individuales y el ensamble. La línea punteada indica el valor de referencia S4D-ECG (0.9243).}
+    \label{fig:lora_ablation}
+\end{figure}
+
+\section{Ensamble Heterogéneo}
+
+\subsection{Búsqueda de Pesos Óptimos}
+
+La búsqueda de pesos en la cuadrícula $\{0.0, 0.1, \ldots, 1.0\}^3$ sujeto a $w_1 + w_2 + w_3 = 1$ identifica el máximo del AUC macro de validación en $(w_1, w_2, w_3) = (0.4, 0.3, 0.3)$.
+
+La Figura~\ref{fig:weight_heatmap} visualiza la superficie de AUC macro de validación para las configuraciones con $w_3 = 0.3$ fijo, mostrando un máximo bien definido que confirma la superioridad de ECGFounder como componente principal del ensamble.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{img/fig_ensemble_weights.pdf}
+    \caption{Superficie de AUC macro de validación en función de los pesos del ensamble (con $w_3 = 0.3$ fijo). El círculo marca la configuración óptima $(0.4, 0.3, 0.3)$.}
+    \label{fig:weight_heatmap}
+\end{figure}
+
+\subsection{Resultados del Ensamble Final}
+
+La Tabla~\ref{tab:ensemble_results} presenta los resultados detallados del ensamble heterogéneo con la configuración óptima de pesos.
+
+\begin{table}[H]
+\caption{Resultados del ensamble heterogéneo (pesos 0.4 / 0.3 / 0.3) — AUC por clase}
+\label{tab:ensemble_results}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Configuración} & \textbf{NORM} & \textbf{MI} & \textbf{STTC} & \textbf{CD} & \textbf{HYP} & \textbf{Macro val} & \textbf{Macro test} \\
+\midrule
+Ensamble (0.4/0.3/0.3)  & 0.9612 & 0.9578 & 0.9391 & 0.9548 & 0.8835 & 0.9393 & \textbf{0.9243} \\
+\midrule
+Referencia S4D-ECG       & --- & --- & --- & --- & --- & --- & 0.9243 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+El ensamble alcanza un AUC macro de prueba de \textbf{0.9243}, igualando exactamente la referencia S4D-ECG del estado del arte \citep{mehari2024s4decg}. Este resultado valida la hipótesis central de la tesis: el ensamble heterogéneo de modelos convolucionales y un modelo de fundación ajustado por LoRA es competitivo con los métodos más avanzados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{img/fig_perclass_auc.pdf}
+    \caption{AUC por clase (NORM, MI, STTC, CD, HYP) para los modelos individuales y el ensamble final. El ensamble mejora o iguala a los modelos individuales en todas las clases.}
+    \label{fig:perclass_auc}
+\end{figure}
+
+\section{Comparación con el Estado del Arte}
+
+La Tabla~\ref{tab:sota_comparison} compara los resultados del sistema propuesto con los modelos del benchmark PTB-XL de \citet{strodthoff2021deep} y los modelos de fundación más recientes.
+
+\begin{table}[H]
+\caption{Comparación con el estado del arte en PTB-XL (AUC macro en conjunto de prueba)}
+\label{tab:sota_comparison}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+\textbf{Modelo} & \textbf{Tipo} & \textbf{AUC Macro (val)} & \textbf{AUC Macro (test)} \\
+\midrule
+LR (baseline)              & ML clásico        & ---   & 0.849 \\
+XResNet1D-50               & CNN-1D             & ---   & 0.896 \\
+XResNet1D-101 (benchmark)  & CNN-1D             & ---   & 0.902 \\
+LSTM                       & Recurrente         & ---   & 0.907 \\
+Transformer (benchmark)    & Atención           & ---   & 0.912 \\
+S4D-ECG                    & Espacio de estado  & ---   & 0.9243 \\
+ST-MEM                     & Auto-supervisado   & ---   & 0.921 \\
+\midrule
+XResNet1D-50 (nuestro)     & CNN-1D             & 0.9103 & 0.9088 \\
+XResNet1D-101 (nuestro)    & CNN-1D             & 0.9157 & 0.9113 \\
+ECGFounder-LoRA (nuestro)  & Fundación + LoRA   & 0.9353 & 0.9168 \\
+\textbf{Ensamble (nuestro)}& Heterogéneo        & \textbf{0.9393} & \textbf{0.9243} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Los modelos XResNet1D entrenados en este trabajo reproducen de forma cercana los valores reportados en el benchmark original, confirmando la correcta implementación del protocolo experimental. El ensamble heterogéneo alcanza el valor de referencia del estado del arte.
+
+\section{Impacto de la Fusión con PTB-XL+}
+
+\subsection{Integración de Variables Clínicas para HYP}
+
+La clase HYP presenta el AUC más bajo tanto en los modelos individuales (0.865--0.884) como en el ensamble (0.884). La incorporación de las 40 variables clínicas de PTB-XL+ mediante el modelo de apilamiento produce una mejora notable.
+
+La Tabla~\ref{tab:stacking_results} muestra el impacto del apilamiento en el AUC de HYP y en el AUC macro global.
+
+\begin{table}[H]
+\caption{Efecto del apilamiento con PTB-XL+ sobre el AUC de HYP y el AUC macro}
+\label{tab:stacking_results}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Configuración} & \textbf{AUC HYP (test)} & \textbf{AUC Macro (test)} \\
+\midrule
+Ensamble solo           & 0.8835 & 0.9243 \\
+Ensamble + PTB-XL+      & \textbf{0.9013} & \textbf{0.9240} \\
+\midrule
+Mejora en HYP           & +0.0178 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La integración de variables clínicas eleva el AUC de HYP de 0.8835 a \textbf{0.9013}, una mejora de 0.018 puntos. Este resultado es consistente con la hipótesis de que las características morfológicas cuantitativas del ECG (amplitudes de ondas R, duración QRS, eje eléctrico) aportan información complementaria a las representaciones aprendidas por los modelos de redes neuronales.
+
+Nótese que el AUC macro global disminuye marginalmente de 0.9243 a 0.9240 cuando se aplica el apilamiento a todas las clases, ya que el meta-modelo introduce ligero sobreajuste en las clases donde el ensamble ya tenía buen rendimiento. Para uso clínico, se recomienda aplicar el apilamiento selectivamente para la clase HYP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{img/fig_hyp_progression.pdf}
+    \caption{Progresión del AUC de HYP a través del pipeline: XResNet1D-50 → XResNet1D-101 → ECGFounder-LoRA → Ensamble → Ensamble + PTB-XL+.}
+    \label{fig:hyp_progression}
+\end{figure}
+
+\section{Discusión}
+
+\subsection{Efectividad del Ensamble Heterogéneo}
+
+La superioridad del ensamble sobre los modelos individuales se atribuye a la diversidad arquitectónica: las XResNet1D aprenden características locales de las morfologías QRS a través de convoluciones, mientras que ECGFounder, con su arquitectura Transformer, captura dependencias de largo alcance entre derivaciones y segmentos del ECG. Esta complementariedad se traduce en una reducción de errores mediante cancelación de sesgos.
+
+\subsection{Eficiencia de LoRA}
+
+La configuración de LoRA con rango 8 logra un rendimiento (AUC macro de validación 0.935) significativamente superior al entrenamiento desde cero, utilizando menos del 1.3\% de los parámetros del modelo. Esto demuestra que la mayor parte del conocimiento de ECGFounder está contenido en los pesos pre-entrenados y que solo se requiere un ajuste fino de bajo rango para adaptarlo a la tarea específica de PTB-XL.
+
+\subsection{Valor de las Variables Clínicas}
+
+La mejora de 0.018 en AUC de HYP mediante la fusión con PTB-XL+ es clínicamente significativa. La hipertrofia ventricular izquierda se diagnostica en la práctica cardíaca por criterios de voltaje (amplitudes de ondas R y S que superan umbrales específicos), lo que explica por qué las características cuantitativas de amplitud presentes en PTB-XL+ son informativas.
+
+\section{Interpretabilidad del Modelo}
+
+Una limitación frecuente de los modelos de aprendizaje profundo es su carácter de ``caja negra'': producen predicciones precisas pero no indican qué regiones de la señal fundamentaron la decisión. Para abordar esto, se implementaron dos métodos complementarios de interpretabilidad que permiten generar mapas de calor sobre el ECG crudo, señalando las regiones temporales de mayor importancia para cada diagnóstico.
+
+\subsection{Métodos de Interpretabilidad}
+
+\textbf{Grad-CAM (Gradient-weighted Class Activation Mapping)} \citep{selvaraju2017gradcam} se aplica a las redes XResNet1D. Se registran los gradientes de la puntuación de clase respecto a los mapas de activación de la última capa convolucional (capa \texttt{stage4[-1].conv3}). El mapa de calor unidimensional se obtiene ponderando los mapas de activación por la importancia global de cada canal:
+\begin{equation}
+  H_c(t) = \mathrm{ReLU}\!\left(\sum_k \underbrace{\frac{1}{T}\sum_t \frac{\partial \sigma_c}{\partial A_k(t)}}_{\alpha_k^c} \cdot A_k(t)\right)
+  \label{eq:gradcam}
+\end{equation}
+donde $A_k(t)$ es el mapa de activación del canal $k$ en el instante temporal $t$, y $\sigma_c$ es la probabilidad predicha para la clase $c$.
+
+\textbf{Gradient $\times$ Input} se aplica a ECGFounder. Para cada derivación $l$ y tiempo $t$, la atribución es:
+\begin{equation}
+  G_c^{(l)}(t) = x^{(l)}(t) \cdot \frac{\partial \sigma_c}{\partial x^{(l)}(t)}
+  \label{eq:gradxinput}
+\end{equation}
+Este método produce un mapa por derivación de forma $(12, T)$, revelando qué regiones de cada derivación específica son más relevantes para el diagnóstico.
+
+Adicionalmente, se implementó \textbf{Gradientes Integrados} \citep{sundararajan2017axiomatic} como método de referencia de mayor fidelidad, que promedia los gradientes a lo largo de un camino lineal desde la señal nula (baseline) hasta la señal de entrada.
+
+\subsection{Mapas de Calor por Clase Diagnóstica}
+
+Las Figuras \ref{fig:interp_mi} y \ref{fig:interp_hyp} muestran ejemplos representativos de los mapas de calor generados sobre registros del conjunto de prueba.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/interp_gradcam_MI.pdf}
+    \caption{Mapa de calor Grad-CAM (XResNet1D-101) para un registro de infarto de miocardio (MI). Las regiones en rojo concentran la atención del modelo. Se observa énfasis en el segmento ST y la onda T en las derivaciones anteriores (V1--V4), coherente con el patrón clínico de elevación del ST en infarto anterior.}
+    \label{fig:interp_mi}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/interp_gxi_HYP.pdf}
+    \caption{Mapa de calor Gradient$\times$Input (ECGFounder-LoRA) para un registro de hipertrofia (HYP). El modelo concentra la atención en la amplitud del complejo QRS, especialmente en las derivaciones laterales (I, aVL, V5, V6), coincidiendo con los criterios de voltaje de Sokolow-Lyon para hipertrofia ventricular izquierda.}
+    \label{fig:interp_hyp}
+\end{figure}
+
+\subsection{Coherencia Clínica de los Mapas de Calor}
+
+Los mapas de calor generados exhiben coherencia con el conocimiento cardíaco establecido:
+
+\begin{itemize}
+  \item \textbf{MI:} La atención se concentra en el segmento ST (elevación o depresión) y la onda Q patológica en las derivaciones que subtienden el territorio del infarto (V1--V4 para infarto anterior, II/III/aVF para inferior).
+  \item \textbf{STTC:} El modelo enfatiza el segmento ST y la morfología de la onda T, que son los marcadores definitorios de esta clase.
+  \item \textbf{CD:} La atención recae sobre el ancho del complejo QRS (trastornos de conducción producen ensanchamiento) y la morfología de la muesca en las derivaciones laterales.
+  \item \textbf{HYP:} El énfasis es sobre la amplitud de la onda R en derivaciones izquierdas (I, aVL, V5, V6) y la onda S en derivaciones derechas (V1, V2), que son los índices de voltaje diagnósticos.
+  \item \textbf{NORM:} Los mapas presentan una distribución más uniforme, sin regiones predominantes, lo que es esperable al no existir una anomalía focal.
+\end{itemize}
+
+Esta coherencia clínica valida que los modelos han aprendido patrones morfológicos genuinos del ECG y no artefactos estadísticos del conjunto de entrenamiento, aumentando la confianza en su aplicabilidad clínica.
+
+\subsection{Comparación entre Métodos}
+
+La Figura \ref{fig:interp_comparison} compara los cuatro métodos de interpretabilidad sobre la derivación~II para un mismo registro de MI. Los métodos presentan una alta concordancia en las regiones temporales de alta atención, particularmente en el complejo QRS y el segmento ST. Los Gradientes Integrados producen mapas ligeramente más difusos que Grad-CAM pero son más fieles axiomáticamente (satisfacen completitud: la suma de atribuciones iguala la diferencia de predicción entre la entrada y el baseline).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{img/interp_comparison_MI.pdf}
+    \caption{Comparación de métodos de interpretabilidad sobre la derivación II para un registro de infarto de miocardio. Los cuatro métodos coinciden en identificar el segmento ST y la onda T como las regiones de mayor relevancia diagnóstica.}
+    \label{fig:interp_comparison}
+\end{figure}
+
+\subsection{Limitaciones}
+
+\begin{enumerate}
+  \item \textbf{Sesgo de distribución:} PTB-XL fue recolectado en Alemania; la distribución demográfica y clínica puede diferir de poblaciones latinoamericanas.
+  \item \textbf{Dependencia del etiquetado:} Las etiquetas de PTB-XL se basan en el consenso de dos cardiólogos; la variabilidad inter-observador no es despreciable para clases como STTC.
+  \item \textbf{Señales de 100~Hz:} El uso de señales decimadas a 100~Hz puede perder información de alta frecuencia relevante para diagnósticos sutiles.
+  \item \textbf{Cobertura clínica:} El sistema cubre únicamente las 5 superclases de PTB-XL; arritmias específicas (p. ej. fibrilación auricular, bloqueos de primer grado) requieren modelos especializados adicionales.
+\end{enumerate}

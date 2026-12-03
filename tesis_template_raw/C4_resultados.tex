@@ -1,0 +1,422 @@
+\chapter{Resultados}
+\label{results}
+
+Como se puede observar en la sección anterior, los clasificadores en general obtuvieron buenas métricas de desempeño, esto se debe en gran medida a el esfuerzo que se realizó desde el tratamiento, pre-prosesamiento y transformaciones a los datos, para tener un conjunto de entrenamiento en óptimas condiciones para discriminar mejor entre los ECG normales y los que presentan alguna enfermedad; esto de la mano con la selección y reducción de variables, que a pesar de tener "menos" variables, los modelos presentan un muy buen desempeño y esto se debe también a la amplia búsqueda en el espacio de hiperparámetros, la siguiente gráfica muestra esa evolución.
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{img/models_evolution.png}
+    \caption{Evolución de los clasificadores en el espacio de hiperparámetros}
+    \end{figure}
+
+\section{Comparación entre modelos (Métricas)}
+\label{section:comparison_classifiers}
+
+En la evolución de los modelos podemos apreciar las diferentes curvas que los clasificadores van presentando, hasta llegar a una convergencia asintótica en la mayoría de los casos, sugiriendo la existencia de óptimos globales; por tal motivo la selección de los mejores modelos son los obtenidos en esa convergencia, y a continuación presentaremos la comparativa entre los mejores clasificadores.
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/benchmark_classifiers_final.png}
+    \caption{Comparativa entre los mejores clasificadores}
+    \end{figure}
+
+En general, se observa que las métricas de desempeño son buenas en todos los clasificadores, lo que nos permite observar desde varias perspectivas que estos modelos están discriminando de forma correcta, también nos dice que las probabilidades están realmente reflejando el riesgo de padecer una enfermedad o no, la evaluación también en los conjuntos de entrenamiento, test y validación nos brindan la certidumbre de la generalización del modelo y que se ha evitado el sobre ajuste. En particular, se destaca una superior en prácticamente todas las métricas en el caso del ensamble XGBoost, para el detalle numérico mostramos la siguiente tabla:
+
+\begin{table}[H]
+\caption{Métricas de desempeño de los clasificadores}
+\label{table:metrics} 
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{
+>{\columncolor[HTML]{EFEFEF}}c cccc}
+\hline
+{\color[HTML]{222222} \textbf{Modelo}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{XGBClassifier}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RandomForestClassifier}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{AdaBoostClassifier}} &
+  \cellcolor[HTML]{EFEFEF}\textbf{LogisticRegression} \\ \hline
+train\_roc              &          0.944 &                   0.921 &               0.895 &               0.888 \\
+test\_roc               &          0.908 &                   0.896 &               0.886 &               0.875 \\
+val\_roc                &          0.913 &                   0.902 &               0.892 &               0.879 \\
+precision\_0            &       0.823938 &                0.772279 &            0.760604 &            0.745263 \\
+recall\_0               &       0.875307 &                0.865018 &            0.804054 &            0.791155 \\
+f1-score\_0             &       0.848846 &                0.816022 &            0.781726 &            0.767523 \\
+support\_0              &         6512.0 &                  6512.0 &              6512.0 &              6512.0 \\
+precision\_1            &       0.907769 &                0.895705 &            0.855623 &            0.845612 \\
+recall\_1               &       0.867752 &                0.819653 &            0.821064 &            0.808795 \\
+f1-score\_1             &        0.88731 &                0.855993 &            0.837988 &            0.826794 \\
+support\_1              &         9210.0 &                  9210.0 &              9210.0 &              9210.0 \\
+precision\_accuracy     &       0.870882 &                0.838443 &            0.814019 &            0.801488 \\
+recall\_accuracy        &       0.870882 &                0.838443 &            0.814019 &            0.801488 \\
+f1-score\_accuracy      &       0.870882 &                0.838443 &            0.814019 &            0.801488 \\
+support\_accuracy       &       0.870882 &                0.838443 &            0.814019 &            0.801488 \\
+precision\_macro avg    &       0.865853 &                0.833992 &            0.808114 &            0.795437 \\
+recall\_macro avg       &        0.87153 &                0.842335 &            0.812559 &            0.799975 \\
+f1-score\_macro avg     &       0.868078 &                0.836007 &            0.809857 &            0.797159 \\
+support\_macro avg      &        15722.0 &                 15722.0 &             15722.0 &             15722.0 \\
+precision\_weighted avg &       0.873046 &                0.844582 &            0.816267 &            0.804048 \\
+recall\_weighted avg    &       0.870882 &                0.838443 &            0.814019 &            0.801488 \\
+f1-score\_weighted avg  &       0.871378 &                0.839437 &            0.814684 &            0.802244 \\
+support\_weighted avg   &        15722.0 &                 15722.0 &             15722.0 &             15722.0 \\ 
+\end{tabular}%
+}
+\end{table}
+
+Por estas razones, es seleccionado el XGBoost como el mejor modelo; a continuación presentamos el total de la hiperparametría para que pueda ser replicado:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Hiperparámetros del XGBoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Hiperparámetros} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+objective               &  binary:logistic \\
+base\_score              &              0.5 \\
+booster                 &           gbtree \\
+colsample\_bylevel       &                1 \\
+colsample\_bynode        &                1 \\
+colsample\_bytree        &                1 \\
+enable\_categorical      &            False \\
+gamma                   &                0 \\
+learning\_rate           &             0.35 \\
+max\_delta\_step          &                0 \\
+max\_depth               &                6 \\
+min\_child\_weight        &                1 \\
+n\_estimators            &               19 \\
+num\_parallel\_tree       &                1 \\
+random\_state            &                138 \\
+reg\_alpha               &                0 \\
+reg\_lambda              &                1 \\
+scale\_pos\_weight        &                1 \\
+subsample               &                1 \\
+tree\_method             &            exact \\
+algorithm               &            SAMME \\
+\bottomrule
+\end{longtable}
+
+\section{Interpretación }
+
+Con el fin de contar con un mejor entendimiento de cómo es que el modelo realiza la predicción, consideramos la importancia de las variables, que nos dice el impacto o peso que cada una aporta en general para la decisión del modelo, a mayor importancia, mayor influencia en la predicción.
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.8]{img/feat_imp.png}
+    \caption{Importancia de las variables}
+    \end{figure}
+    
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l lr}
+\caption{Importancia de las variables}
+\label{tab:my-table}\\
+\hline
+\multicolumn{1}{c}{\cellcolor[HTML]{EEEEEE}{\color[HTML]{222222} \textbf{\#}}} &
+  \multicolumn{1}{c}{\cellcolor[HTML]{EEEEEE}\textbf{Variable}} &
+  \multicolumn{1}{c}{\cellcolor[HTML]{EEEEEE}\textbf{Importancia}} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+1  &           V5\_yQ\_yT &    0.142641 \\
+2  &   bin\_V1\_yP\_yQ\_woe &    0.129461 \\
+3  &   bin\_V5\_tS\_tT\_woe &    0.111226 \\
+4  &  bin\_AVR\_yP\_yT\_woe &    0.109180 \\
+5  &   bin\_V2\_tR\_tT\_woe &    0.082092 \\
+6  &   bin\_II\_yP\_yS\_woe &    0.072866 \\
+7  &               sex\_ &    0.049009 \\
+8  &   bin\_V3\_yQ\_yR\_woe &    0.044881 \\
+9  &           V3\_yP\_yQ &    0.037643 \\
+10  &            I\_tP\_tS &    0.036167 \\
+11 &    bin\_I\_tR\_tS\_woe &    0.032620 \\
+12 &           II\_tP\_tQ &    0.031770 \\
+13 &           V5\_yQ\_yR &    0.031583 \\
+14 &  bin\_AVL\_yP\_yR\_woe &    0.031101 \\
+15 &           II\_tS\_tT &    0.029185 \\
+16 &          III\_yP\_yQ &    0.028575 \\ \hline
+\end{longtable}
+
+Intuitivamente esto nos indica la influencia que tienen las variables, lo que más afecta son diferencias en voltaje de diversas derivaciones y en puntos relativamente cercanos entre sí, en términos de tiempo. 
+
+Las diferencias respecto al punto T en tiempo, pero sobre todo en voltaje, respecto a los demás puntos proveen información importante, cabe señalar que 6 variables con la transformación WoE están dentro de las 10 mejores, esto indica que no se tiene un comportamiento lineal en ellas, sino que las zonas riesgosas se encuentran delimitadas en bines específicos de la variable. Las gráficas PDPs nos proveerán de mayor detalle de este comportamiento.
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.4]{img/pdp1.png}
+\includegraphics[scale=0.4]{img/pdp2.png} 
+\medskip
+\includegraphics[scale=0.4]{img/pdp3.png} 
+\includegraphics[scale=0.4]{img/pdp4.png} 
+\medskip
+\includegraphics[scale=0.4]{img/pdp5.png}
+\includegraphics[scale=0.4]{img/pdp6.png} 
+\medskip
+\includegraphics[scale=0.4]{img/pdp7.png}
+\includegraphics[scale=0.4]{img/pdp8.png} 
+
+\caption{Gráficas de Dependencia Parcial PDPs}
+\end{figure}     
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=.4]{img/pdp9.png} 
+\includegraphics[scale=.4]{img/pdp10.png} 
+\medskip
+\includegraphics[scale=.4]{img/pdp11.png}
+\includegraphics[scale=.4]{img/pdp12.png}
+\medskip
+\includegraphics[scale=.4]{img/pdp13.png} 
+\includegraphics[scale=.4]{img/pdp14.png} 
+\medskip
+\includegraphics[scale=.4]{img/pdp15.png} 
+\includegraphics[scale=.4]{img/pdp16.png}
+
+\caption{Gráficas de Dependencia Parcial PDPs}
+\end{figure}     
+
+En donde, si $x$ es una de las variables, entonces $\mathbf{E}[x]$ es su valor esperado o media y $\mathbf{E}[f(x)]$ es el valor esperado de la variable objetivo; el eje de las X se encuentran los valores de la variable $x$ y en Y el valor esperado de la variable objetivo dado el valor de $x$.
+
+Ahora bien, para tener una visión más amplia utilizaremos la librería de SHAP (SHapley Additive exPlanations) que es un algoritmo que nos ayuda a la explicación e interpretación de modelos de aprendizaje automático y se utiliza para aumentar la transparencia y comprensión del funcionamiento de los modelos.
+
+   \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.75]{img/shap_summary_plot.png}
+    \caption{Gráfica de interpretación global de las variables con SHAP}
+    \end{figure}
+
+Al principio parece un poco compleja esta gráfica, pero analizándola con cuidado es muy útil, en el eje Y se encuentran las variables, ordenadas por su importancia en términos de SHAP, y en el eje X nos indica si afecta positiva o negativamente a la predicción, en este caso, entre más puntos a la derecha hayan, significa que esos puntos están sumando a la probabilidad de que tenga una enfermedad cardiovascular. Ahora bien, el color rosa nos indica valores altos en la variable, mientras que el azul denota valores bajos.
+
+Por ejemplo, en el primer caso, que es la diferencia en voltaje entre los puntos Q y T de la derivación V5 del ECG; esta gráfica nos dice que a mayor diferencia entre dichas ondas, le resta puntos a la probabilidad de que tenga alguna enfermedad, en contraste que si la diferencia es pequeña nos da indicios de que es riesgoso. Caso contrario con la diferencia entre los puntos P y Q en el tiempo, de la derivación II; entre menor sea la distancia, es más sano y entre mayor sea ese periodo, más riesgoso.
+
+Cabe señalar que esta es una visión global. Cada caso es particular, y en especial las variables relacionadas con la transformación WoE requieren un análisis más profundo, porque no sólo se requiere analizar si el valor del WoE es alto o no, sino ver en las tablas de secciones pasadas, en que bines se tienen esos valores de riesgo. Pero es gracias a esa transformación que la predicción se vuelve más poderosa, e incluso se ve en las gráficas de PDP, donde las variables con transformación WoE, no presentan cambios en la tendencia, ya que el efecto de los bines está inmerso en la transformación.
+
+SHAP no sólo nos permite entender de forma general el comportamiento y el aporte que va teniendo las variables en el conjunto de datos, también nos permite entender de un registro en particular, cómo intervinieron las variables para sumar o restar en esa predicción. Consideremos el siguiente diagnóstico normal, donde arroja una probabilidad de 9.08\%:
+
+   \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/test_shap_nor.png}
+    \caption{Gráfica de interpretación individual de un caso normal con SHAP}
+    \end{figure}
+
+Analizando algunas de estas variables en el electrocardiograma se observa a simple vista, este es el comportamiento que esperaríamos del electrocardiograma; ahora en contraste con este que hemos visto, analicemos el siguiente caso que es de un paciente diagnosticado con arritmia e infarto al miocardio; el modelo arroja una probabilidad de 99.5\% a que tiene alguna enfermedad cardiovascular.
+
+
+    \begin{figure}[!htb]
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_all_nor.png}
+  \caption{Todas las derivaciones}
+\endminipage\hfill
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_v5_nor.png}
+  \caption{Derivación V5 con los puntos del ECG}
+\endminipage\hfill
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_II_nor.png}
+  \caption{Derivación II con los puntos del ECG}
+\endminipage
+\end{figure}
+
+
+Veamos cómo van impactando las variables en esta predicción con SHAP:
+
+
+   \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/test_shap_not.png}
+    \caption{Gráfica de interpretación individual de un paciente enfermo con SHAP}
+    \end{figure}
+
+En contraste, analizando las mismas variables en el electrocardiograma:
+
+    \begin{figure}[!htb]
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_all_not.png}
+  \caption{Todas las derivaciones}
+\endminipage\hfill
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_v5_not.png}
+  \caption{Derivación V5 con los puntos del ECG}
+\endminipage\hfill
+\minipage{0.33\textwidth}
+  \includegraphics[width=\linewidth]{img/test_II_not.png}
+  \caption{Derivación II con los puntos del ECG}
+\endminipage
+\end{figure}
+
+Podemos apreciar, a simple vista existen diferencias significativas en las ondas que se van formando en los ECG, todas esas variaciones y contrastes que existen entre uno y otro son captadas por el modelo, por eso fue de gran importancia el tratamiento y transformaciones de datos que realizamos en las primeras etapas del proyecto.
+
+Ahora veamos otros dos casos del conjunto de validación, más a detalle, en el primero de ellos podemos observar el siguiente diagnóstico normal, donde arroja una probabilidad de 10.1\%:
+
+   \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/val_shap_nor.png}
+    \caption{Gráfica de interpretación individual de un caso normal con SHAP}
+    \end{figure}
+
+      \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.6]{img/val_waterfall_nor.png}
+    \caption{Gráfica de cascada para la interpretación individual de un caso normal}
+    \end{figure}
+
+Analizando algunas de estas variables en el electrocardiograma:
+
+    \begin{figure}[H]
+\minipage{0.4\textwidth}
+  \includegraphics[width=\linewidth]{img/val_all_nor.png}
+  \caption{Todas las derivaciones}
+\endminipage\hfill
+\minipage{0.4\textwidth}
+  \includegraphics[width=\linewidth]{img/val_v5_nor.png}
+  \caption{Derivación V5 con los puntos del ECG}
+\endminipage
+\end{figure}
+
+A continuación presentamos un caso de un paciente diagnosticado con hipertensión y alternancia en el segmento ST; el modelo arroja una probabilidad de 99.7\% a que tiene alguna enfermedad cardiovascular.
+
+   \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/val_shap_not.png}
+    \caption{Gráfica de interpretación individual de un caso normal con SHAP}
+    \end{figure}
+
+      \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.6]{img/val_waterfall_not.png}
+    \caption{Gráfica de cascada para la interpretación individual de un caso normal}
+    \end{figure}
+
+Análogamente, contrastaremos los resultados respecto a las variables significativas en la predicción observando el electrocardiograma:
+
+    \begin{figure}[!htb]
+\minipage{0.4\textwidth}
+  \includegraphics[width=\linewidth]{img/val_all_not.png}
+  \caption{Todas las derivaciones}
+\endminipage\hfill
+\minipage{0.4\textwidth}
+  \includegraphics[width=\linewidth]{img/val_v5_not.png}
+  \caption{Derivación V5 con los puntos del ECG}
+\endminipage
+\end{figure}
+
+En este caso, con una mirada rápida no es tan evidente la diferencia entre los ECG, sin embargo si analizamos con detenimiento la amplitud de las ondas y particularmente la diferencia en el voltaje que existe entre los puntos S y T notamos que del ECG normal al que presenta un diagnóstico que de hecho lleva como etiqueta "alteración en el segmento ST" aunado con una hipertensión. 
+
+Esto nos brinda la certeza de que el modelo realmente está captando estos "pequeños" detalles que a simple vista no parecen tan triviales, más aún, puede detectar en pocos segundos todas las diferencias entre los puntos, ondas, y zonas de riesgo significativas a considerar para realizar las predicciones, esto no sólo significa una eficiencia operativa en el diagnóstico de enfermedades, que se traduce en un apoyo significativo en términos de tiempos de consultas y revisiones para los médicos, sino que también el modelo provee de predicciones confiables, que con la ayuda de SHAP, puede guiar al médico en cada escenario para saber cuales derivaciones y en qué puntos están surgiendo los criterios o zonas de riesgo. 
+
+En conjunto el modelo y la interpretación de SHAP son herramientas analíticas útiles para el diagnóstico de enfermedades cardiovasculares.
+
+\section{Análisis del punto de corte}
+
+Una vez definido las variables significativas y entendido el impacto que estás van desempeñando en la predicción de nuestro modelo, una de las preguntas interesantes es, ¿a partir de qué probabilidad podría considerar que se pronostica una enfermedad cardiovascular?
+
+Generalmente, tratándose de clasificadores binarios un criterio muy común es considerar el punto de corte en la mitad de la probabilidad, esto es en 50\%. Sin embargo, al tratarse de un tema de salud, no es conveniente polarizarse en tener o no la enfermedad; sino por el contrario, verlo en escalas, en posibilidades. Para ello realizamos el siguiente análisis.
+
+Primero consideramos la distribución de la probabilidad, partida en bines de 10\% en 10\% sobre todos los conjuntos de datos, esto con dos finalidades. La primera para observar que haya una distribución heterogénea en los grupos, esto ayudará al modelo a definir criterios a partir de los cuales se necesario el punto de vista de médicos especialistas para dar un diagnóstico más confiable. Y la segunda, para ver que esa distribución de probabilidades se encuentre homogénea, comparándola con los demás conjuntos de datos, esto es, que sea estable; con ello garantizamos la generalización del modelo en nuevos datos.
+
+\begin{figure}[H]
+\minipage{0.3\textwidth}
+  \includegraphics[scale=.32]{img/dist_p_train.png}
+  \caption{\\Entrenamiento}
+\endminipage\hfill
+\minipage{0.3\textwidth}
+  \includegraphics[scale=.32]{img/dist_p_test.png}
+  \caption{Prueba}
+\endminipage\hfill
+\minipage{0.3\textwidth}%
+  \includegraphics[scale=.32]{img/dist_p_val.png}
+  \caption{Validación}
+\endminipage
+\caption{Distribución de probabilidades en los conjuntos de datos}
+\end{figure}
+
+Con estas gráficas podemos concluir que el modelo es estable en términos de la distribución de probabilidades, esto quiere decir que sin importar el conjunto de datos, tenemos el mismo comportamiento en las proporciones y además está distribuida de manera adecuada.
+
+El siguiente aspecto del análisis es reflejar que la probabilidad realmente esté reflejando el riesgo del evento, en este caso una enfermedad cardiovascular. Para ello mostramos las siguientes gráficas de la tasa de evento en rojo y la tasa de no evento (ECG normales) en azul:
+
+\begin{figure}[H]\centering
+  \includegraphics[scale=.3]{img/er_train.png}
+  \caption{Distribución de la tasa de evento en los bines de probabilidad en el conjunto de entrenamiento}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[scale=.3]{img/er_test.png}
+  \caption{Distribución de la tasa de evento en los bines de probabilidad en el conjunto de prueba}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[scale=.3]{img/er_val.png}
+  \caption{Distribución de la tasa de evento en los bines de probabilidad en el conjunto de validación}
+\end{figure}
+
+Notemos que se va formando una escalera, la cual de izquierda a derecha va reflejando el riesgo que se va asumiendo respecto a la distribución, a menor riesgo, menor posibilidad de padecer una enfermedad cardiovascular, a mayor probabilidad, mayor riesgo de padecer una enfermedad cardiovascular. De tal manera que nuestro modelo es consistente. Estos gráficos nos ayudan a vislumbrar los niveles de riesgo.
+
+Por último realizamos pruebas de Kolmogorov-Smirnov sobre las distribuciones de probabilidad de evento y no evento; con el fin de validar que ambos fenómenos presentan comportamientos estadísticos diferentes:
+
+\begin{figure}[H]\centering
+  \includegraphics[scale=.5]{img/ks_p_train.png}
+\caption{Prueba de Kolmogorov-Smirnov entre ECG normales y con alguna enfermedad en entrenamiento}
+\end{figure}
+\begin{figure}[H]\centering
+  \includegraphics[scale=.5]{img/ks_p_test.png}
+\caption{Prueba de Kolmogorov-Smirnov entre ECG normales y con alguna enfermedad en prueba}
+\end{figure}
+\begin{figure}[H]\centering
+  \includegraphics[scale=.5]{img/ks_p_val.png}
+\caption{Prueba de Kolmogorov-Smirnov entre ECG normales y con alguna enfermedad en validación}
+\end{figure}
+
+Y como podemos observar en todos los conjuntos de datos presentan diferencias significativas en distribución, lo que nos lleva a concluir que el modelo discrimina bien entre estas dos clases (ECG normales y con alguna enfermedad). Por lo tanto es un clasificador binario eficiente.
+
+\section{Ejemplo de uso del modelo}
+
+ Por ejemplo en casos con probabilidades de 0 a 30\% el modelo podría ser un buen estimador de una persona saludable, entre 30\% y 60\% el modelo sugeriría realizar alguna consulta con el cardiólogo para complementar con más análisis y la opinión de un experto, en casos de probabilidades superiores a 60\% refleja una mayor propensión de tener una enfermedad cardiovascular; en esos casos la consulta sería para la confirmación, diagnóstico y tratamiento. Sin embargo esta sólo es una propuesta, con el fin de ejemplificar cómo podría ser utilizado el modelo en la práctica, sin embargo enfatizo que en el mundo real se debe de validar estás reglas y criterios con los especialistas en caso de enviar a producción y que se tomen decisiones tan delicadas, como lo es la salud de las personas.
+
+
+\subsection{Referencia con otros resultados (Benchmark)}
+
+Como se mostró en la sección \ref{section:comparison_classifiers} Comparación entre modelos en dónde se evaluaron diferentes métricas sobre los distintos candidatos de clasificadores que se probaron y se seleccionó el mejor respecto a su desempeño, de manera general en todas las métricas, y de forma particular en la ROC. Podemos garantizar que el modelo en términos de aprendizaje automático presenta resultados, en general, es considerado como bueno; esto lo podemos validar considerando los criterios descritos en el articulo para la evaluación de métricas en los clasificadores de \citep{Vujovic2021}; respecto a los resultados presentados en la tabla resumen de métricas (\ref{table:metrics}{Métricas de desempeño de los clasificadores}) ya que presentan un buen comportamiento y reflejan un buen ajuste del modelo. 
+
+Por otro lado, también podemos comparar el desempeño de nuestro modelo respecto a otras técnicas más robustas, como lo son el aprendizaje profundo. En el articulo ~\citep{migiel2021} consideran el mismo conjunto de datos del presente trabajo (descrito en ~\citep{PTBXLala32:online}), en dicho articulo se evaluaron 3 diferentes aproximaciones de redes neuronales (convolucional, SincNet, y convoluicional con variables de entropía). Considerando la evaluación del conjunto de prueba se comparan los siguientes resultados:
+
+
+\begin{table}[H]
+\centering
+\caption{Comparación con modelos de aprendizaje profundo.}
+\label{tab:my-table}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cccccc}
+\rowcolor[HTML]{EEEEEE} 
+{\color[HTML]{222222} \textbf{Modelo}} &
+  \textbf{Accuracy} &
+  \textbf{Avg Precision} &
+  \textbf{Avg Recall} &
+  \textbf{Avg F1} &
+  \textbf{Avg AUC} \\
+\cellcolor[HTML]{EEEEEE}\textbf{XGBOOST}           & 0.871 & 0.873 & 0.871 & 0.87  & 0.944 \\
+\cellcolor[HTML]{EEEEEE}\textbf{Red Convolucional} & 0.882 & 0.879 & 0.882 & 0.88  & 0.953 \\
+\cellcolor[HTML]{EEEEEE}\textbf{SincNet}           & 0.858 & 0.855 & 0.854 & 0.855 & 0.93  \\
+\cellcolor[HTML]{EEEEEE}\textbf{\begin{tabular}[c]{@{}c@{}}Red Convolucional\\  con Entropía\end{tabular}} &
+  0.892 &
+  0.889 &
+  0.893 &
+  0.891 &
+  0.96
+\end{tabular}%
+}
+\end{table}
+
+Observando estas cifras se puede apreciar que, si bien en todos los casos el mejor modelo de aprendizaje automático se encuentra por debajo de los de aprendizaje profundo, la diferencia no es significativa, alrededor de 0.01 o 0.02, lo que significa que es comparable, considerando que es una técnica mucho menos robusta en comparación con las redes. Lo que implica menor cantidad de recursos para su entrenamiento y reproducción; adicionalmente es más sencillo llevarlo a un ambiente productivo un modelo de aprendizaje automático a uno de aprendizaje profundo. Por estos motivos se concluye que el modelo es competitivo en términos de predicción respecto a otras técnicas incluso más robustas.
+
+
+% \subsubsection{Pre-EDA}\label{ https://github.com/dbhpresidente/cardiovascular_patterns/blob/main/results/EDA_Report_prev_model.html}

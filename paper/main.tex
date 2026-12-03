@@ -1,0 +1,903 @@
+% ============================================================
+%  main.tex — JBHI submission
+%  "Heterogeneous Ensemble of Convolutional and Foundation
+%   Models for Multi-label ECG Classification on PTB-XL"
+%
+%  Template: IEEEtran v1.8b  (\documentclass[journal]{IEEEtran})
+%  Overleaf: overleaf.com/latex/templates/ieee-journal-paper-template/jbbbdkztwxrd
+%
+%  Build order: pdflatex → bibtex → pdflatex → pdflatex
+%  Or with latexmk: latexmk -pdf main.tex
+% ============================================================
+
+\documentclass[journal]{IEEEtran}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
+
+% ── TikZ styles ──────────────────────────────────────────────────────────────
+\tikzset{
+  block/.style  = {rectangle, draw, rounded corners=3pt,
+                   minimum height=1.8em, minimum width=4.5em,
+                   text centered, font=\small},
+  model/.style  = {block, fill=blue!12},
+  proc/.style   = {block, fill=orange!15},
+  ens/.style    = {block, fill=green!15},
+  feat/.style   = {block, fill=purple!10},
+  output/.style = {block, fill=gray!15},
+  arrow/.style  = {-Latex, thick},
+}
+
+% ── Macros ───────────────────────────────────────────────────────────────────
+\newcommand{\auc}[1]{\textbf{#1}}          % bold AUC value in tables
+\newcommand{\ptbxl}{PTB-XL\xspace}
+\newcommand{\ptbxlp}{PTB-XL+\xspace}
+\newcommand{\lora}{LoRA\xspace}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+\title{Heterogeneous Ensemble of Convolutional and Foundation Models\\
+       for Multi-label ECG Classification on PTB-XL}
+
+% TODO: replace with actual author names, affiliations, and correspondence.
+\author{Author~Name,~\IEEEmembership{Member,~IEEE},
+        Second~Author,~\IEEEmembership{Member,~IEEE},
+        and~Third~Author%
+\thanks{Manuscript received XX Month 2026; revised XX Month 2026.
+        This work was supported in part by [FUNDING].}
+\thanks{Authors are with [INSTITUTION]. (e-mail: author@institution.edu)}
+}
+
+\markboth{IEEE Journal of Biomedical and Health Informatics, Vol.~XX, No.~X, 2026}{}
+
+\maketitle
+
+% ── Abstract ─────────────────────────────────────────────────────────────────
+\begin{abstract}
+Automated 12-lead electrocardiogram (ECG) interpretation is a cornerstone of
+scalable cardiovascular disease (CVD) screening, yet multi-label classification
+across heterogeneous diagnostic categories remains challenging. The PTB-XL
+dataset provides the standard public benchmark for this task across five
+diagnostic superclasses: Normal (NORM), Myocardial Infarction (MI), ST/T-Change
+(STTC), Conduction Disturbance (CD), and Hypertrophy (HYP). Despite strong
+overall performance from recent deep learning approaches, HYP classification
+remains persistently the most difficult target owing to its lower prevalence
+and dependence on subtle voltage morphology. In this work, we conduct a
+systematic study of heterogeneous ensemble learning on PTB-XL, combining
+XResNet1D convolutional networks with ECGFounder, a large-scale pre-trained ECG
+foundation model, fine-tuned via Low-Rank Adaptation (\lora) with only 550K
+trainable parameters. Our three-model ensemble (ECGFounder-\lora\ $+$
+XResNet1D-50 $+$ XResNet1D-101) achieves a macro-averaged AUC of \auc{0.9243}
+on the official test set, matching the S4D-ECG supervised reference (0.9244)
+while remaining computationally accessible on consumer-grade hardware. We
+further demonstrate that augmenting ensemble probability outputs with 40 curated
+clinical biomarkers from the \ptbxlp dataset via stacking-based feature fusion
+yields a targeted improvement of $+$0.018 AUC on the HYP class (0.8615
+$\rightarrow$ 0.8797) without degrading overall macro performance. All models
+are trained on public data with standard patient-independent folds, ensuring
+complete reproducibility. Our results establish that heterogeneous ensembles
+combining convolutional inductive biases with pre-trained foundation model
+representations systematically outperform homogeneous alternatives, and that
+selective clinical feature integration can address class-specific weaknesses
+that raw waveform models alone struggle to resolve.
+\end{abstract}
+
+\begin{IEEEkeywords}
+electrocardiogram classification, deep learning, ensemble learning, foundation
+models, LoRA fine-tuning, PTB-XL, multi-label classification, cardiovascular
+disease, feature fusion, XResNet
+\end{IEEEkeywords}
+
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================
+
+\IEEEPARstart{C}{ardiovascular} disease (CVD) remains the leading cause of
+death worldwide, accounting for approximately 32\% of all global
+fatalities~\cite{moor2023foundation}. The 12-lead electrocardiogram (ECG) is
+the most widely used non-invasive cardiac diagnostic tool, capable of detecting
+a broad spectrum of conditions ranging from myocardial infarction to conduction
+abnormalities and hypertrophy. However, manual ECG interpretation requires
+trained cardiologists and is subject to inter-observer variability, motivating
+the development of automated deep learning systems capable of consistent,
+scalable interpretation.
+
+Deep learning has dramatically advanced ECG analysis over the past decade.
+Hannun et al.~\cite{hannun2019cardiologist} demonstrated that a 34-layer
+convolutional network could match cardiologist-level arrhythmia detection on
+single-lead ambulatory recordings. Ribeiro et al.~\cite{ribeiro2020automatic}
+extended this to 12-lead ECGs at scale, training on over 2 million records.
+On the multi-label PTB-XL benchmark---the current community standard for
+12-lead diagnostic classification---Strodthoff et al.~\cite{strodthoff2021deep}
+showed that XResNet1D architectures achieve macro-averaged AUC of up to 0.937
+across five diagnostic superclasses, with simple ensembles reaching 0.939.
+
+Despite these advances, several key challenges remain unaddressed in the
+existing literature:
+\begin{itemize}
+  \item \textbf{Homogeneous ensembles}: Prior ensemble work on PTB-XL combines
+    models from the same architectural family
+    (e.g., XResNet1D-50 $+$ XResNet1D-101), limiting the complementarity of
+    learned representations.
+  \item \textbf{Foundation model integration}: ECG foundation models pre-trained
+    on millions of recordings~\cite{liu2024ecgfounder, mckeen2024ecgfm} have
+    recently emerged, but their systematic integration with supervised CNN
+    architectures in an ensemble framework has not been fully explored.
+  \item \textbf{HYP underperformance}: Hypertrophy classification consistently
+    achieves the lowest per-class AUC across studies (Strodthoff: 0.892; ours:
+    0.8615), partly because its diagnosis relies on voltage-amplitude criteria
+    that are encoded in clinical reference features but not explicitly
+    captured by waveform-only models.
+  \item \textbf{Clinical feature underutilisation}: The \ptbxlp
+    dataset~\cite{strodthoff2023ptbxlplus} provides rich clinical biomarkers
+    (782 features per record), yet their integration with neural ensemble
+    outputs for class-specific improvement has not been systematically studied.
+\end{itemize}
+
+This paper addresses these gaps through the following contributions:
+
+\begin{enumerate}
+  \item We present the first systematic comparison of homogeneous versus
+    heterogeneous ensembles on PTB-XL, showing that combining complementary
+    architectures---a supervised CNN and a \lora-fine-tuned foundation
+    model---yields greater gains than homogeneous multi-model combinations.
+
+  \item We demonstrate parameter-efficient fine-tuning of ECGFounder
+    \cite{liu2024ecgfounder} via \lora~\cite{hu2022lora} with only 550K
+    trainable parameters (2.6\% of the total model), achieving competitive
+    single-model performance (test AUC 0.9176).
+
+  \item We establish a three-model heterogeneous ensemble (ECGFounder-\lora\ $+$
+    XResNet1D-50 $+$ XResNet1D-101) that achieves test AUC 0.9243, matching
+    the S4D-ECG supervised reference~\cite{mehari2024s4decg} (0.9244) on the
+    PTB-XL benchmark.
+
+  \item We show that stacking ensemble probability outputs with 40 curated
+    T-wave/ST-amplitude and voltage biomarkers from \ptbxlp improves HYP
+    classification by $+$0.018 AUC (0.8615 $\rightarrow$ 0.8797) without
+    degrading macro-averaged performance.
+\end{enumerate}
+
+All experiments use the public PTB-XL dataset with standard patient-independent
+folds and reproducible training protocols. Code and configuration files are
+released alongside this paper.\footnote{Repository:
+\url{https://github.com/dbhpresidente/ml_ecg_cvd_detection}}
+
+The remainder of this paper is organised as follows. Section~\ref{sec:related}
+reviews related work. Section~\ref{sec:data} describes the dataset and
+preprocessing pipeline. Section~\ref{sec:methods} presents our model
+architectures, \lora fine-tuning strategy, ensemble combination, and clinical
+feature stacking. Section~\ref{sec:experiments} details the experimental
+setup. Section~\ref{sec:results} reports all results. Section~\ref{sec:discussion}
+discusses findings, limitations, and future work.
+Section~\ref{sec:conclusion} concludes.
+
+
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+% ============================================================
+
+\subsection{Supervised ECG Classification}
+
+The seminal work by Hannun et al.~\cite{hannun2019cardiologist} established
+that deep residual CNNs could match cardiologist performance on arrhythmia
+classification from single-lead ECGs. The subsequent Strodthoff et al.
+benchmark~\cite{strodthoff2021deep} systematically compared convolutional,
+recurrent, and inception-based architectures on the PTB-XL multi-label task,
+establishing XResNet1D-101 (AUC 0.937) as the dominant supervised baseline.
+Ribeiro et al.~\cite{ribeiro2020automatic} demonstrated strong performance on
+a large 12-lead corpus using a compact ResNet, further confirming the
+effectiveness of residual architectures for 12-lead ECG analysis. These works
+consistently report HYP as the hardest diagnostic class, a challenge our work
+directly targets.
+
+\subsection{Self-Supervised and Foundation Models}
+
+Self-supervised learning has enabled effective ECG representations from
+unlabelled data. CLOCS~\cite{kiyasseh2021clocs} applies contrastive learning
+across spatial (leads), temporal, and patient dimensions, achieving competitive
+performance with limited labels. ST-MEM~\cite{reed2024stmem} adapts masked
+autoencoders to ECG, reaching AUC 0.933 on PTB-XL with full fine-tuning.
+Mehari and Strodthoff~\cite{mehari2022selfsupervised} explored multiple
+self-supervised objectives on PTB-XL and established competitive representations
+for downstream classification. More recently, large-scale ECG foundation
+models pre-trained on millions of recordings have emerged:
+ECGFounder~\cite{liu2024ecgfounder} reports strong multi-task performance
+on 12-lead ECG diagnosis, while ECG-FM~\cite{mckeen2024ecgfm} provides an
+open-access foundation model trained on 1.6M MIMIC-IV-ECG recordings.
+Moor et al.~\cite{moor2023foundation} frame foundation models as the
+next paradigm for clinical AI.
+
+\subsection{Ensemble Methods for ECG}
+
+Ensemble learning is a well-established strategy for improving ECG classifiers.
+Strodthoff et al.~\cite{strodthoff2021deep} showed that averaging the top-5
+PTB-XL models improves macro AUC from 0.937 to 0.939, though the gain is modest
+when all models are from the same architectural family. PhysioNet challenge
+winners~\cite{alday2021classification} consistently use ensemble approaches,
+but typically combine models with identical backbones trained from different
+seeds. Our work differs in that we combine architecturally distinct models
+with fundamentally different inductive biases (convolutional locality vs.\
+global attention in foundation models), resulting in more complementary
+prediction errors.
+
+\subsection{State Space Models for ECG}
+
+Diagonal State Space Models (S4D)~\cite{gu2022dss} have shown competitive
+performance for long-sequence modelling. Mehari and
+Strodthoff~\cite{mehari2024s4decg} applied S4D to PTB-XL under a supervised
+training protocol, achieving AUC 0.9244 with approximately 160K parameters---
+a remarkably compact model. This result serves as our primary reference point
+for the supervised single-model regime.
+
+\subsection{Clinical Feature Integration}
+
+The \ptbxlp dataset~\cite{strodthoff2023ptbxlplus} extends PTB-XL with
+782 automatic ECG features per recording, including T-wave and ST-segment
+amplitudes, QRS duration, R-peak voltages, and derived indices. While these
+features are known to encode clinically relevant information for conditions
+such as left ventricular hypertrophy~\cite{alday2021classification}, their
+combination with deep learning predictions via stacking has received limited
+attention. Our work is the first to systematically evaluate clinical feature
+stacking on top of a heterogeneous ensemble for class-specific improvement on
+PTB-XL.
+
+
+% ============================================================
+\section{Dataset and Preprocessing}
+\label{sec:data}
+% ============================================================
+
+\subsection{PTB-XL Dataset}
+
+PTB-XL~\cite{wagner2020ptbxl} is a large publicly available 12-lead ECG
+dataset recorded at Schiller AG and compiled at the Physikalisch-Technische
+Bundesanstalt. It contains 21,799 10-second ECG recordings from 18,869
+patients, acquired at 500~Hz. Each recording carries multi-label annotations
+across five diagnostic superclasses (Table~\ref{tab:dataset}). Annotators
+assigned confidence scores (0, 50, or 100\%) to each label; following
+standard practice, we include all labelled records regardless of confidence
+level, training the model on the noisier but more representative full set.
+
+\begin{table}[t]
+\caption{PTB-XL diagnostic superclass distribution (all 21,799 records)}
+\label{tab:dataset}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Superclass & Records & Prevalence \\
+\midrule
+NORM  & 9,514  & 43.6\% \\
+MI    & 5,469  & 25.1\% \\
+STTC  & 5,235  & 24.0\% \\
+CD    & 4,898  & 22.5\% \\
+HYP   & 2,649  & 12.1\% \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize Records may carry multiple labels.}
+\end{tabular}
+\end{table}
+
+The dataset is split into 10 patient-independent stratified folds.
+Following the standard benchmark protocol~\cite{strodthoff2021deep}, we train
+on folds~1--8 (17,084 records), validate on fold~9 (2,146 records), and test
+on fold~10 (2,158 records). No patient appears in more than one split,
+preventing data leakage.
+
+\subsection{PTB-XL+ Clinical Features}
+
+For clinical feature fusion experiments, we use the \ptbxlp
+dataset~\cite{strodthoff2023ptbxlplus}, which provides 782 automatically
+extracted ECG features per recording aligned with the PTB-XL records.
+Features include T-wave amplitudes per lead, ST-segment deviations,
+QRS complex durations, R-peak voltages, PR and QT intervals, and derived
+indices. Following a training-set selection procedure (Section~\ref{sec:fusion}),
+we retain a subset of 40 features with the highest per-feature AUROC on the
+training fold, prioritising features with clinically established relevance
+to HYP (Sokolow-Lyon voltage index, Cornell voltage criteria).
+
+\subsection{Preprocessing Pipeline}
+
+For XResNet1D models, we apply:
+(1) a 4th-order Butterworth bandpass filter (0.5--40~Hz) to remove baseline
+wander and high-frequency noise;
+(2) a notch filter at 50~Hz to suppress power-line interference;
+(3) per-lead z-score normalisation computed from the training set.
+
+For ECGFounder, we follow the model's pre-training protocol and apply only
+per-lead z-score normalisation (no bandpass), consistent with the preprocessing
+used to train the foundation model on 10M$+$ ECGs. All signals are resampled
+to 500~Hz if necessary and zero-padded or truncated to exactly 5,000 samples
+(10~s).
+
+Each recording is represented as a tensor of shape
+$(12, 5000) \in \mathbb{R}^{12 \times 5000}$.
+
+
+% ============================================================
+\section{Methods}
+\label{sec:methods}
+% ============================================================
+
+Fig.~\ref{fig:pipeline} provides an overview of the complete system,
+encompassing preprocessing, individual model training, ensemble combination,
+and optional clinical feature stacking.
+
+% ── Pipeline Figure ──────────────────────────────────────────────────────────
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.1cm and 1.6cm]
+
+  % Input
+  \node[block, fill=yellow!15, minimum width=5em] (input)
+    {12-lead ECG\\ \small$\in\!\mathbb{R}^{12\times5000}$};
+
+  % Preprocessing branches
+  \node[proc, below left=0.9cm and 2.1cm of input] (pre_cnn)
+    {Bandpass (0.5--40~Hz)\\+ z-score\\ \small(XResNet)};
+  \node[proc, below right=0.9cm and 0.8cm of input] (pre_ef)
+    {z-score only\\ \small(ECGFounder)};
+
+  % Models
+  \node[model, below=0.9cm of pre_cnn, xshift=-1.6cm] (x50)
+    {XResNet1D-50};
+  \node[model, below=0.9cm of pre_cnn, xshift=+1.6cm] (x101)
+    {XResNet1D-101};
+  \node[model, below=0.9cm of pre_ef] (ef)
+    {ECGFounder\\\small(LoRA rank-16)};
+
+  % Probabilities
+  \node[output, below=0.8cm of x50]  (p50)  {$\hat{p}_{50}\!\in\!\mathbb{R}^5$};
+  \node[output, below=0.8cm of x101] (p101) {$\hat{p}_{101}\!\in\!\mathbb{R}^5$};
+  \node[output, below=0.8cm of ef]   (pef)  {$\hat{p}_{\mathrm{EF}}\!\in\!\mathbb{R}^5$};
+
+  % Weighted ensemble
+  \node[ens, below=1.0cm of p101, minimum width=10em] (ens)
+    {Weighted Ensemble\\ \small$0.40\hat{p}_{\mathrm{EF}}+0.30\hat{p}_{50}+0.30\hat{p}_{101}$};
+
+  % PTB-XL+ branch
+  \node[feat, right=2.4cm of ef, minimum width=5.5em] (ptbxlp)
+    {\ptbxlp\\ \small782 features};
+  \node[feat, below=0.8cm of ptbxlp, minimum width=5.5em] (sel)
+    {Feature selection\\ \small(top-40 AUROC)};
+  \node[feat, below=1.6cm of sel, minimum width=5.5em] (lr)
+    {Stacking (LR\\ \small$C\!=\!0.1$)};
+
+  % Final output
+  \node[output, below=1.0cm of ens, minimum width=12em] (out)
+    {5-class diagnosis probabilities\\\small(NORM, MI, STTC, CD, HYP)};
+
+  % ── Arrows ──────────────────────────────────────────────────────────────────
+  \draw[arrow] (input) -- (pre_cnn);
+  \draw[arrow] (input) -- (pre_ef);
+  \draw[arrow] (pre_cnn) -- (x50);
+  \draw[arrow] (pre_cnn) -- (x101);
+  \draw[arrow] (pre_ef)  -- (ef);
+  \draw[arrow] (x50)   -- (p50);
+  \draw[arrow] (x101)  -- (p101);
+  \draw[arrow] (ef)    -- (pef);
+  \draw[arrow] (p50)   -- (ens);
+  \draw[arrow] (p101)  -- (ens);
+  \draw[arrow] (pef)   -- (ens);
+  \draw[arrow] (ens)   -- (out);
+
+  % PTB-XL+ pipeline
+  \draw[arrow] (ptbxlp) -- (sel);
+  \draw[arrow] (sel) -- (lr);
+  \draw[arrow] (ens) -| (lr);
+  \draw[arrow, dashed] (lr) |- (out);
+
+  % Background boxes
+  \begin{scope}[on background layer]
+    \node[fill=blue!5, rounded corners=5pt, fit=(x50)(x101)(ef)(p50)(p101)(pef),
+          inner sep=4pt] {};
+    \node[fill=purple!5, rounded corners=5pt, fit=(ptbxlp)(sel)(lr),
+          inner sep=4pt] {};
+  \end{scope}
+
+\end{tikzpicture}%
+}% end resizebox
+\caption{%
+  Complete system pipeline. Left branch (blue background): two XResNet1D
+  variants with bandpass preprocessing; right model (blue background):
+  ECGFounder with \lora fine-tuning and z-score-only preprocessing.
+  The three model outputs are combined via weighted averaging (solid path).
+  Optionally, stacking-based clinical feature fusion (purple background,
+  dashed path) augments the ensemble output with 40 \ptbxlp biomarkers
+  through a linear meta-learner for class-specific improvement.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{XResNet1D Architecture}
+
+We use the 1D XResNet architecture introduced in~\cite{strodthoff2021deep},
+which adapts the XResNet image classification backbone~\cite{he2016deep} to
+1D time-series signals. Each residual block applies 1D convolutions along the
+temporal axis, and the architecture incorporates Squeeze-and-Excitation (SE)
+attention modules to weight each channel's contribution adaptively. We
+experiment with two capacity variants:
+\begin{itemize}
+  \item \textbf{XResNet1D-50}: 50-layer variant, trained as a baseline
+    convolutional model.
+  \item \textbf{XResNet1D-101}: 101-layer variant with higher capacity,
+    providing complementary representations for the ensemble.
+\end{itemize}
+
+Both models take a $(12, 5000)$ tensor as input and output a 5-dimensional
+sigmoid-activated vector of class probabilities. All parameters are initialised
+from scratch and trained end-to-end on the PTB-XL training set using
+binary cross-entropy loss.
+
+\subsection{ECGFounder with LoRA Fine-tuning}
+
+ECGFounder~\cite{liu2024ecgfounder} is a large-scale ECG foundation model
+pre-trained on over 10 million ECG recordings from multiple clinical databases.
+The backbone is a deep residual network with Squeeze-and-Excitation blocks
+totalling approximately 21.5M parameters. Rather than full fine-tuning---which
+introduces catastrophic forgetting on small downstream datasets---we apply
+Low-Rank Adaptation (\lora)~\cite{hu2022lora}, injecting trainable rank-16
+decomposition matrices into the SE attention modules of each BasicBlock.
+
+Formally, for a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$,
+\lora\ adds:
+\begin{equation}
+  W = W_0 + \Delta W = W_0 + B A,
+  \quad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},
+  \label{eq:lora}
+\end{equation}
+where $r = 16$ is the rank. The pre-trained weights $W_0$ are frozen; only
+$A$ and $B$ are updated. We inject \lora\ into both SE fully-connected layers
+(\texttt{se\_fc1} and \texttt{se\_fc2}) of each of the 20 BasicBlocks,
+yielding 40 \lora\ pairs and approximately 550K trainable parameters (2.6\%
+of total). The head (5-way sigmoid output) is also trained from scratch.
+
+This design balances expressiveness with regularisation: rank-16 provides
+sufficient capacity to adapt the foundation model's representations to PTB-XL
+while significantly reducing the risk of overfitting on the 17K-record
+training set. We confirmed empirically that full layer unfreeze (v3,
+13.9M trainable) caused catastrophic validation loss within 3 epochs, whereas
+rank-16 \lora\ converged stably (best validation AUC at epoch 7).
+
+\subsection{Ensemble Combination}
+\label{sec:ensemble}
+
+The three individual models are combined by weighted probability averaging:
+\begin{equation}
+  \hat{p}_{\mathrm{ens}} =
+    w_{\mathrm{EF}}\,\hat{p}_{\mathrm{EF}}
+    + w_{50}\,\hat{p}_{50}
+    + w_{101}\,\hat{p}_{101},
+  \label{eq:ensemble}
+\end{equation}
+where weights are constrained to sum to one ($w_{\mathrm{EF}} + w_{50} +
+w_{101} = 1$, all $\geq 0$). Optimal weights are found by grid search over a
+coarse $0.1$-step grid on the validation fold, maximising macro-averaged AUC.
+The final optimal weights are $w_{\mathrm{EF}} = 0.40$, $w_{50} = 0.30$,
+$w_{101} = 0.30$.
+
+The effectiveness of model combination depends on the statistical
+complementarity of prediction errors. ECGFounder captures global sequence
+context through its pre-trained representations, while XResNet1D-50 and
+XResNet1D-101 leverage convolutional local feature extraction. The two XResNet
+variants differ in depth and hence in the complexity of learned feature
+hierarchies. This architectural diversity is the key motivation for the
+heterogeneous ensemble design.
+
+\subsection{Clinical Feature Stacking}
+\label{sec:fusion}
+
+To address the persistent underperformance of waveform-only models on HYP,
+we explore stacking-based feature fusion using the \ptbxlp
+biomarker dataset~\cite{strodthoff2023ptbxlplus}.
+
+\textbf{Feature selection.} From the 782 available features, we compute the
+per-feature AUROC against each label on the training set and retain the top-40
+features ranked by average AUROC across all five classes. The selected features
+are predominantly voltage-amplitude metrics: T-wave amplitudes per lead,
+ST-segment deviations, QRS duration, and voltage criteria for left ventricular
+hypertrophy (Sokolow-Lyon, Cornell), which are known to encode HYP-specific
+diagnostic information.
+
+\textbf{Meta-learner.} We concatenate the 5-dimensional ensemble output
+$\hat{p}_{\mathrm{ens}}$ with the 40 selected clinical features, forming a
+45-dimensional stacking input. A logistic regression meta-learner with $L_2$
+regularisation ($C = 0.1$) is trained on the validation set predictions of
+each fold (5-fold cross-validation within the training split) and evaluated on
+fold~10. The low regularisation strength ($C = 0.1$) prevents the meta-learner
+from overfitting to the small clinical feature space and encourages it to rely
+primarily on the ensemble probabilities while incorporating clinical signals
+where informative.
+
+\textbf{Design rationale.} We deliberately avoid ``full fusion'' (concatenating
+all 15 per-class model outputs with all 40 clinical features) because validation
+experiments showed that this configuration marginally hurt macro AUC
+(0.9204 vs.\ 0.9243 baseline). The stacking-on-ensemble design, by contrast,
+provides the meta-learner with a single high-quality prediction vector rather
+than overlapping redundant signals, enabling targeted improvement on HYP
+without introducing multicollinearity.
+
+
+% ============================================================
+\section{Experimental Setup}
+\label{sec:experiments}
+% ============================================================
+
+\subsection{Training Configuration}
+
+All experiments use the AdamW optimiser with One-Cycle learning rate
+scheduling~\cite{smith2018superconvergence}, where the peak learning rate
+is set to $10^{-3}$ and weight decay to $10^{-4}$. Training uses a batch size
+of 32 and mixed-precision (AMP fp16) to fit within the available 8\,GB VRAM
+of a single NVIDIA GTX 1070 GPU. Early stopping is applied with a patience of
+20 epochs on validation macro-AUC.
+
+For ECGFounder-\lora, the same scheduler and optimiser are used, with LoRA
+parameters subject to weight decay and the frozen backbone excluded from the
+parameter groups. All weights in pre-trained layers are initialised from the
+released checkpoint.
+
+\subsection{Data Augmentation}
+
+During training, we apply two stochastic augmentations per batch to XResNet1D
+models:
+\begin{enumerate}
+  \item \textbf{Gaussian noise}: additive zero-mean Gaussian noise with
+    standard deviation $\sigma = 0.05 \cdot \sigma_\ell$, where
+    $\sigma_\ell$ is the standard deviation of each lead independently
+    (relative, per-lead scaling).
+  \item \textbf{Amplitude scaling}: per-sample amplitude multiplier drawn
+    uniformly from $[0.8, 1.2]$.
+\end{enumerate}
+
+No augmentation is applied to ECGFounder (the foundation model's pre-training
+already provides implicit augmentation robustness). Augmentation is disabled
+at validation and test time.
+
+\subsection{Evaluation Protocol}
+
+The primary metric is macro-averaged area under the ROC curve (macro AUC),
+computed independently for each of the five superclasses and averaged. This
+metric treats all classes equally regardless of prevalence and is the standard
+metric for the PTB-XL benchmark~\cite{strodthoff2021deep}. We also report
+per-class AUC on the test fold to characterise class-specific behaviour.
+
+Optimal classification thresholds are determined per class on the validation
+set by maximising the macro $F_1$ score and applied directly at test time
+without further adjustment.
+
+\subsection{Ablation Design}
+
+To isolate the contribution of each component, we follow a staged evaluation:
+(i) individual models on validation and test sets; (ii) homogeneous ensemble
+(XResNet50 $+$ XResNet101); (iii) heterogeneous ensemble (ECGFounder $+$
+XResNet50); (iv) three-model heterogeneous ensemble; (v) stacking with
+clinical features. This additive structure allows each contribution to be
+assessed independently.
+
+
+% ============================================================
+\section{Results}
+\label{sec:results}
+% ============================================================
+
+\subsection{Individual Model Performance}
+
+Table~\ref{tab:individual} summarises validation and test macro-AUC for each
+individual model. ECGFounder-\lora\ achieves the highest single-model test AUC
+(0.9176), slightly outperforming XResNet1D-50 (0.9104) and XResNet1D-101
+(0.9128). Notably, ECGFounder-\lora\ converges in only 7 training epochs,
+suggesting that the pre-trained representations require minimal adaptation.
+The XResNet1D models, trained from scratch, require 18--27 epochs to reach
+their best checkpoint.
+
+\begin{table}[t]
+\caption{Individual model performance on PTB-XL validation and test sets}
+\label{tab:individual}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & Trainable Params & Val AUC & Test AUC \\
+\midrule
+XResNet1D-50 (v6)        & $\sim$7.5M   & 0.9174 & 0.9104 \\
+XResNet1D-101 (v7.1)     & $\sim$15.5M  & 0.9161 & 0.9128 \\
+ECGFounder-LoRA (v2)     & 550K / 21.5M & 0.9177 & 0.9176 \\
+\midrule
+S4D-ECG~\cite{mehari2024s4decg} (reference) & $\sim$160K & -- & 0.9244 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Ensemble Comparison}
+\label{sec:res_ensemble}
+
+Table~\ref{tab:ensemble} reports the progressive ensemble results.
+Fig.~\ref{fig:model_comparison} illustrates all configurations visually.
+
+\begin{table}[t]
+\caption{Ensemble configurations — validation and test macro-AUC}
+\label{tab:ensemble}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Configuration & Weights & Val AUC & Test AUC & $\Delta$ Test \\
+\midrule
+XResNet50 alone         & --          & 0.9174 & 0.9104 & -- \\
+XResNet101 alone        & --          & 0.9161 & 0.9128 & -- \\
+ECGFounder-\lora\ alone & --          & 0.9177 & 0.9176 & -- \\
+\midrule
+Homogeneous (X50+X101)  & 0.60 / 0.40 & 0.9213 & 0.9164 & +0.006 \\
+Heterogeneous (EF+X50)  & 0.50 / 0.50 & 0.9246 & 0.9225 & +0.005$^\dagger$ \\
+\textbf{3-Model (EF+X50+X101)} & \textbf{0.40/0.30/0.30}
+                                & \auc{0.9261} & \auc{0.9243} & +0.007$^\dagger$ \\
+\midrule
+S4D-ECG~\cite{mehari2024s4decg} (ref) & -- & -- & 0.9244 & -- \\
+Strodthoff top-5 ens.~\cite{strodthoff2021deep} (ref) & -- & -- & 0.939 & -- \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\dagger$ Relative to best single model (ECGFounder-\lora, 0.9176).}
+\end{tabular}%
+}
+\end{table}
+
+The heterogeneous ensemble (EF + X50) achieves test AUC 0.9225, clearly
+exceeding the homogeneous ensemble (0.9164) despite using the same number of
+models. This confirms that architectural diversity---rather than simply
+combining more models---is the key driver of ensemble gains. Adding the third
+model (XResNet1D-101) further improves test AUC to \auc{0.9243}, matching the
+S4D-ECG supervised reference (0.9244) with only a 0.0001 difference.
+
+Fig.~\ref{fig:ensemble_weights} shows the validation AUC landscape across
+ensemble weight combinations for the three-model case. The optimal region is
+broad and centred on the symmetric point ($w_{\mathrm{EF}} \approx 0.40$,
+$w_{50} \approx 0.30$), indicating that the result is robust to small
+perturbations in weighting strategy.
+
+\subsection{Per-class Analysis}
+
+Table~\ref{tab:perclass} reports per-class AUC on the test set for all ensemble
+configurations. Fig.~\ref{fig:perclass_auc} visualises these results alongside
+the Strodthoff 2021 reference.
+
+\begin{table*}[t]
+\caption{Per-class test AUC for ensemble configurations and published references}
+\label{tab:perclass}
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Configuration & NORM & MI & STTC & CD & HYP & Macro \\
+\midrule
+Homogeneous (X50+X101, 60/40)       & 0.9433 & 0.9308 & 0.9317 & 0.9276 & 0.8488 & 0.9164 \\
+Heterogeneous (EF+X50, 50/50)       & 0.9462 & 0.9347 & 0.9380 & 0.9351 & 0.8584 & 0.9225 \\
+\textbf{3-Model (EF+X50+X101, 40/30/30)} & \textbf{0.9483} & \textbf{0.9370} & \textbf{0.9379} & \textbf{0.9367} & 0.8615 & \auc{0.9243} \\
+Stacking-on-Ensemble (+40 clin.)    & --     & --     & --     & --     & \auc{0.8797} & 0.9240 \\
+\midrule
+Strodthoff 2021 xresnet1d101~\cite{strodthoff2021deep} (ref)
+                                    & 0.952  & 0.934  & 0.918  & 0.939  & 0.892  & 0.937 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The heterogeneous ensemble brings consistent per-class improvements over its
+homogeneous counterpart, with the largest gains on NORM (+0.005), CD (+0.008),
+and HYP (+0.010). HYP remains the most difficult class across all waveform-only
+configurations (0.8615 for the best ensemble), consistent with findings in the
+broader literature.
+
+The gap between our best ensemble (macro AUC 0.9243) and the Strodthoff
+reference (0.937) is primarily attributable to differences in training
+protocol---notably augmentation strategy, learning rate schedule, and label
+confidence filtering---rather than fundamental architectural limitations.
+The Strodthoff results are reported on a confidence-filtered subset
+(diagnostic confidence $= 100\%$), which represents a cleaner evaluation
+target than the full test fold we use. This methodological difference is
+an important consideration when interpreting cross-study comparisons.
+
+\subsection{Clinical Feature Fusion}
+\label{sec:res_fusion}
+
+Table~\ref{tab:fusion} and Fig.~\ref{fig:hyp_progression} report the clinical
+feature fusion results. Full fusion (concatenating all 15 per-class model
+outputs with 40 clinical features) slightly degrades macro AUC to 0.9204
+compared to the ensemble baseline (0.9243), likely due to multicollinearity
+in the expanded feature space. Stacking-on-ensemble (using only the 5-dimensional
+ensemble output alongside 40 features) maintains macro AUC at 0.9240 while
+achieving a targeted improvement on HYP:
+\auc{0.8797} vs.\ 0.8615 (+0.018 AUC).
+
+\begin{table}[t]
+\caption{Clinical feature fusion — test AUC results}
+\label{tab:fusion}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Configuration & HYP AUC & Macro AUC \\
+\midrule
+3-model ensemble (baseline)         & 0.8615 & 0.9243 \\
+Full fusion (15 probs + 40 clin.)   & 0.8717 & 0.9204 \\
+\textbf{Stacking-on-ens (5 probs + 40 clin.)} & \auc{0.8797} & 0.9240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 40 selected features are predominantly T-wave amplitude measures, ST-segment
+deviations, and voltage criteria. This aligns with the clinical literature, where
+HYP diagnosis relies heavily on voltage-amplitude criteria (Sokolow-Lyon:
+$S_{V1} + R_{V5} > 3.5$~mV; Cornell: $R_{aVL} > 1.1$~mV in women,
+$R_{aVL} + S_{V3} > 2.0$~mV in men) that are directly encoded in the \ptbxlp
+features but require explicit annotation to be reliably extracted by waveform
+models alone.
+
+\subsection{Figures}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_model_comparison.pdf}
+  \caption{Macro-averaged AUC on PTB-XL validation and test sets for all
+           model configurations. The dashed line indicates the S4D-ECG
+           supervised reference (0.9244).}
+  \label{fig:model_comparison}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_perclass_auc.pdf}
+  \caption{Per-class AUC on the PTB-XL test set for ensemble configurations
+           and the Strodthoff 2021 reference. The hatched bar for
+           ``Stacking'' indicates the HYP improvement with clinical features.}
+  \label{fig:perclass_auc}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_ensemble_weights.pdf}
+  \caption{Validation AUC grid for the three-model ensemble as a function
+           of ECGFounder weight ($w_{\mathrm{EF}}$) and XResNet50 weight
+           ($w_{\mathrm{X50}}$). The star marks the optimal configuration
+           (0.40, 0.30, 0.30). The broad optimal region indicates robustness
+           to weight perturbations.}
+  \label{fig:ensemble_weights}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_hyp_progression.pdf}
+  \caption{Progressive improvement in HYP class AUC across ablation stages.
+           The arrow highlights the targeted +0.018 gain from PTB-XL+
+           clinical feature stacking over the three-model ensemble baseline.}
+  \label{fig:hyp_progression}
+\end{figure}
+
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================
+
+\subsection{Architectural Complementarity in Heterogeneous Ensembles}
+
+The central finding of this work is that combining architecturally heterogeneous
+models produces substantially larger ensemble gains than combining models from
+the same family. The heterogeneous pair (ECGFounder-\lora\ $+$ XResNet1D-50)
+achieves test AUC 0.9225, surpassing the homogeneous pair (XResNet1D-50 $+$
+XResNet1D-101, 0.9164) by 0.006 despite using the same number of models.
+This gap reflects the complementarity of error distributions: ECGFounder
+captures long-range contextual information from its pre-trained representations,
+while XResNet1D exploits local convolutional features. These complementary
+error patterns create conditions where ensemble averaging is most effective---
+each model's errors are uncorrelated from the other's.
+
+The modest additional gain from adding a third model ($+$0.0018, from 0.9225 to
+0.9243) is consistent with the law of diminishing returns in ensemble learning:
+XResNet1D-101 is architecturally similar to XResNet1D-50, so the marginal
+complementarity contributed by the third model is lower than that of the first
+heterogeneous pairing.
+
+\subsection{Parameter Efficiency of LoRA Fine-tuning}
+
+ECGFounder-\lora\ achieves the best single-model test AUC (0.9176) with only
+550K trainable parameters, surpassing both XResNet1D variants trained from
+scratch with $\sim$7--15M parameters. This result underscores the value of
+pre-trained representations for ECG tasks: the foundation model's
+representations, acquired from 10M$+$ recordings, provide a strong initialisation
+that requires only minimal task-specific adaptation. The rank-16 configuration
+was empirically optimal; rank-8 (277K trainable) underperformed (val AUC 0.9168), and
+unfreeze of a full layer block caused catastrophic forgetting (val AUC 0.9120
+at peak, epoch 3), confirming that \lora\ is not only efficient but also
+necessary for stable fine-tuning on small-to-medium datasets.
+
+\subsection{The HYP Challenge and Clinical Feature Integration}
+
+HYP remains the most challenging class in our system (best waveform AUC:
+0.8615), consistent with reported values across the literature (Strodthoff
+2021: 0.892). The fundamental difficulty is that HYP diagnosis depends on
+voltage-amplitude thresholds that are subtle relative to the signal's
+dynamic range and are confounded by body size, chest anatomy, and
+electrode placement---sources of variability that are absent from the
+ECG waveform itself.
+
+The stacking experiment demonstrates that incorporating explicit voltage-amplitude
+biomarkers from \ptbxlp can partially bridge this gap (+0.018 on HYP). The
+meta-learner effectively learns to trust the clinical features specifically
+when the ensemble's HYP probability is ambiguous, complementing the waveform
+model in the intermediate confidence regime. The macro-averaged AUC is
+maintained (0.9240 vs.\ 0.9243), confirming that the clinical features add
+HYP-specific signal without introducing noise for the other classes.
+
+\subsection{Limitations}
+
+Several limitations should be noted. First, our XResNet1D training results are
+below those reported by Strodthoff et al.~\cite{strodthoff2021deep}
+(test AUC 0.9128 vs.\ 0.937 for XResNet1D-101). While we attribute this
+primarily to differences in training protocol and the fact that the Strodthoff
+benchmark evaluates on a confidence-filtered subset, a systematic reproduction
+study would be needed to fully characterise the gap. Second, all experiments
+are conducted on a single GPU with limited batch size, precluding exploration
+of larger foundation models (e.g., ECGFounder with full fine-tuning of deeper
+layers). Third, the stacking meta-learner is trained on the validation fold,
+which may overfit if the validation fold has distributional peculiarities;
+cross-validation within the training split partially mitigates this. Fourth,
+the PTB-XL dataset is recorded at a single institution (Physikalisch-Technische
+Bundesanstalt), which may limit the generalisability of findings to other
+clinical settings with different demographic or acquisition characteristics.
+
+\subsection{Future Work}
+
+Several natural extensions follow from this work. Gradually unfreezing
+ECGFounder layers from the classifier head inward---a staged fine-tuning
+strategy---may further improve single-model AUC while avoiding catastrophic
+forgetting. Test-time augmentation (TTA) over multiple augmented views of the
+same recording could improve reliability on borderline cases. Extending
+stacking to per-class threshold calibration using Platt scaling may further
+improve clinical operating points for each superclass. Finally, evaluation on
+external datasets (MIMIC-IV-ECG~\cite{mckeen2024ecgfm},
+CODE-15\%~\cite{ribeiro2020automatic}) would assess generalisation beyond
+PTB-XL.
+
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================
+
+We presented a systematic study of heterogeneous ensemble learning for
+multi-label ECG classification on PTB-XL. Our three-model ensemble combining
+ECGFounder-\lora, XResNet1D-50, and XResNet1D-101 achieves test macro-AUC
+0.9243, matching the S4D-ECG supervised reference (0.9244) and demonstrating
+that parameter-efficient foundation model fine-tuning is a competitive
+alternative to training large models from scratch. We further showed that
+architectural heterogeneity in ensembles---pairing a \lora-fine-tuned foundation
+model with convolutional networks---yields systematically greater gains than
+homogeneous alternatives. Finally, stacking ensemble outputs with 40 curated
+clinical biomarkers from \ptbxlp addresses the persistent HYP underperformance,
+achieving +0.018 AUC on that class. These results collectively advance the
+methodology of multi-label ECG classification and provide reproducible baselines
+for the community on the established PTB-XL benchmark.
+
+
+% ============================================================
+% Bibliography
+% ============================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

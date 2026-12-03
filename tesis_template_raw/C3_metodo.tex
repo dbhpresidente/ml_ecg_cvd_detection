@@ -1,0 +1,1285 @@
+\chapter{Metodología}
+\label{metodology}
+
+\section{Fuente de Datos}
+\subsection{Conjunto de datos: PTB-XL} \footnote{PTB-XL ~\citep{PTBXLala32:online}}
+Los electrocardiogramas son una herramienta útil, utilizada por los médicos para la detección de enfermedades cardiovasculares. Al ser una señal eléctrica puede ser digital, esto es una gran ventaja, ya que permite almacenar registros de conductas ya identificadas por médicos de conductas en electrocardiogramas que podrían ser enfermedades cardiovasculares.
+
+Durante el desarrollo de este proyecto se investigaron diferentes conjuntos de datos de electrocardiogramas, el que consideramfos más adecuado, tanto por el volumen de datos, como por su calidad y exhaustividad, fue el conjunto de datos público de PTB-XL, que contiene información de 18.885 pacientes en 21,837 electrocardiogramas con su forma de onda de ECG (electrocardiogramas) de 12 derivaciones a frecuencias de 100 Hz y 500 Hz. Se consideró esto último, debido al nivel de detalle de los registros.
+  
+Los datos fueron etiquetados por cardiólogos, en sub y superclases; como se muestra en la siguiente figura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{img/class_distribution.png}
+    \caption{Dataset PTB-XL: Distribución de las etiquetas de superclases. \\ ~\citep{Fig1Scie47:online} }
+    \label{https://www.nature.com/articles/s41597-020-0495-6/figures/1}
+\end{figure}
+    Diagnóstico de las superclases:
+    \begin{itemize}
+      \item NORM: 9,528
+      \item MI: 6,886
+      \item CD: 5,772
+      \item STTC: 5,575
+      \item HYP: 2,819
+    \end{itemize}
+    
+A través de wfdb ~\citep{Waveform82:online} \footnote{wfdb ~\citep{Waveform82:online}} que es una librería de python que permite interpretar la base de datos, se leyeron los electrocardiogramas para obtener su información en forma tabular, particularmente gracias a ella pudimos tranformar la información de las ondas de ECG y sus 12 derivaciones en registros para tranformarlos y llegar a la Tabla Analítica de Datos (TAD).
+
+\subsection{Definición de la variable objetivo}
+La definición de la variable objetivo (target) se planteó tomando estas superclases y redefiniéndolas en dos grupos, las que presentaban diagnóstico normal en el electrocardiograma, con la etiqueta “0” y las que presentaban alguna de las enfermedades cardiovasculares, con la etiqueta “1". Planteándose así el problema de clasificación binario.
+
+
+\begin{table}[H]
+\caption{Distribución de la variable objetivo}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|l|l|l|}
+\hline
+\rowcolor[HTML]{EFEFEF} 
+{\color[HTML]{222222} \textbf{Variable objetivo}} &
+  {\color[HTML]{222222} \textbf{Etiqueta}} &
+  {\color[HTML]{222222} \textbf{Número de registros}} &
+  {\color[HTML]{222222} \textbf{Porcentaje}} \\ \hline
+Normal &
+  0 &
+  9,119 &
+  41.76\% \\ \hline
+Not Normal &
+  1 &
+  12,718 &
+  58.24\% \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Identificación de las ondas del ECG}
+    La identificación de los puntos y ondas de interes en el electrocardiogramase realizó con el paquete de python: NeuroKit2 ~\citep{Makowski2021} \footnote{NeuroKit2 ~\citep{Makowski2021}}, a través de sus métodos de:
+
+    \begin{itemize}
+      \item ecg\_peaks: Para la detección de los puntos R.
+      \item ecg\_delineate: Para la detección del complejo QRS y así de los puntos P,Q,R,S y T.
+    \end{itemize}
+
+    En la siguiente figura, se muestra la detección del algoritmo para la derivación II del electrocardiograma de un paciente.\\
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{img/ecg_detection.png}
+    \caption{ECG peak detection (P,Q,R,S,T)}
+    \label{https://www.nature.com/articles/s41597-020-0495-6/figures/1}
+\end{figure}
+
+    Se consideraró la detección de puntos sobre las siguientes derivaciones: I, II, III, AVR, AVL, AVF, V1, V2, V3, V4, V5, V6.
+    
+\subsection{Ingeniería de variables}
+
+La ingeniería de datos se realizó considerando las 12 derivaciones de los electrocardiogramas y calculando diferencias entre todas las posibles combinaciones de dos a dos de los puntos, ya sea de voltaje o de tiempo, luego se agregaron estas observaciones en un solo registro a través de la media o desviación estándar. Dado que este proceso se aplicó a los 21,837 electrocardiogramas, se utilizaron técnicas de multiproceso para optimizar el tiempo computacional.
+
+El total de nuevas variables fue: 12(derivaciones)* 5C2(combinaciones entre los 5 puntos del ECG, de dos en dos) * 2(Funciones de agregación) * 2(Cantidades físicas) = 480 columnas.
+
+\section{Análisis Exploratorio de datos (EDA)}
+
+El conjunto de datos tiene 21,837 registros, con 506 columnas. Al cual se le aplicó le aplicaron los siguientes análisis:
+    
+\subsection{Análisis de Valores ausentes}
+    \begin{itemize}
+      \item Las variables con mas del 30\% de valores ausentes o nulos fueron eliminadas, quedando 494 variables.
+      \item En cuanto al tratamiento de los valores perdidos, se calcularon las medianas de cada variable continua y el valor más frecuente (moda) de las variables discretas para imputarlos en caso de ser necesarios para nuevos registros.
+    \end{itemize}
+
+\subsection{Clasificación de variables}
+Se clasificaron las variables por su tipo de la siguiente manera:
+    \begin{itemize}
+      \item ids: 6 (identificadores)
+      \item target: 1 (variable objetivo)
+      \item continuous: 482 (variables continuas)
+      \item discrete: 1 (variables categóricas)
+      \item texts: 3 (variables de texto)
+      \item dates: 1 (variables de fecha)
+    \end{itemize}
+\subsection{Estandarización de datos}
+Las variables fueron estandarizadas con el algoritmo: StandardScaler  \footnote{\href{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html}{StandardScaler}}  este método de la librería de Sklearn estandariza las variables a una normal con esperanza de cero y varianza de 1; esto lo hace restando la media de la variable y dividiendo entre su desviación estándar.
+La formula para obtener esta estandarización está descrita por la siguiente ecuación:
+\begin{equation}
+\mathbf{z = (x - \mu) / \sigma}    
+\end{equation}
+
+donde $\mathbf{z}$ es la variable estandarizada  $\mathbf{\mu}$ es la media de la variable 
+$\mathbf{x}$  en el conjunto de entrenamiento y $\mathbf{\sigma}$ su respectiva desviación estándar.
+
+\subsubsection{Análisis de Datos}
+Como parte de los análisis de datos, se realizaron de diferentes tipos, dependiendo de la naturaleza de la variable:
+
+    \begin{itemize}
+      \item Para las variables continuas se realizaron:
+    \begin{itemize}
+      \item Análisis univariado: \\
+      Histogramas y estadísticos descriptivos; los cuales se obtuvieron a través de la librería de Pandas Profaling \footnote{\href{https://ydata-profiling.ydata.ai/docs/master/index.html}{Pandas Profaling}}, la cual arroja un informe con todo el detalle del análisis; a continuación mostramos un ejemplo de algunas variables (el detalle de todas las variables se encuentra en \href{https://github.com/dbhpresidente/cardiovascular_patterns/blob/main/results/EDA_Report_df_all.html}{EDA\_Report}).
+      
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.35]{img/pandas_profiling1.png}
+    \caption{Pandas Profiling Overview}
+    \end{figure}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/pandas_profiling2.png}
+    \caption{Pandas Profiling Example 1}
+    \end{figure}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.4]{img/pandas_profiling3.png}
+    \caption{Pandas Profiling Example 2}
+    \end{figure}
+      \item Análisis Bivariado
+    \begin{itemize}
+      \item Las correlaciones de las variables se calcularon y fueron analizadas para identificar variables altamente correlacionadas tanto positiva, como negativamente:
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.3]{img/correlations.png}
+    \caption{Correlación entre variables continuas}
+    \end{figure}
+En la siguiente sección se describirá la reducción de dimensiones por alta correlación a través de la técnica de Varclus.
+
+    \end{itemize}
+    \end{itemize}
+    
+      \item Discretas: La variable categórica es el género y su distribución es la siguiente:
+      \begin{itemize}
+          \item Masculino: 52.11\% (sex\_=0).
+          \item Femenino: 47.89\% (sex\_=1).
+        \end{itemize}
+    \end{itemize}
+\subsection{Preprocesamiento}
+\subsubsection{Separación de conjunto de entrenamiento, prueba y validación}
+Se realizó una división del conjunto de datos total en 3 conjuntos de datos (Entrenamiento [train], Prueba [test] y Validación [validation]) con las siguientes proporciones:
+    \begin{itemize}
+        \item Train: 72\% 
+        \item Test: 18\%
+        \item Validate: 10\%
+    \end{itemize}
+
+\subsubsection{Reducción de variables (Varclus)}
+Se realizaron grupos de variables a través de la técnica de varclus o clusterización de variables ~\citep{ sanche2006variable}, con la librería de python de "Varclushi" \footnote{\href{https://github.com/jingtt/varclushi}{Varclushi}}. Una vez que los grupos fueron creados, el mejor representante de cada grupo de variables fue seleccionado considerando el $RS_{Ratio}$, ya que se busca que el representante del grupo esté lo más estrechamente relacionado con su propio grupo ($RS_{own}^{2}\rightarrow 1$) y lo más distante con los de otros grupos ($RS_{NC}^{2}\rightarrow 0$). Por lo tanto, el representente óptimo de cada grupo, considerando la siguiente función: $RS_{Ratio}=(1-RS_{own}^{2})/(1-RS_{NC}^{2})$ es el que tienda a cero.
+
+Se aplicó el método varclus a las 484 variables continuas, luego se obtuvieron grupos de variables similares, al seleccionar el mejor representante de cada grupo, las variables se redujeron a 127.
+
+Por ejemplo, para el grupo 1 estas fueron las variables:
+\begin{table}[H]
+\caption{Ejemplo de grupo de variables con Varclus}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{
+>{\columncolor[HTML]{EFEFEF}}l lrrrr}
+\hline
+{\color[HTML]{222222} \textbf{Cluster}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Variable}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RS\_Own}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RS\_NC}} &
+  \cellcolor[HTML]{EFEFEF}\textbf{RS\_Ratio} &
+  \cellcolor[HTML]{EFEFEF}\textbf{k} \\ \hline
+1 & II\_tR\_std & 0.889768 & 0.414823 & 0.188375 & 1 \\
+1 & II\_tS\_std & 0.878984 & 0.368195 & 0.191541 & 2 \\
+1 & II\_tQ\_std & 0.828625 & 0.322842 & 0.253080 & 3 \\
+1 & II\_tP\_std & 0.778006 & 0.311003 & 0.322199 & 4 \\
+1 & II\_tT\_std & 0.699696 & 0.264460 & 0.408276 & 5 \\
+1 & II\_yR\_yT  & 0.038910 & 0.775716 & 4.285141 & 6 \\ \hline
+\end{tabular}%
+}
+\end{table}
+En donde se concluye que estas 6 variables tienen un comportamiento similar; esto lo corroboramos analizando la correlación entre estas variables.
+\begin{table}[H]
+\caption{Correlación entre variables del grupo de Varclus}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rrrrrr}
+\hline
+\rowcolor[HTML]{EFEFEF} 
+{\color[HTML]{222222} \textbf{II\_tR\_std}} &
+  {\color[HTML]{222222} \textbf{II\_tS\_std}} &
+  {\color[HTML]{222222} \textbf{II\_tQ\_std}} &
+  {\color[HTML]{222222} \textbf{II\_tP\_std}} &
+  \textbf{II\_tT\_std} &
+  \textbf{II\_yR\_yT} \\ \hline
+1.000000 & 0.951400 & 0.789207 & 0.739517 & 0.770261 & 0.187813 \\
+0.951400 & 1.000000 & 0.764493 & 0.722256 & 0.796706 & 0.148345 \\
+0.789207 & 0.764493 & 1.000000 & 0.940155 & 0.635978 & 0.112969 \\
+0.739517 & 0.722256 & 0.940155 & 1.000000 & 0.603896 & 0.100506 \\
+0.770261 & 0.796706 & 0.635978 & 0.603896 & 1.000000 & 0.127985 \\
+0.187813 & 0.148345 & 0.112969 & 0.100506 & 0.127985 & 1.000000 \\ \hline
+\end{tabular}%
+}
+\end{table}
+Luego entonces, es seleccionada la variable II\_tR\_std como la mejor representante de este grupo.
+
+\subsection{Selección de variables}
+
+Con las variables que mejor representaban cada grupo del varclus, se entrenó una regresión logística y 50 modelos para cada tipo de clasificador haciendo variar su respectiva hiperparametría con una búsqueda aleatoria en los hiperparámetros; adicionalmente se consideró una validación cruzada (cross validation) de 3, lo que implica una partición adicional al conjunto de entrenamiento en 3 grupos, y se entrena primero con los dos primeros grupos y se valida con el tercero; posteriormente con los siguientes dos y se valida con el primero. De esta manera se realizaron 151 entrenamientos de los modelos; los cuales posteriormente se seleccionaría el mejor considerando diferentes métricas de desempeño sobre la clasificación; estos son los resultados:
+
+\begin{table}[H]
+\caption{Métricas de desempeño de los clasificadores}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{
+>{\columncolor[HTML]{EFEFEF}}c cccc}
+\hline
+{\color[HTML]{222222} \textbf{Modelo}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{XGBClassifier}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RandomForestClassifier}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{AdaBoostClassifier}} &
+  \cellcolor[HTML]{EFEFEF}\textbf{LogisticRegression} \\ \hline
+\textbf{precision\_0}            & 0.877183 & 0.821213 & 0.76395  & 0.770352 \\
+\textbf{recall\_0}               & 0.926524 & 0.889939 & 0.82439  & 0.757317 \\
+\textbf{f1-score\_0}             & 0.901179 & 0.854196 & 0.79302  & 0.763779 \\
+\textbf{support\_0}              & 6560.0   & 6560.0   & 6560.0   & 6560.0   \\
+\textbf{precision\_1}            & 0.945184 & 0.916173 & 0.866713 & 0.828319 \\
+\textbf{recall\_1}               & 0.907116 & 0.861275 & 0.817616 & 0.838354 \\
+\textbf{f1-score\_1}             & 0.925759 & 0.887876 & 0.841449 & 0.833306 \\
+\textbf{support\_1}              & 9162.0   & 9162.0   & 9162.0   & 9162.0   \\
+\textbf{precision\_accuracy}     & 0.915214 & 0.873235 & 0.820443 & 0.804541 \\
+\textbf{recall\_accuracy}        & 0.915214 & 0.873235 & 0.820443 & 0.804541 \\
+\textbf{f1-score\_accuracy}      & 0.915214 & 0.873235 & 0.820443 & 0.804541 \\
+\textbf{support\_accuracy}       & 0.915214 & 0.873235 & 0.820443 & 0.804541 \\
+\textbf{precision\_macro avg}    & 0.911183 & 0.868693 & 0.815331 & 0.799335 \\
+\textbf{recall\_macro avg}       & 0.91682  & 0.875607 & 0.821003 & 0.797836 \\
+\textbf{f1-score\_macro avg}     & 0.913469 & 0.871036 & 0.817235 & 0.798543 \\
+\textbf{support\_macro avg}      & 15722.0  & 15722.0  & 15722.0  & 15722.0  \\
+\textbf{precision\_weighted avg} & 0.91681  & 0.876551 & 0.823835 & 0.804132 \\
+\textbf{recall\_weighted avg}    & 0.915214 & 0.873235 & 0.820443 & 0.804541 \\
+\textbf{f1-score\_weighted avg}  & 0.915503 & 0.873823 & 0.821242 & 0.804296 \\
+\textbf{support\_weighted avg}   & 15722.0  & 15722.0  & 15722.0  & 15722.0  \\
+\textbf{ROC AUC Train}                   & 0.971    & 0.949    & 0.901    & 0.882    \\
+\textbf{ROC AUC Test}                    & 0.926    & 0.911    & 0.901    & 0.885    \\
+\textbf{ROC AUC Val}                     & 0.936    & 0.917    & 0.903    & 0.888   
+\end{tabular}%
+}
+\end{table}
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/benchmark_classifiers.png}
+    \caption{Métricas de los clasificadores}
+\end{figure}
+
+Como se puede observar el mejor modelo fue el XGBoost Classifier, en la mayoría de las métricas, particularmente en la ROC. 
+
+De esta manera se seleccionaron las mejores variables de este modelo considerando las de importancia mayor al 10\% (25 variables) en estas 25 variables, se resume el 60\% de las  127 variables:
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{img/feature_importance_25.png}
+    \caption{Selección de variables por su importancia}
+\end{figure}
+
+\begin{longtable}[H]{lll}
+\caption{Selección de variables por su importancia}
+\hline
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{\#}} & \cellcolor[HTML]{EFEFEF}
+{\color[HTML]{222222} \textbf{Features}} & \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Importance}} \\ 
+\hline
+1  & II\_yP\_yT  & 14.06\% \\
+2  & V5\_yQ\_yT  & 7.06\%  \\
+3  & V1\_yP\_yQ  & 2.96\%  \\
+4  & II\_yP\_yR  & 2.89\%  \\
+5  & I\_yQ\_yT   & 2.87\%  \\
+6  & III\_yS\_yT & 2.77\%  \\
+7  & AVR\_yP\_yT & 2.70\%  \\
+8  & I\_tP\_tS   & 2.11\%  \\
+9  & V3\_yP\_yQ  & 1.89\%  \\
+10 & II\_tP\_tQ  & 1.82\%  \\
+11 & sex\_       & 1.77\%  \\
+12 & V3\_yP\_yT  & 1.67\%  \\
+13 & V5\_yQ\_yR  & 1.65\%  \\
+14 & II\_tS\_tT  & 1.53\%  \\
+15 & V1\_tQ\_tS  & 1.53\%  \\
+16 & II\_yP\_yS  & 1.37\%  \\
+17 & III\_yP\_yQ & 1.29\%  \\
+18 & V5\_tS\_tT  & 1.23\%  \\
+19 & AVL\_yP\_yR & 1.19\%  \\
+20 & I\_tR\_tS   & 1.16\%  \\
+21 & V2\_tR\_tT  & 1.13\%  \\
+22 & I\_tQ\_tT   & 1.12\%  \\
+23 & V5\_yP\_yQ  & 1.08\%  \\
+24 & V6\_tP\_tS  & 1.06\%  \\
+25 & V3\_yQ\_yR  & 1.06\%  \\ 
+\hline
+\end{longtable}
+
+\subsection{Ingeniería de Variables}
+\subsubsection{Discretización de variables continuas y transformación WoE}    
+Con base en estas variables, se realizó la siguiente ingeniería de variables:
+\begin{itemize}
+    \item Discretización de variables continuas con árboles de desición
+    Para la partición de bienes, lo hacemos de manera óptima a través del entrenamiento de un árbol de decisión, entrenados sobre el conjunto de entrenamiento y con máximas profundidades de 5 (esto es $2^5=64$ bines de profundidad máxima), lo que evita el sobre ajuste, para cada variable.
+    \item Transformación WoE o Peso de la Evidencia (Weight of Evidence)
+    El peso de la evidencia indica el poder predicativo de una variable independiente en relación con la variable dependiente. Generalmente se describe como una medida de la separación de "buenos" y "malos" registros, en nuestro caso, electrocardiogramas normales y no normales o con alguna enfermedad respectivamente; y se considera la siguiente ecuación:
+
+\end{itemize}
+    \begin{equation}
+    WoE=ln(Dist [0]/Dist [1])    
+    \end{equation}
+    
+    Donde:
+    
+    \begin{itemize}
+    \item Dist: Se refiere a la distribución o la frecuencia relativa de cada subgrupo.
+    \item $[0]$: Los electrocardiogramas normales.
+    \item $[1]$: Los electrocardiogramas no normales o con una enfermedad.
+    \item ln: El logaritmo natural.
+    \end{itemize}
+
+Al final de estas transformaciones se generaron un total de 50 variables.
+
+\subsubsection{Reducción de variables (Varclus)}
+De estas nuevas variables se realizaron grupos de variables a través de la técnica de varclus o clusterización de variables \citep{ sanche2006variable}, con la librería de python de "Varclushi" \footnote{\href{https://github.com/jingtt/varclushi}{Varclushi}}. Una vez que los grupos fueron creados, el mejor representante de cada grupo de variables fue seleccionado considerando el $RS_{Ratio}$, ya que se busca que el representante del grupo esté lo más estrechamente relacionado con su propio grupo ($RS_{own}^{2}\rightarrow 1$) y lo más distante con los de otros grupos ($RS_{NC}^{2}\rightarrow 0$). Por lo tanto, el representente óptimo de cada grupo, considerando la siguiente función: $RS_{Ratio}=(1-RS_{own}^{2})/(1-RS_{NC}^{2})$ es el que tienda a cero.
+
+Se aplicó el método varclus a las 50 variables, luego se obtuvieron grupos de variables similares, al seleccionar el mejor representante de cada grupo, las variables se redujeron a 16. 
+
+Estas fueron las variables que  mejor representaban cada grupo:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EFEFEF}}lllll}
+\caption{Selección final de variables}
+\label{tab:my-table}\\
+\hline
+\cellcolor[HTML]{EEEEEE}{\color[HTML]{222222} \textbf{Cluster}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Variable}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RS\_Own}} &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RS\_NC}}  &
+  \cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{RS\_Ratio}}  \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+1  & bin\_II\_yP\_yS\_woe  & 0.77789  & 0.115641 & 0.251154 \\
+2  & bin\_V5\_tS\_tT\_woe  & 0.566596 & 0.16351  & 0.518122 \\
+3  & V3\_yP\_yQ            & 0.750688 & 0.070331 & 0.268173 \\
+4  & V5\_yQ\_yT            & 0.686207 & 0.246245 & 0.416306 \\
+5  & bin\_I\_tR\_tS\_woe   & 0.835148 & 0.196023 & 0.205045 \\
+6  & bin\_V1\_yP\_yQ\_woe  & 0.792148 & 0.063165 & 0.221866 \\
+7  & III\_yP\_yQ           & 0.950149 & 0.065579 & 0.05335  \\
+8  & I\_tP\_tS             & 0.797624 & 0.04254  & 0.211367 \\
+9  & bin\_AVR\_yP\_yT\_woe & 0.846813 & 0.21263  & 0.194555 \\
+10 & bin\_V2\_tR\_tT\_woe  & 0.646287 & 0.048698 & 0.37182  \\
+11 & bin\_V3\_yQ\_yR\_woe  & 0.656645 & 0.052006 & 0.362191 \\
+12 & bin\_AVL\_yP\_yR\_woe & 0.954929 & 0.287566 & 0.063264 \\
+13 & V5\_yQ\_yR            & 0.696425 & 0.101469 & 0.337858 \\
+14 & II\_tS\_tT            & 0.622951 & 0.033156 & 0.389979 \\
+15 & II\_tP\_tQ            & 0.585847 & 0.010339 & 0.41848  \\
+16 & sex\_                 & 1        & 0.009498 & 0        \\ \hline
+\end{longtable}
+\subsubsection{Imputación de valores ausentes}    
+    Con el fin de garantizar la evaluación del modelo pese a valores ausentes, se analizó la diferencia que pudiera existir entre las distribuciones de las sin valores ausentes e imputados con su respectiva mediana sobre el conjunto de entrenamiento, a través de la prueba Kolmogorov-Smirnov (KS); onservando que en ninguno de los casos la diferencia máxima entre las diferencias acumuladas era superior a 0.05, se concluye que la imputación de la mediana no altera la distribución del conjunto de datos, como lo muestra la siguiente tabla con su valor del estádístico KS y el valor de la mediana para cada variable:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EFEFEF}}r rr}
+\caption{Imputación de valores ausentes}
+\label{tab:my-table}\\
+\hline
+\multicolumn{1}{c}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Variable}}} &
+  \multicolumn{1}{c}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{KS}}} &
+  \multicolumn{1}{c}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Mediana}}} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+bin\_II\_yP\_yS\_woe  & 0 & -0.284277 \\
+bin\_V5\_tS\_tT\_woe  & 0 & -0.342231 \\
+V3\_yP\_yQ            & 0.021817 & -0.098431 \\
+V5\_yQ\_yT            & 0.037209 & 0.286071  \\
+bin\_I\_tR\_tS\_woe   & 0.000000 & -0.087138 \\
+bin\_V1\_yP\_yQ\_woe  & 0.000000 & -0.179739 \\
+III\_yP\_yQ           & 0.001590 & -0.150760 \\
+I\_tP\_tS             & 0.001527 & 0.185101  \\
+bin\_AVR\_yP\_yT\_woe & 0 & -0.310135 \\
+bin\_V2\_tR\_tT\_woe  & 0 & -0.386598 \\
+bin\_V3\_yQ\_yR\_woe  & 0 & -0.119595 \\
+bin\_AVL\_yP\_yR\_woe & 0 & 0.111545  \\
+V5\_yQ\_yR            & 0.036446 & 1.301592  \\
+II\_tS\_tT            & 0.001240 & 0.211818  \\
+II\_tP\_tQ            & 0.001113 & 0.109455  \\
+sex\_                 & 0 & 0  \\ \hline
+\end{longtable}
+\subsubsection{Reducción de dimensionalidad (Visualización)}
+Con el fin de visualizar los datos se escalaron las variables con el método de  StandardScaler  \footnote{\href{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html}{StandardScaler}}   que funciona aplicando la siguiente transformación:
+\begin{equation}
+\mathbf{z = (x - \mu) / \sigma}    
+\end{equation}
+
+donde $\mathbf{z}$ es la variable escalada o estándarizada entre 0 y 1; $\mathbf{x}$ el valor de la variable original, mientras que $\mathbf{\mu}$ es el valor de la media y $\mathbf{\sigma}$ el de la desviasión estándar de la respectiva variable. 
+
+Este escalamiento también se consideró para el entrenamiento de la regresión logística y posteriormente se redujeron las variables con análisis de componentes principales (PCA), dando como resultado las siguientes componentes:
+    \begin{equation}
+    \begin{split}
+    Componente_1=0.006*bin\_II\_yP\_yS\_woe + \\0.048*bin\_V5\_tS\_tT\_woe + -0.004*V3\_yP\_yQ + \\0.006*V5\_yQ\_yT + 0.006*bin\_I\_tR\_tS\_woe + \\0.041*bin\_V1\_yP\_yQ\_woe + -0.011*III\_yP\_yQ + \\0.001*I\_tP\_tS + -0.001*bin\_AVR\_yP\_yT\_woe + \\-0.02*bin\_V2\_tR\_tT\_woe + -0.006*bin\_V3\_yQ\_yR\_woe + \\0.014*bin\_AVL\_yP\_yR\_woe + 0.02*V5\_yQ\_yR + \\0.001*II\_tS\_tT + 0.0*II\_tP\_tQ + -0.997*sex\_
+    \end{split}
+    \end{equation}   
+    
+    Esta componente representa el 43.11\% de la varianza explicada (información), y está compuesta en su mayoría por la variable de género (sex\_).
+    
+    \begin{equation}
+    \begin{split}
+    Componente_2=0.193*bin\_II\_yP\_yS\_woe + \\0.621*bin\_V5\_tS\_tT\_woe + -0.027*V3\_yP\_yQ + \\-0.032*V5\_yQ\_yT + 0.305*bin\_I\_tR\_tS\_woe + \\0.298*bin\_V1\_yP\_yQ\_woe + -0.037*III\_yP\_yQ + \\-0.0*I\_tP\_tS + 0.387*bin\_AVR\_yP\_yT\_woe + \\0.432*bin\_V2\_tR\_tT\_woe + 0.165*bin\_V3\_yQ\_yR\_woe + \\0.163*bin\_AVL\_yP\_yR\_woe + -0.021*V5\_yQ\_yR + \\0.014*II\_tS\_tT + -0.007*II\_tP\_tQ + 0.037*sex\_
+    \end{split}
+    \end{equation}
+    
+Esta componente en conjunto con la anterior representan el 60.26\% de la varianza explicada (información), sus factores ya presentan mayores pesos en variables obtenidas con la transformación WoE y en un gráfico de dos dimensiones se vería de la siguiente forma; en donde los puntos azules son los electrocardiogramas normales y los rojos los que tienen algún padecimiento:
+
+        \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/pca_2d.png}
+    \caption{PCA representación en 2D}
+\end{figure}
+        \begin{equation}
+    \begin{split}
+    Componente_3=0.023*bin\_II\_yP\_yS\_woe + \\-0.375*bin\_V5\_tS\_tT\_woe + -0.004*V3\_yP\_yQ + \\0.019*V5\_yQ\_yT + -0.304*bin\_I\_tR\_tS\_woe + \\0.181*bin\_V1\_yP\_yQ\_woe + 0.003*III\_yP\_yQ + \\-0.006*I\_tP\_tS + -0.163*bin\_AVR\_yP\_yT\_woe + \\0.83*bin\_V2\_tR\_tT\_woe + -0.045*bin\_V3\_yQ\_yR\_woe + \\-0.121*bin\_AVL\_yP\_yR\_woe + -0.01*V5\_yQ\_yR + \\-0.008*II\_tS\_tT + -0.001*II\_tP\_tQ + -0.03*sex\_
+    \end{split}
+    \end{equation}
+    
+Esta componente en conjunto con las anteriores representan el 69.4\% de la varianza explicada (información), esto quiere decir que en un gráfico tridimensional podemos reflejar prácticamente el 70\% de las mejores variables seleccionadas y se vería de la siguiente manera:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/pca_3d.png}
+    \caption{PCA representación en 3D}
+\end{figure}
+
+Como podemos apreciar, se logra distinguir una diferencia marcada por concentración de puntos en ambos conjuntos de datos, entre los electrocardiogramas normales, a la izquierda de color azul y los que tienen algún padecimiento en rojo; que a pesar de presentar un comportamiento más volátil, en general esta imagen nos provee, intuitivamente, de que estas variables, y particularmente esta reducción de dimensiones que representa el 70\% de estas variables, son suficientes para discriminar entre estos dos conjuntos de datos.
+
+
+\section{Descripción de las variables finales}
+Para el entrenamiento del modelo final se consideraron estas variables:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l l}
+\caption{Descripción de las variables finales}
+\label{tab:my-table}\\
+\multicolumn{1}{c}{\cellcolor[HTML]{EEEEEE}\textbf{Features}} &
+  \multicolumn{1}{c}{\cellcolor[HTML]{EEEEEE}\textbf{Descripción}} \\
+\endfirsthead
+%
+\endhead
+%
+bin\_V1\_yP\_yQ\_woe &
+  La transformación WoE sobre la diferencia promedio entre \\
+& los puntos P y Q de voltaje de la derivación V1 en el ECG. \\
+V5\_yQ\_yT &
+  La diferencia promedio entre los puntos Q y T de voltaje  \\
+& de la derivación V5 en el ECG. \\
+bin\_V5\_tS\_tT\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos S y T en tiempo de la derivación V5 en el ECG. \\
+bin\_II\_yP\_yS\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos P y S de voltaje de la derivación II en el ECG. \\
+bin\_AVR\_yP\_yT\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos P y T de voltaje de la derivación AVR en el ECG. \\
+bin\_V2\_tR\_tT\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos R y T en tiempo de la derivación V2 en el ECG. \\
+sex\_ &
+  El género del paciente (0: masculino, 1: femenino). \\
+bin\_I\_tR\_tS\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos R y S en tiempo de la derivación I en el ECG. \\
+bin\_AVL\_yP\_yR\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos P y R de voltaje de la derivación AVL en el ECG. \\
+bin\_V3\_yQ\_yR\_woe &
+  La transformación WoE sobre la diferencia promedio entre  \\
+& los puntos Q y R de voltaje de la derivación V3 en el ECG. \\
+III\_yP\_yQ &
+  La diferencia promedio entre los puntos P y Q de voltaje  \\
+& de la derivación III en el ECG. \\
+I\_tP\_tS &
+  La diferencia promedio entre los puntos P y S en tiempo  \\
+& de la derivación I en el ECG. \\
+V3\_yP\_yQ &
+  La diferencia promedio entre los puntos P y Q de voltaje  \\
+& de la derivación V3 en el ECG. \\
+V5\_yQ\_yR &
+  La diferencia promedio entre los puntos Q y R de voltaje  \\
+& de la derivación V5 en el ECG. \\
+II\_tP\_tQ &
+  La diferencia promedio entre los puntos P y Q en tiempo  \\
+& de la derivación II en el ECG. \\
+II\_tS\_tT &
+  La diferencia promedio entre los puntos S y T en tiempo  \\
+& de la derivación II en el ECG.
+\end{longtable}
+Podemos observar que las derivaciones que se tomarán encuenta son: I, II ,AVL , AVR, V1, V2, V3, V5 (8 de las 12 derivaciones). Adicionalmente 6 de las 15 variables son de tiempo; 5 de voltaje y 1 de genero. Dentro de las variables más significativas se encuentran 5 que tienen la transformación WoE. Y por último, cabe destacar que todas dueron diferencias promedio, la desviación entre las diferencias no es significativa o se encuentra inmersa dentro de estas diferencias promedio. 
+
+Los valores WoE de las variables discretizadas que van tomando, dependiendo del bin en el que se encuentra se describen a continuación:
+
+
+   \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_V1\_yP\_yQ\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+   (-0.08955, -0.089] & -1.026089 \\
+(-0.08845, -0.08791] & -0.792474 \\
+(-0.07175, -0.01417] & -0.640682 \\
+(-0.08791, -0.07223] & -0.418745 \\
+(-0.07223, -0.07175] & -0.408927 \\
+  (-0.3392, -0.3382] & -0.332941 \\
+     (-0.01417, $\infty$) & -0.128147 \\
+ (-0.1157, -0.08955] & -0.110146 \\
+  (-0.1256, -0.1213] & -0.030660 \\
+(-0.08867, -0.08863] &  0.000000 \\
+(-0.08863, -0.08845] &  0.003531 \\
+ (-0.0888, -0.08867] &  0.286098 \\
+   (-0.089, -0.0888] &  0.360206 \\
+  (-0.1213, -0.1157] &  0.388264 \\
+  (-0.1504, -0.1256] &  0.586162 \\
+  (-0.2129, -0.1504] &  1.133396 \\
+  (-0.3382, -0.2129] &  1.371807 \\
+  (-2.3873, -1.1807] &  1.416258 \\
+  (-1.0416, -0.3392] &  1.911600 \\
+  (-1.1807, -1.0419] &  2.257326 \\
+                Otro &  2.925155 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_V5\_tS\_tT\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+ (0.1579, 0.1582] & -0.556085 \\
+ (0.2229, 0.2918] & -0.523565 \\
+ (0.1861, 0.2227] & -0.350381 \\
+   (0.317, 0.318] & -0.332941 \\
+ (0.1683, 0.1725] & -0.018231 \\
+ (0.1047, 0.1048] &  0.000000 \\
+ (0.2227, 0.2229] &  0.015365 \\
+  (0.318, 0.3203] &  0.177884 \\
+             Otro &  0.310735 \\
+ (0.1725, 0.1861] &  0.326183 \\
+ (0.2918, 0.3016] &  0.412850 \\
+ (0.1582, 0.1683] &  0.608042 \\
+  (0.3016, 0.317] &  0.753248 \\
+ (0.1451, 0.1579] &  1.010793 \\
+ (0.3203, 1.2051] &  2.035826 \\
+ (0.1345, 0.1451] &  2.523529 \\
+ (0.1209, 0.1345] &  3.101046 \\
+    (1.2051, $\infty$) &  3.166317 \\
+ (0.1048, 0.1208] &  4.349190 \\
+(-3.6391, 0.1047] &  5.020495 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_II\_yP\_yS\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+  (-0.375, -0.3745] & -1.431554 \\
+(-0.5025, -0.5015] & -1.313771 \\
+(-0.1645, -0.0423] & -0.451861 \\
+(-0.5015, -0.4959] & -0.407049 \\
+ (-0.285, -0.1645] & -0.228509 \\
+  (-0.0423, 0.019] & -0.116532 \\
+ (-0.3745, -0.285] & -0.010654 \\
+(-0.9445, -0.9437] &  0.000000 \\
+              Otro &  0.072524 \\
+ (-0.4717, -0.375] &  0.257871 \\
+(-0.5797, -0.5025] &  0.653052 \\
+(-0.4959, -0.4717] &  0.787293 \\
+  (0.019, 0.03391] &  0.871031 \\
+(-0.5977, -0.5797] &  0.998293 \\
+(0.03391, 0.06411] &  1.021604 \\
+    (0.06411, $\infty$) &  1.069882 \\
+(-0.6554, -0.5977] &  1.376126 \\
+ (-0.698, -0.6554] &  1.761099 \\
+ (-0.8195, -0.698] &  2.309868 \\
+(-0.9437, -0.8195] &  3.256118 \\
+(-2.7344, -0.9445] &  4.929749 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_AVR\_yP\_yT\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+     (-0.0209, -0.02055] & -1.273925 \\
+ (-0.1983, -0.0209] & -0.620758 \\
+ (-1.3644, -0.2642] & -0.620623 \\
+ (0.04418, 0.04443] & -0.556085 \\
+  (-0.0203, -0.001] & -0.480942 \\
+ (0.01409, 0.01541] & -0.380569 \\
+  (-0.001, 0.01278] & -0.200904 \\
+ (0.08055, 0.08077] & -0.045259 \\
+ (0.01282, 0.01333] & -0.014488 \\
+ (0.01278, 0.01282] &  0.000000 \\
+ (0.01541, 0.02931] &  0.089363 \\
+(-0.02055, -0.0203] &  0.237603 \\
+  (0.04443, 0.0448] &  0.360206 \\
+ (0.02931, 0.04418] &  0.460459 \\
+               Otro &  0.488039 \\
+ (-0.2642, -0.1983] &  0.542527 \\
+ (0.01333, 0.01409] &  0.615098 \\
+  (0.0448, 0.05647] &  0.788824 \\
+ (0.05647, 0.06491] &  1.053353 \\
+ (0.08077, 0.08191] &  1.155136 \\
+ (0.06491, 0.07892] &  1.567452 \\
+  (0.08191, 0.1452] &  2.417775 \\
+ (0.07892, 0.08055] &  2.480469 \\
+      (0.1452, $\infty$) &  3.994025 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_V2\_tR\_tT\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+    (0.3452, 0.3465] & -0.487092 \\
+   (0.232, 0.2793] & -0.433105 \\
+  (0.1972, 0.1975] & -0.332941 \\
+   (0.2198, 0.232] & -0.200166 \\
+  (0.2793, 0.3118] & -0.095538 \\
+    (0.09, 0.0904] &  0.000000 \\
+  (0.2074, 0.2195] &  0.209966 \\
+  (0.3129, 0.3223] &  0.360206 \\
+  (0.1975, 0.2074] &  0.561576 \\
+              Otro &  0.673863 \\
+  (0.2195, 0.2198] &  0.727931 \\
+  (0.1841, 0.1968] &  0.841657 \\
+  (0.3223, 0.3452] &  0.914517 \\
+(-4.5567, 0.02636] &  0.988814 \\
+  (0.1968, 0.1972] &  1.053353 \\
+  (0.3118, 0.3129] &  1.113978 \\
+   (0.183, 0.1841] &  1.225203 \\
+     (0.6704, $\infty$) &  1.284259 \\
+   (0.1271, 0.183] &  1.468574 \\
+  (0.3829, 0.6704] &  1.582197 \\
+  (0.0904, 0.1258] &  1.909019 \\
+  (0.3465, 0.3829] &  2.090596 \\
+   (0.02636, 0.09] &  2.746672 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_I\_tR\_tS\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+    (0.08073, 0.08082] & -1.585704 \\
+   (0.0806, 0.08073] & -1.536914 \\
+  (0.03089, 0.03112] & -0.792474 \\
+  (0.02231, 0.02741] & -0.632686 \\
+(0.005556, 0.007714] & -0.556085 \\
+  (0.01612, 0.02231] & -0.480994 \\
+  (0.02741, 0.03089] & -0.277332 \\
+   (0.03112, 0.0335] & -0.147336 \\
+      (-$\infty$, 0.0038] &  0.000000 \\
+    (0.0335, 0.0806] &  0.048019 \\
+  (0.08425, 0.08945] &  0.085361 \\
+ (0.007714, 0.01612] &  0.122698 \\
+    (0.1087, 0.1088] &  0.360206 \\
+    (0.1078, 0.1087] &  0.360206 \\
+  (0.08082, 0.08283] &  0.447217 \\
+  (0.08945, 0.09653] &  0.482096 \\
+  (0.0038, 0.005556] &  0.583349 \\
+   (0.09653, 0.1057] &  0.883008 \\
+  (0.08283, 0.08425] &  1.002060 \\
+    (0.1346, 0.1378] &  1.332066 \\
+    (0.1088, 0.1135] &  1.601919 \\
+    (0.1057, 0.1078] &  1.633171 \\
+       (0.5093, $\infty$) &  1.781592 \\
+    (0.1135, 0.1346] &  2.322980 \\
+                Otro &  2.480469 \\
+    (0.1378, 0.5093] &  4.078644 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_AVL\_yP\_yR\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+(0.401, 0.402] & -1.585704 \\
+   (-0.074, 0.159] & -0.796681 \\
+ (-0.0792, -0.074] & -0.669414 \\
+    (0.164, 0.195] & -0.483311 \\
+    (0.766, 0.773] & -0.363713 \\
+    (0.981, 0.983] & -0.332941 \\
+    (0.198, 0.401] & -0.240789 \\
+    (0.159, 0.162] & -0.219613 \\
+    (0.195, 0.196] & -0.165887 \\
+    (0.972, 0.973] &  0.000000 \\
+    (0.402, 0.604] &  0.126378 \\
+(-0.0856, -0.0792] &  0.177884 \\
+    (0.162, 0.163] &  0.360206 \\
+    (0.604, 0.766] &  0.362466 \\
+ (-0.756, -0.0856] &  0.477989 \\
+    (0.778, 0.972] &  0.615433 \\
+    (0.196, 0.198] &  0.731769 \\
+    (0.983, 1.191] &  0.895863 \\
+    (0.773, 0.778] &  0.958043 \\
+    (0.163, 0.164] &  1.171136 \\
+              Otro &  1.681962 \\
+      (1.191, $\infty$) &  2.217593 \\
+    (0.975, 0.981] &  2.341207 \\
+\hline
+\end{longtable}
+
+ \begin{longtable}{lr}
+\caption{Valores WoE de la variable bin\_V3\_yQ\_yR\_woe}
+  \\
+  \hline
+  Intervalo                & WoE       \\ \hline
+   (0.38725, 0.40092] & -0.286421 \\
+  (0.44567, 1.55582] & -0.246055 \\
+                Otro & -0.195583 \\
+   (1.55582, 2.0465] & -0.053413 \\
+(0.065727, 0.065733] &  0.000000 \\
+  (0.40092, 0.44567] &  0.085142 \\
+  (0.29146, 0.38683] &  0.289655 \\
+   (0.26107, 0.2902] &  0.511344 \\
+   (0.2902, 0.29146] &  0.542527 \\
+   (2.0685, 3.07493] &  0.583349 \\
+  (0.19456, 0.26107] &  0.751600 \\
+    (2.0465, 2.0685] &  0.765671 \\
+  (0.38683, 0.38725] &  0.765671 \\
+   (0.1315, 0.18727] &  1.323152 \\
+      (3.07493, $\infty$) &  1.495186 \\
+  (0.18727, 0.19456] &  2.027913 \\
+  (0.065733, 0.1315] &  2.699605 \\
+   (-1.3662, -0.009] &  3.416563 \\
+  (-0.009, 0.065727] &  3.901165 \\
+\hline
+\end{longtable}
+
+Las variables están ordenadas de mayor a menor riesgo, esto como reslutado de la ecuación de la transformación WoE que viene dada por:
+    \begin{equation}
+    WoE=ln(Dist [0]/Dist [1])    
+    \end{equation}
+    
+    Donde:
+    \begin{itemize}
+    \item Dist: Se refiere a la distribución o la frecuencia relativa de cada subgrupo.
+    \item $[0]$: Los electrocardiogramas normales.
+    \item $[1]$: Los electrocardiogramas no normales o con una enfermedad.
+    \item ln: El logaritmo natural.
+    
+    \end{itemize}
+
+En donde es sencillo observar que para valores pequeños del cociente entre ambas distribuciones (mayor riesgo observable de una enfermedad) el logaritmo toma valores negativos; en contraste con los valores positivos o mayores a cero, que reflejan una mayor cantidad de electrocardiogramas normales en esos bines de la variable; lo que significa un menor riesgo de tener alguna enfermedad cardiovascular.
+
+
+\section{Entrenamiento del modelo}
+
+Considerando esta selección de variables final, lo que implica una reducción de 127 variables a 16 variables; generando así clasificadores más eficientes computacionalmente e incluso de interpretación. Se entrenaron una serie de clasificadores binarios, considerando la misma variable objetivo y probando diferentes combinaciones de sus respectivos hiperámetros a través de una búsqueda aleatoria de 500 entrenamientos diferentes sobre los clasificadores que lo permitiera la combinación de hiperparámetros (en el caso de la regresión lógistica sólo fue 1 por que carece de hiperparámetros); adicionalmente se consideró una validación cruzada (cross validation) de 5, lo que implica una partición adicional al conjunto de entrenamiento para evitar el sobre ajuste y garantizar que el modelo detecte.
+
+De esta manera se realizaron 1,501 entrenamientos de los modelos; los cuales posteriormente se seleccionaría el mejor considerando diferentes métricas de desempeño sobre la clasificación; estos son los resultados:
+
+\subsection{Regresión Logística (Logistic Regression)}
+
+Como primer modelo, entrenamos el clasificador binario clásico. La regresión logística, para ello se usaron los datos escalados vistos en la sección anterior. Los resultados de la regresión logística son los siguientes:
+
+\subsubsection{Resultados de la validación cruzada}
+A continuación mostraremos el resumen del entrenamiento de la regresión logística, dado que no tiene hiperparametros para varear, solo es un entrenamiento en este caso. La columna "mean" hace referencia a la ROC promedio entre las 5 vueltas de la validación cruzada y "std" de su respectiva desviación estándar.
+
+\begin{longtable}{rr}
+\caption{Resultados de la validación cruzada de la regresión logística}
+\label{tab:my-table}\\
+\hline
+\rowcolor[HTML]{EEEEEE} 
+{\color[HTML]{222222} \textbf{mean}} & \textbf{std} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+0.88696                              & 0.002975     \\ \hline
+\end{longtable}
+
+
+\subsubsection{Métricas del mejor modelo}
+Se consideró el mejor clasificador de este algoritmo y estas son sus características:
+
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Hiperparámetros de la regresión logística}
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Hiperparámetros} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+random\_state &              904 \\
+\bottomrule
+\end{longtable}
+
+En el caso de la regresión logística el único hiperparámetro considerado fue la semilla aleatorea (random\_state).
+
+A sí mismo presentamos las métricas de ajuste y desempeño de dicho modelo:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Métricas de  }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Métrica} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+precision\_0            &      0.745263 \\
+recall\_0               &      0.791155 \\
+f1-score\_0             &      0.767523 \\
+support\_0              &   6512.000000 \\
+precision\_1            &      0.845612 \\
+recall\_1               &      0.808795 \\
+f1-score\_1             &      0.826794 \\
+support\_1              &   9210.000000 \\
+precision\_accuracy     &      0.801488 \\
+recall\_accuracy        &      0.801488 \\
+f1-score\_accuracy      &      0.801488 \\
+support\_accuracy       &      0.801488 \\
+precision\_macro avg    &      0.795437 \\
+recall\_macro avg       &      0.799975 \\
+f1-score\_macro avg     &      0.797159 \\
+support\_macro avg      &  15722.000000 \\
+precision\_weighted avg &      0.804048 \\
+recall\_weighted avg    &      0.801488 \\
+f1-score\_weighted avg  &      0.802244 \\
+support\_weighted avg   &  15722.000000 \\
+train\_roc              &      0.888000 \\
+test\_roc               &      0.875000 \\
+val\_roc                &      0.879000 \\
+\bottomrule
+\end{longtable}
+
+
+\begin{itemize}
+    \item Área de la curvas de rendimiento diagnóstico (ROC AUC)
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/lr_roc.png}
+    \caption{Área de bajo de la Curva ROC}
+    \end{figure}
+    \item Matriz de Confusión en los diferentes conjuntos de datos:
+\end{itemize}
+
+\begin{figure}[!htb]
+\minipage{0.35\textwidth}
+  \includegraphics[width=\linewidth]{img/lr_cm_train.png}
+  \caption{Entrenamiento}
+\endminipage\hfill
+\minipage{0.32\textwidth}
+  \includegraphics[width=\linewidth]{img/lr_cm_test.png}
+  \caption{Prueba}
+\endminipage\hfill
+\minipage{0.32\textwidth}%
+  \includegraphics[width=\linewidth]{img/lr_cm_val.png}
+  \caption{Validación}
+\endminipage
+\end{figure}
+
+
+\subsection{Bosques aleatorios (Random Forest)}
+
+\subsubsection{Resultados de la validación cruzada}
+A continuación mostraremos el resumen de los entrenamientos de este clasificador, considerando su variación en la hiperparametría. La columna "mean" hace referencia a la ROC promedio entre las 5 vueltas de la validación cruzada y "std" de su respectiva desviación estándar, por cada registro se encuentran los estadísticos más relevantes.
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Resultados de la validación cruzada de los bosques aleatorios}
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{mean} & \cellcolor[HTML]{EEEEEE}\textbf{std} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+count &  500.000000 &  500.000000 \\
+mean  &    0.862260 &    0.004790 \\
+std   &    0.027210 &    0.002098 \\
+min   &    0.770430 &    0.001075 \\
+25\%   &    0.847721 &    0.003339 \\
+50\%   &    0.869078 &    0.004242 \\
+75\%   &    0.884092 &    0.005904 \\
+max   &    0.897823 &    0.016776 \\ \hline
+\end{longtable}
+
+\subsubsection{Métricas del mejor modelo}
+Se consideró el mejor clasificador de este algoritmo y estas son sus características:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Hiperparámetros de los bosques aleatorios}
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Hiperparámetros} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+random\_state &             851 \\
+n\_estimators &              14 \\
+max\_features &               4 \\
+max\_depth    &               9 \\
+criterion    &         entropy \\
+\bottomrule
+\end{longtable}
+Donde random\_state es la semilla aleatoria, n\_estimators el número de árboles en el ensamble max\_features el número máximo con el que entrenará cada árbol, max\_depth la máxima profundidad que tendrá cada árbol y criterion  que es la función para medir la calidad de las divisiónes en los árboles. Los criterios admitidos son "gini" para la impureza de Gini y "entropía" para la ganancia de información. 
+
+A sí mismo presentamos las métricas de ajuste y desempeño de dicho modelo:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Métricas de los bosques aleatorios}
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Métrica} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+precision\_0            &      0.772279 \\
+recall\_0               &      0.865018 \\
+f1-score\_0             &      0.816022 \\
+support\_0              &   6512.000000 \\
+precision\_1            &      0.895705 \\
+recall\_1               &      0.819653 \\
+f1-score\_1             &      0.855993 \\
+support\_1              &   9210.000000 \\
+precision\_accuracy     &      0.838443 \\
+recall\_accuracy        &      0.838443 \\
+f1-score\_accuracy      &      0.838443 \\
+support\_accuracy       &      0.838443 \\
+precision\_macro avg    &      0.833992 \\
+recall\_macro avg       &      0.842335 \\
+f1-score\_macro avg     &      0.836007 \\
+support\_macro avg      &  15722.000000 \\
+precision\_weighted avg &      0.844582 \\
+recall\_weighted avg    &      0.838443 \\
+f1-score\_weighted avg  &      0.839437 \\
+support\_weighted avg   &  15722.000000 \\
+train\_roc              &      0.921000 \\
+test\_roc               &      0.896000 \\
+val\_roc                &      0.902000 \\
+\bottomrule
+\end{longtable}
+
+\begin{itemize}
+    \item Área de la curvas de rendimiento diagnóstico (ROC AUC)
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/rf_roc.png}
+    \caption{Área de bajo de la Curva ROC}
+    \end{figure}
+    \item Matriz de Confusión en los diferentes conjuntos de datos:
+\end{itemize}
+
+\begin{figure}[!htb]
+\minipage{0.35\textwidth}
+  \includegraphics[width=\linewidth]{img/rf_cm_train.png}
+  \caption{Entrenamiento}
+\endminipage\hfill
+\minipage{0.32\textwidth}
+  \includegraphics[width=\linewidth]{img/rf_cm_test.png}
+  \caption{Prueba}
+\endminipage\hfill
+\minipage{0.32\textwidth}%
+  \includegraphics[width=\linewidth]{img/rf_cm_val.png}
+  \caption{Validación}
+\endminipage
+\end{figure}
+
+
+\subsection{ADABoost}
+
+\subsubsection{Resultados de la validación cruzada}
+A continuación mostraremos el resumen de los entrenamientos de este clasificador, considerando su variación en la hiperparametría. La columna "mean" hace referencia a la ROC promedio entre las 5 vueltas de la validación cruzada y "std" de su respectiva desviación estándar, por cada registro se encuentran los estadísticos más relevantes.
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Resultados de la validación cruzada del ensamble ADABoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{mean} & \cellcolor[HTML]{EEEEEE}\textbf{std} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+count &  500.000000 &  500.000000 \\
+mean  &    0.816488 &    0.006221 \\
+std   &    0.056833 &    0.005215 \\
+min   &    0.664371 &    0.001052 \\
+25\%   &    0.784801 &    0.003866 \\
+50\%   &    0.827499 &    0.005123 \\
+75\%   &    0.860273 &    0.007097 \\
+max   &    0.889606 &    0.041936 \\ \hline
+\end{longtable}
+
+\subsubsection{Métricas del mejor modelo}
+Se consideró el mejor clasificador de este algoritmo y estas son sus características:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Hiperparámetros de ADABoost}
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Hiperparámetros} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+random\_state &              42 \\
+n\_estimators  &              19 \\
+learning\_rate &             0.6 \\
+algorithm     &         SAMME.R \\
+\bottomrule
+\end{longtable}
+
+Donde random\_state es la semilla aleatoria, n\_estimators es el número máximo de estimadores en los que finaliza la iteración, learning\_rate es la tasa de aprendizaje que es el peso aplicado a cada clasificador en cada iteración. Una mayor tasa de aprendizaje aumenta la contribución de cada clasificador y el algorithm es el algoritmo utilizado para realizar la evalución y ponderación de cada clasificador débil, pueden ser 'SAMME.R' o 'SAMME'; Modelo Adaptativo por etapas  (Stagewise Additive Modeling). La principal diferencia entre ambos algoritmos es que en 'SAMME.R' otorga a todos los modelos el mismo peso de uno; mientras que SAMME es un algoritmo de valor discreto, lo que significa que genera 0 o 1, SAMME.R usa probabilidades de clase. Lo que significa que genera la probabilidad de que una muestra pertenezca a una clase. 
+
+A sí mismo presentamos las métricas de ajuste y desempeño de dicho modelo:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Métricas del ADABoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Métrica} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+precision\_0            &      0.760604 \\
+recall\_0               &      0.804054 \\
+f1-score\_0             &      0.781726 \\
+support\_0              &   6512.000000 \\
+precision\_1            &      0.855623 \\
+recall\_1               &      0.821064 \\
+f1-score\_1             &      0.837988 \\
+support\_1              &   9210.000000 \\
+precision\_accuracy     &      0.814019 \\
+recall\_accuracy        &      0.814019 \\
+f1-score\_accuracy      &      0.814019 \\
+support\_accuracy       &      0.814019 \\
+precision\_macro avg    &      0.808114 \\
+recall\_macro avg       &      0.812559 \\
+f1-score\_macro avg     &      0.809857 \\
+support\_macro avg      &  15722.000000 \\
+precision\_weighted avg &      0.816267 \\
+recall\_weighted avg    &      0.814019 \\
+f1-score\_weighted avg  &      0.814684 \\
+support\_weighted avg   &  15722.000000 \\
+train\_roc              &      0.895000 \\
+test\_roc               &      0.886000 \\
+val\_roc                &      0.892000 \\
+\bottomrule
+\end{longtable}
+
+\begin{itemize}
+    \item Área de la curvas de rendimiento diagnóstico (ROC AUC)
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/ada_roc.png}
+    \caption{Área de bajo de la Curva ROC}
+    \end{figure}
+    \item Matriz de Confusión en los diferentes conjuntos de datos:
+\end{itemize}
+
+\begin{figure}[!htb]
+\minipage{0.35\textwidth}
+  \includegraphics[width=\linewidth]{img/ada_cm_train.png}
+  \caption{Entrenamiento}
+\endminipage\hfill
+\minipage{0.32\textwidth}
+  \includegraphics[width=\linewidth]{img/ada_cm_test.png}
+  \caption{Prueba}
+\endminipage\hfill
+\minipage{0.32\textwidth}%
+  \includegraphics[width=\linewidth]{img/ada_cm_val.png}
+  \caption{Validación}
+\endminipage
+\end{figure}
+
+
+\subsection{XGBoost}
+
+\subsubsection{Resultados de la validación cruzada}
+A continuación mostraremos el resumen de los entrenamientos de este clasificador, considerando su variación en la hiperparametría. La columna "mean" hace referencia a la ROC promedio entre las 5 vueltas de la validación cruzada y "std" de su respectiva desviación estándar, por cada registro se encuentran los estadísticos más relevantes.
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Resultados de la validación cruzada del ensamble XGBoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{mean} & \cellcolor[HTML]{EEEEEE}\textbf{std} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+count &  500.000000 &  500.000000 \\
+mean  &    0.898435 &    0.003066 \\
+std   &    0.010155 &    0.000823 \\
+min   &    0.854507 &    0.001134 \\
+25\%   &    0.895621 &    0.002485 \\
+50\%   &    0.900642 &    0.003069 \\
+75\%   &    0.905026 &    0.003461 \\
+max   &    0.910880 &    0.007101 \\ \hline
+\end{longtable}
+
+\subsubsection{Métricas del mejor modelo}
+Se consideró el mejor clasificador de este algoritmo y estas son sus características:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Hiperparámetros del XGBoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Hiperparámetros} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+random\_state &              138 \\
+n\_estimators  &              19 \\
+max\_depth     &    6 \\
+learning\_rate &            0.35 \\
+algorithm     &           SAMME \\
+\bottomrule
+\end{longtable}
+
+Donde random\_state es la semilla aleatoria, n\_estimators es el número máximo de estimadores en los que finaliza la iteración,
+max\_depth la profundidad máxima de estos clasificadores débiles, el learning\_rate es la tasa de aprendizaje que es el peso aplicado a cada clasificador en cada iteración. Una mayor tasa de aprendizaje aumenta la contribución de cada clasificador y el algorithm es el algoritmo utilizado para realizar la evalución y ponderación de cada clasificador débil, pueden ser 'SAMME.R' o 'SAMME'; Modelo Adaptativo por etapas  (Stagewise Additive Modeling). La principal diferencia entre ambos algoritmos es que en 'SAMME.R' otorga a todos los modelos el mismo peso de uno; mientras que SAMME es un algoritmo de valor discreto, lo que significa que genera 0 o 1, SAMME.R usa probabilidades de clase. Lo que significa que genera la probabilidad de que una muestra pertenezca a una clase. 
+
+A sí mismo presentamos las métricas de ajuste y desempeño de dicho modelo:
+
+\begin{longtable}{
+>{\columncolor[HTML]{EEEEEE}}l rr}
+\caption{Métricas del XGBoost }
+\label{tab:my-table}\\
+\hline
+{\color[HTML]{222222} \textbf{}} & \cellcolor[HTML]{EEEEEE}\textbf{Métrica} \\ \hline
+\endfirsthead
+%
+\endhead
+%
+\hline
+\endfoot
+%
+\endlastfoot
+%
+precision\_0            &       0.823938 \\
+recall\_0               &       0.875307 \\
+f1-score\_0             &       0.848846 \\
+support\_0              &         6512.0 \\
+precision\_1            &       0.907769 \\
+recall\_1               &       0.867752 \\
+f1-score\_1             &        0.88731 \\
+support\_1              &         9210.0 \\
+precision\_accuracy     &       0.870882 \\
+recall\_accuracy        &       0.870882 \\
+f1-score\_accuracy      &       0.870882 \\
+support\_accuracy       &       0.870882 \\
+precision\_macro avg    &       0.865853 \\
+recall\_macro avg       &        0.87153 \\
+f1-score\_macro avg     &       0.868078 \\
+support\_macro avg      &        15722.0 \\
+precision\_weighted avg &       0.873046 \\
+recall\_weighted avg    &       0.870882 \\
+f1-score\_weighted avg  &       0.871378 \\
+support\_weighted avg   &        15722.0 \\
+train\_roc              &          0.944 \\
+test\_roc               &          0.908 \\
+val\_roc                &          0.913 \\
+
+\bottomrule
+\end{longtable}
+
+\begin{itemize}
+    \item Área de la curvas de rendimiento diagnóstico (ROC AUC)
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/xg_roc.png}
+    \caption{Área de bajo de la Curva ROC}
+    \end{figure}
+    \item Matriz de Confusión en los diferentes conjuntos de datos:
+\end{itemize}
+
+\begin{figure}[!htb]
+\minipage{0.35\textwidth}
+  \includegraphics[width=\linewidth]{img/xg_cm_train.png}
+  \caption{Entrenamiento}
+\endminipage\hfill
+\minipage{0.32\textwidth}
+  \includegraphics[width=\linewidth]{img/xg_cm_test.png}
+  \caption{Prueba}
+\endminipage\hfill
+\minipage{0.32\textwidth}%
+  \includegraphics[width=\linewidth]{img/xg_cm_val.png}
+  \caption{Validación}
+\endminipage
+\end{figure}
+

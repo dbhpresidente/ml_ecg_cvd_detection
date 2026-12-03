@@ -1,0 +1,532 @@
+\chapter{Marco Teórico}
+\label{marco_teo}
+
+\section{El corazón y su actividad eléctrica}
+
+\subsection{Fisiología del corazón}
+
+El corazón es un órgano vital en el cuerpo humano, aproximadamente del tamaño de un puño. Está compuesto principalmente por tejido muscular y su función principal es bombear sangre a todo el organismo. Esta acción se logra mediante impulsos eléctricos que estimulan el tejido muscular, permitiéndole expandirse y contraerse para impulsar la sangre a través de los vasos sanguíneos, como las arterias y venas. En conjunto, el corazón y los vasos sanguíneos conforman el sistema cardiovascular \citep{aaronson2020cardiovascular}.
+
+% \rgs{Si hablas de los lados derecho e izquierdo, creo que habría que describirlo un poco más en un párrafo previo}
+El sistema de conducción eléctrica del corazón permite la contracción sincrónica de los lados derecho e izquierdo del corazón y la contracción secuencial de las aurículas y los ventrículos.
+% \rgs{REFERENCIA, libro o review, no páginas de internet}.
+
+El miocardio, que es el músculo cardiaco, es el que se encarga de generar los impulsos eléctricos que estimulan el latido del corazón. El nódulo sinoauricular (SA), que también se le conoce como el marcapasos natural ya que origina la señal eléctrica del corazón, está ubicado en la parte superior de la aurícula derecha, ver la representación de la anatomía del corazón en la Figura \ref{fig:heart}. En el momento que el marcapasos natural genera un impulso eléctrico, estimula la contracción de las aurículas.
+% \rgs{qué son las aurículas? Si consideraste la descripción que solicite antes, ya deberia estar descrito.}
+Posteriormente, la señal se propaga por el nódulo auriculoventricular (AV), el cual detiene la señal al instante y la envía por las fibras musculares de los ventrículos, estimulando su contracción. La frecuencia cardíaca depende en mayor medida de los impulsos eléctricos enviados por el nódulo SA quien envía impulsos eléctricos a una velocidad determinada, pero también podría variar según diversos factores, como las demandas físicas o el nivel de estrés u hormonales de cada individuo \citep{STAPLETON2014730}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/sistema_conduccion2.png}
+    \caption{Sistema de conducción del corazón como lo esquematiza \citet{mohrman2007fisiologia}}
+    \label{fig:heart}
+    \end{figure}
+
+ 
+
+\subsection{Electrocardiograma}
+El electrocardiograma (ECG) es un registro gráfico de los potenciales eléctricos generados por el corazón durante su actividad. Estos potenciales eléctricos se registran desde la superficie del cuerpo del paciente y se representan en forma de ondas y puntos en un medio digital o en papel. Estas representaciones gráficas proporcionan información valiosa sobre la actividad eléctrica del corazón y su correcto funcionamiento.
+
+El electrocardiograma es una herramienta fundamental en el campo de la salud, ya que brinda información detallada sobre la actividad eléctrica del corazón. A través de la colocación de electrodos en distintas ubicaciones del cuerpo y su conexión a un dispositivo electrocardiográfico, se obtienen mediciones de las variaciones en el potencial eléctrico del corazón. El resultado es la representación gráfica de estas mediciones, conocida como electrocardiograma.
+
+El análisis de las ondas y puntos presentes en el electrocardiograma permite evaluar la función cardíaca, identificar posibles trastornos del ritmo cardíaco, detectar signos de daño cardíaco y evaluar la eficacia de tratamientos médicos. En resumen, el electrocardiograma es una herramienta de suma importancia para el diagnóstico y seguimiento de enfermedades cardíacas, proporcionando información crucial para la toma de decisiones clínicas \citep{vidal2010diseno}.
+
+
+\subsection{Electrocardiógrafo}
+El electrocardiógrafo es un instrumento utilizado para registrar los potenciales eléctricos superficiales asociados a la actividad del corazón. Estos potenciales se capturan mediante electrodos metálicos que se colocan en puntos estratégicos del cuerpo humano, como las extremidades y sobre el corazón. Los voltajes se miden entre pares de electrodos y se registran en el electrocardiógrafo \citep{davidovits2013electrical}.
+
+En el electrocardiógrafo, las conexiones se establecen de manera que las deflexiones hacia arriba indican potenciales positivos, mientras que las deflexiones hacia abajo indican potenciales negativos. Además, el electrocardiógrafo permite ajustar la velocidad del papel, que determina la velocidad de desplazamiento de la representación gráfica (10, 25, 50 y 100 mm/s), y la calibración, que establece la relación entre la amplitud de las deflexiones y la magnitud de los potenciales (5, 10 y 20 mm/mV). También es posible seleccionar las derivaciones que se desean registrar en un momento dado.
+
+Estas configuraciones del electrocardiógrafo permiten obtener un registro preciso de la actividad eléctrica del corazón y su representación gráfica en el papel, lo cual es fundamental para el análisis e interpretación de los electrocardiogramas. El electrocardiógrafo es una herramienta esencial en el diagnóstico y seguimiento de enfermedades cardiovasculares, proporcionando información crucial para la evaluación de la función cardíaca y la detección de posibles trastornos.
+\subsection{Derivaciones del electrocardiograma}
+Los electrodos se colocan en localizaciones preestablecidas para conseguir una estandarización de forma que los ECG sea iguales en todas partes y comparables los datos obtenidos. Al colocar los electrodos podemos obtener 12 derivaciones que registran la actividad del corazón de forma simultánea.
+\begin{itemize}
+    \item De los miembros o del plano frontal:
+        \begin{itemize}
+            \item 3 bipolares [I,II,III] 
+            \item 3 unipolares [aVR, aVF, y aVL] 
+        \end{itemize}
+    \item 6 unipolares precordiales [V1 a V6]
+\end{itemize}
+
+Se observa el mismo fenómeno desde 12 localizaciones diferentes, como se muestra en la Figura \ref{fig:cables_electro}. Para registrar estas derivaciones se colocan 4 cables en las extremidades del paciente (derivaciones del plano frontal o de los miembros) y 6 en el tórax (derivaciones del plano horizontal o precordiales).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.75]{img/cables_electro.png}
+    \caption{Acomodo de electrodos del electrocardiógrafo con los que pueden registrar todas las derivaciones \citep{VelezRodriguez}.}
+    \label{fig:cables_electro}
+    \end{figure}
+
+\subsubsection{Derivaciones del plano frontal o de los miembros}
+Hay seis derivaciones de los miembros o del plano frontal 3 bipolares (I, Il y III) y 3 monopolares con potenciales ampliados (aVR, aVF y aVL).
+
+Las bipolares son las originales que eligió Einthoven en 1901 \citep{barold2003willem}, para registrar potenciales eléctricos en el plano frontal. Los electrodos se colocan en el brazo izquierdo (LA, por sus siglas en inglés), brazo derecho (RA, por sus siglas en inglés) y la pierna izquierda (LL, por sus siglas en inglés).
+
+Todos los electrocardiógrafos, además, tienen un electrodo para la pierna derecha (RL, por sus siglas en inglés) y su derivación correspondiente, que funciona como toma de tierra y no tiene trazo electrocardiográfico.
+
+Las derivaciones bipolares registran la señal eléctrica del corazón entre dos electrodos específicos. Estas son tres, las cuales se denominan como:
+\begin{itemize}
+    \item Derivación I es la diferencia de potencial entre brazo izquierdo y brazo derecho (LA - RA).
+    \item Derivación II es la diferencia de potencial entre pierna izquierda y brazo derecho (LL - RA).
+    \item Derivación III es la diferencia de potencial entre pierna izquierda y brazo izquierdo (LL- LA).
+\end{itemize}
+
+Einthoven propuso al corazón como el centro eléctrico del cuerpo y unió los ejes de las derivaciones bipolares formando los tres lados de un triángulo sobre el cuerpo colocando electrodos en brazo derecho, brazo izquierdo y pierna izquierda \citep{barold2003willem}.
+
+\begin{figure}[H]
+    \includegraphics[width=7cm]{img/triangulo_einthoven.png}
+    \includegraphics[width=7cm]{img/ejes_bipolares.png}
+  \caption{En en panel izquierdo se muestra el conocido como Triángulo de Einthoven, mientras que en el panel derecho se muestran los ejes de derivaciones bipolares (sistema triaxial) \citep{VelezRodriguez}.}
+\end{figure}
+
+Las derivaciones bipolares sólo registran diferencias de potencial eléctrico pero no el potencial real en un punto determinado de la superficie corporal. Para ello, Wilson propuso unas derivaciones monopolares que fuesen capaces de registrar el potencial absoluto y cualquier fenómeno eléctrico recogido en el área miocárdica subyacente \citep{ordonez2008morfologia}. 
+
+Para obtener las derivaciones monopolares se necesita un punto con voltaje 0 con el que comparar el voltaje obtenido; este voltaje 0 (que se denominó central terminal) se obtiene uniendo los 3 electrodos situados en las extremidades (LA+RA+LL) mediante resistencias de 5,000 Ohms.
+
+El eje de las derivaciones monopolares se obtiene uniendo cada electrodo positivo (brazo izquierdo, brazo derecho y pierna izquierda) con el punto del potencial 0 (central terminal) como electrodo indiferente, como lo muestra la siguiente Figura \ref{monopolares}.
+
+
+\begin{itemize}
+    \item Derivación aVR tiene electrodo positivo colocado en brazo derecho.
+    \item Derivación aVL tiene electrodo positivo colocado en brazo izquierdo.
+    \item Derivación aVF tiene electrodo positivo colocado en pierna izquierda.
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=1]{img/monopolares.png}
+    \caption{Acomodo de electrodos para derivaciones monopolares \citep{salinet2019ecg}.}
+    \label{monopolares}
+\end{figure}
+    
+La dirección de la desviación en el ECG depende si el impulso eléctrico viaja hacia o desde un electrodo de detección. Por convención, un impulso eléctrico que viaja directamente hacia el electrodo produce una desviación vertical (positiva) con respecto a la línea de base isoeléctrica, mientras que un impulso que se aleja directamente de un electrodo produce una desviación hacia abajo (negativa) con respecto a la línea de base. Cuando la onda de despolarización forma un ángulo recto con la derivación, se produce una desviación equifásica.
+
+\subsubsection{Derivaciones Precordiales}
+
+Las derivaciones obtenidas en el plano horizontal del tórax son 6 y se conocen como precordiales, todas son monopolares (se utiliza el voltaje 0 de unir los cuatro cables de las extremidades como en las derivaciones monopolares de los miembros):
+
+\begin{itemize}
+    \item V1: línea paraesternal derecha (4° espacio intercostal)
+    \item V2: línea paraesternal izquierda (4° espacio intercostal)
+    \item V3: en la mitad de la distancia entre V2 y V4
+    \item V4: en línea medioclavicular  (5° espacio intercostal)
+    \item V5: en línea axilar anterior (5° espacio intercostal)
+    \item V6: en línea axilar media (5° espacio intercostal)
+\end{itemize}
+
+El centro del corazón en el plano horizontal se localiza hacia la izquierda; mientras que los ejes de las derivaciones precordiales se sitúan de la siguiente manera: V1 a 115°, V2 a 94°, V3 a 58°, V4 a 47°, V5 a 22° y V6 a 0° del eje horizontal del corazón, como muestra en la Figura \label{precordial}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.7]{img/precordial.png}
+    \caption{Acomodo de electrodos para derivaciones precordiales \citep{VelezRodriguez}.}
+    \label{precordial}
+\end{figure}
+ 
+
+Las seis derivaciones torácicas o precordiales (V1 a V6) analizan el corazón en el plano horizontal, que se complementa con la perspectiva de los electrodos de las extremidades (I, II, III, aVR, aVL y aVF), que ven el corazón en el plano vertical. La información de estas 12 derivaciones se combina para formar un electrocardiograma estándar. La disposición de las derivaciones produce las siguientes relaciones anatómicas: las derivaciones II, III y aVF ven la superficie inferior del corazón; derivaciones V1 a V4 ven la superficie anterior; las derivaciones I, aVL, V5 y V6 ven la superficie lateral; y las derivaciones V1 y aVR miran a través de la aurícula derecha directamente hacia la cavidad del ventrículo izquierdo \citep{meek2002abc}.
+
+\subsection{Ondas y Puntos del Electrocardiograma}
+En la Figura \ref{ondas}\footnote{https://litfl.com/p-wave-ecg-library/} se muestra un esquema de la distribución de las ondas en un ECG, las cuales describiremos en detalle en las siguientes subsecciones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.7]{img/ondas.png}
+    \caption{Ondas y puntos de interés del electrocardiograma.}
+    \label{ondas}
+\end{figure}
+
+ 
+\subsubsection{Onda P (Activación Auricular)}
+
+Es la onda inicial del ciclo cardiaco y está relacionada con la despolarización de las aurículas (está compuesta por la superposición de la actividad eléctrica de ambas aurículas). La primera etapa corresponde a la despolarización de la aurícula derecha y su parte final a la de la aurícula izquierda. El intervalo usual de la onda P es menor de 0.10 s (2.5 mm de ancho en el papel del electrocardiograma) y una amplitud máxima de 0.25 mV (2.5 mm de alto). Cuando se origina por el nodo sinusal es positiva en todas las derivaciones, excepto en aVR donde es negativa y en V1 que debe ser isodifásica (que quiere decir que las fuerzas eléctricas o estimulo van tanto para el lado positivo como negativo)\footnote{https://www.healio.com/cardiology/learn-the-heart/ecg-review/ecg-interpretation-tutorial/p-wave}.
+
+\subsubsection{Complejo QRS (Activación ventricular)}
+Una combinación de la onda Q, la onda R y la onda S, (el complejo QRS) representa la activación ventricular. Este término puede resultar confuso, ya que no todas las derivaciones de ECG contienen estas tres ondas; sin embargo, se dice que un "complejo QRS" está presente independientemente, como se muestra en la Figura \ref{qrs}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=2]{img/qrs_complex.jpg}
+    \caption{Estructura del Complejo QRS en ECG  \citep{rodriguez2021internet}.}
+    \label{qrs}
+    \end{figure}
+
+    
+\begin{itemize}
+    \item \textbf{Onda Q}. 
+        Esta onda es una desviación al principio negativa del complejo QRS. En teoría, una onda Q indica que la dirección neta de las fuerzas eléctricas de despolarización ventricular temprana se proyecta hacia el polo negativo del eje del cable en cuestión. Sin embargo, las ondas Q elevadas son características en el infarto de miocardio,de igual manera, se observan situaciones en las que no se presenta el infarto.  Si no se aprecian las otras causas de las ondas Q, se pueden producir importantes errores de diagnóstico. La presencia de una onda Q no significa ningún mecanismo electrofisiológico en especial. Por el contrario, las ondas Q pueden también pueden estar relacionadas con uno o más de los siguientes factores: efectos fisiológicos y posicionales, lesión o reemplazo de miocardio y agrandamiento ventricular \citep{goldberger2017clinical}.
+
+    \item \textbf{Onda R}. 
+        La onda R es la primera desviación ascendente después de la onda P y forma parte del complejo QRS. La formación de la onda R en sí misma no tiene gran importancia clínica, pero puede variar en ocasiones.
+        La onda R debe ser pequeña en la derivación V1. A lo largo de las derivaciones precordiales (V1-V6), la onda R se vuelve más grande, hasta el punto de que la onda R es más grande que la onda S en la derivación V4. La onda S entonces se vuelve bastante pequeña en la derivación V6; esto se denomina “progresión normal de la onda R”. Cuando la onda R permanece pequeña en las derivaciones V3 a V4, es decir, más pequeña que la onda S, se utiliza el término “progresión deficiente de la onda R” \citep{goldberger2017clinical}.
+
+    \item \textbf{Onda S}.
+        La onda S es la primera desviación hacia abajo del complejo QRS que se produce después de la onda R. Sin embargo, una onda S puede no estar presente en todas las derivaciones de ECG en un paciente determinado. En el ECG normal, hay una gran onda S en V1 que progresivamente se vuelve más pequeña, hasta el punto de que casi no hay onda S presente en V6. Se observa una gran onda S arrastrada en las derivaciones I y V6 en el marco de un bloqueo de rama derecha.
+        La presencia o ausencia de la onda S no tiene mayor importancia clínica. Rara vez se discute la morfología de la onda S \citep{goldberger2017clinical}.
+\end{itemize}
+
+\subsubsection{Onda T (Recuperación Ventricular)} Esta onda caracteriza la repolarización de los ventrículos. Por lo general, es de menor amplitud que el QRS que le precede. Normalmente es positiva en todas las derivaciones excepto en aVR. Aunque puede ser negativa en III en obesos y en V1-V4 en niños, jóvenes y en mujeres. La onda T normal es asimétrica, con la porción ascendente más lenta que la descendente. La amplitud máxima es menor de 5 mm en las derivaciones periféricas y menor de 15 mm en las derivaciones precordiales. Enfermedades como la cardiopatía isquémica o la hiperpotasemia  causan cambios en la onda T \citep{goldberger2017clinical}.
+
+\subsubsection{Onda U} Generalmente es positiva, de escasa amplitud, la cual se presenta en derivaciones  precordiales inmediatamente detrás de la onda T. Esta onda es de origen desconocido, podría significar la repolarización de los músculos papilares. En la hipopotasemia moderada o severa y en el tratamiento con digoxina es típico la presencia de ondas U sobresalientes \citep{goldberger2017clinical}.
+
+\subsection{Enfermedades Cardiovasculares} Las enfermedades cardiovascular, son el conjunto de patologías que afectan el corazón y los vasos sanguíneos de su cuerpo. Estas enfermedades perjudican una o varias partes de su corazón y/o vasos sanguíneos. Las enfermedades cardíacas son de estos tipos:
+\begin{itemize}
+    \item Alteración de la Conducción (Arritmias). Es un problema con el sistema eléctrico que dirige la frecuencia y el ritmo del corazón. Usualmente, la señal eléctrica que ocasiona el latido cardíaco se transporta desde la parte superior del corazón a la inferior. Esta señal, produce que el músculo cardíaco se contraiga y bombee sangre a los pulmones y el resto del organismo. En los trastornos de la conducción, esta señal no funciona adecuadamente. Hay muchos tipos de trastornos de la conducción que pueden producirse en cualquier lugar a lo largo del sistema de conducción cardíaco: el nódulo SA, el nódulo AV o las ramas del haz de His; entre los cuales estan: síndrome de nódulo sinusal enfermo (SSS), bloqueo auriculoventricular (AV), bloqueos de rama y trastornos de los canales iónicos  \citep{NationalHeart}.
+ 
+    \item Infarto de Miocardio. Esta patología sucede cuando el flujo de sangre que transporta el oxígeno a una parte del músculo cardíaco se bloquea inesperadamente. El corazón no puede obtener suficiente oxígeno. Si el flujo de sangre no se restablece rápidamente, el músculo cardíaco comenzará a morir.
+    Los ataques al corazón son frecuentes. Un ataque al corazón no es lo mismo que un paro cardíaco , que ocurre cuando el corazón deja de latir repentinamente. Un ataque al corazón puede causar un paro cardíaco repentino. Generalmente, los ataques cardíacos son causados por una enfermedad de las arterias coronarias. Su edad, hábitos de estilo de vida y otras condiciones médicas pueden aumentar su riesgo de sufrir un ataque al corazón. Los síntomas de un ataque cardíaco incluyen dolor en el pecho y la parte superior del cuerpo, dificultad para respirar, mareos, sudoración y náuseas \citep{NationalHeart2022}
+
+    \item Hipertrofia. Es representada por un aumento de la masa muscular, la cual es el resultado de un aumento del tamaño de las células del músculo cardíaco. Se reconocen dos formas anatómicas de hipertrofia. La hipertrofia excéntrica, en la cual resulta un corazón con cámaras ventriculares agrandadas y paredes de espesor normal a algo reducido. La hipertrofia por sobrecarga de volumen, en la cual se distingue por el ensamblaje en serie de nuevos sarcómeros dentro de los sarcómeros, lo que da como resultado un aumento de la longitud de las miofibras. En la hipertrofia concéntrica, el corazón se caracteriza por cámaras ventriculares pequeñas y paredes gruesas. La hipertrofia por sobrecarga de presión es la formación de nuevos sarcómeros ensamblados mayormente en paralelo a los ejes longitudinales de las células, lo que da como resultado un aumento del grosor de la miofibra \citep{Miller2017}.
+\end{itemize}
+
+\subsubsection{Factores de Riesgo} 
+Los factores de riesgo de las enfermedades cardiovasculares pueden variar en cada individuo y pueden ser influenciados por diferentes factores, como la genética, el estilo de vida y las condiciones médicas. A continuación, se enumeran algunos de los principales factores de riesgo asociados a las enfermedades cardiovasculares \citep{TexasHeartInstitute}: 
+\begin{itemize}
+ \item Hipertensión arterial: La presión arterial alta ejerce una mayor carga en las arterias, lo que aumenta el riesgo de enfermedad cardíaca.
+ \item Colesterol elevado: Niveles altos de colesterol en la sangre, especialmente el colesterol LDL ("malo"), pueden llevar a la acumulación de placas en las arterias y aumentar el riesgo de enfermedad cardiovascular.
+ \item Tabaquismo: Fumar cigarrillos y la exposición al humo de segunda mano aumenta el riesgo de enfermedad cardíaca y otros trastornos cardiovasculares.
+ \item Diabetes: La diabetes mal controlada puede dañar los vasos sanguíneos y aumentar el riesgo de enfermedad cardiovascular.
+  \item Obesidad: El exceso de peso, especialmente cuando se acumula alrededor del abdomen, puede contribuir al desarrollo de enfermedades cardíacas.
+ \item Inactividad física: La falta de actividad física regular está asociada con un mayor riesgo de enfermedad cardiovascular.
+\item Dieta poco saludable: Una dieta rica en grasas saturadas, colesterol, sodio y azúcares añadidos, y pobre en frutas, verduras y fibras, puede aumentar el riesgo de enfermedad cardíaca.
+\item Antecedentes familiares: Tener familiares cercanos con enfermedades cardíacas puede aumentar el riesgo de padecer enfermedades cardiovasculares.
+\item Edad: El riesgo de enfermedad cardiovascular aumenta con la edad, siendo más común en personas mayores.
+\item Estrés: El estrés crónico puede contribuir al desarrollo de enfermedades cardíacas y a comportamientos poco saludables, como una mala alimentación o el consumo excesivo de alcohol.
+
+\end{itemize}
+
+Es importante destacar que estos factores de riesgo no actúan de forma aislada, sino que se relacionan y pueden potenciarse entre sí, aumentando aún más el riesgo de enfermedad cardiovascular. Adoptar un estilo de vida saludable, controlar los factores de riesgo y buscar atención médica regular son medidas fundamentales para prevenir y reducir el riesgo de enfermedades cardiovasculares.
+
+\section{Algoritmos de Identificación de Puntos del electrocardiograma}
+\subsection{Suavizamiento}
+Las perturbaciones en la frecuencia o el ritmo cardíaco del ECG es una indicación de arritmia. La señal ruidosa da como resultado un diagnóstico erróneo de una enfermedad. Por lo cual, se debe eliminar el ruido de las señales. Cada onda de ECG es de importancia, por lo que se debe analizarse con precisión. Por lo tanto, mitigar el ruido es importante en temas relacionados con el corazón. La señal encuentra variaciones durante la adquisición, transmisión y almacenamiento.
+
+Los ruidos introducidos se deben a la interferencia de la línea eléctrica, el movimiento del cuerpo, los contactos de los electrodos, la interferencia del campo electromagnético, los movimientos respiratorios, entre otros; estos mismos disminuyen la calidad de la señal y por lo tanto, afecta el diagnóstico.
+
+Existe una amplia variedad de técnicas para la eliminación del ruido, entre las cuales están los filtros digitales para reducir este efecto y la desviación en la línea base de las señales ECG. También, se han propuesto enfoques de filtrado basados en tiempo-frecuencia y transformada wavelet. Por otra parte, se usan filtros medianos, descomposición de modo empírico y técnicas de filtrado bayesiano no lineal para reducir los ruidos presentes en las señales ECG. Igualmente, se han utilizado técnicas estadísticas como el análisis de componentes principales, el análisis de componentes independientes, las redes neuronales para extraer señales clínicamente importantes \citep{Yadav2016}.
+
+Eliminación de ruido de variación total, utilizando mayorización-menorización que es un enfoque optimizado para la reducción de ruido y la preservación de los bordes afilados de las señales, resolviendo lo siguiente:
+\begin{equation}
+    arg\ min\begin{Bmatrix}
+F(x)=\frac{1}{2}\sum_{n=0}^{N-1}\left | y(n)-x(n) \right |^2+\lambda \sum_{n=0}^{N-1}\left | x(n)-x(n-1) \right |
+\end{Bmatrix}
+\end{equation}
+
+
+donde $x(n)$ es la señal constante por tramos, $y(n)$ la señal con ruido, N representa el número de muestra, el primer término es el error cuadrático medio entre el ruido de la señal y la reconstrucción de la misma y $\lambda$ es el parámetro de regularización que controla cuánto suavizado se realiza. Aumentar $\lambda$ da más peso al segundo término que mide la fluctuación de la señal $x(n)$.
+El enfoque de uno de los algoritmos para minimizar la función $F(x)$ se puede resumir como:
+\begin{enumerate}
+    \item Almacenar la señal del ECG como datos y configurar el número de puntos de datos
+    \item Establecer $\lambda=2$
+    \item Establecer el número de iteraciones en 40
+    \item Establecer $k=0.$ Inicializar$ x(0)$
+    \item Elegir $G_k(x)$ tal que $G_k(x)> F(x)$ para todo $x$ y $G_k(x) = F(x(k))$
+    \item  Establecer $x(k+1)$ como el minimizador de $G_k(x)$
+    \item  Establecer $k=k+1$ y regresar al paso 5 hasta que $k=40$.
+
+\end{enumerate}
+\subsection{Identificación de los puntos R}
+
+Existen diferentes algoritmos para la detección de los puntos R y del complejo QRS, a continuación citamos algunos artículos que describen los algoritmos de estas identificaciones en el electrocardiograma:
+
+\begin{itemize}
+    \item \citep{Nabian2018}, este  algoritmo desarrolla una detección robusta de QRS para ECG con los siguientes pasos:
+\begin{enumerate}
+    \item  Dado que la frecuencia cardíaca humana no supera los 5 latidos por segundo, dos complejos QRS adyacentes no pueden aparecer más juntos que 200 ms. Por lo tanto, una ventana deslizante de 400 ms de tamaño con un tamaño de paso de 1 muestra puede escanear repetitivamente toda la señal. En cada iteración, encontramos el máximo global en la ventana deslizante y si este máximo global aparece en el medio de la ventana, ese máximo global se marca como un punto R potencial. Al escanear toda la señal de ECG de entrada, se obtienen los picos R y el pico se describe como $R_i$.
+
+\item En $R_i$, los picos que tienen una amplitud menor a un umbral de amplitud (Amp-Thr) son descartados. Amp-Thr primero se determina en 1/3 de veces la amplitud máxima de los primeros 2 segundos de la señal de ECG de entrada. Para acoplarse en el tiempo, la Amp-Thr se ajusta a 0.75 veces la media de la amplitud de los últimos ocho picos R determinados.
+
+\item Una vez escaneados los intervalos de tiempo, de R pico a R adyacentes captados, si algún intervalo RR es mayor que un umbral predefinido (RR-Thr), significa que falta un pico R. entonces, se asigna un nuevo pico R como la amplitud máxima global de la señal dentro del rango de $R_i$+200 ms y $R_{(i+1)}$-200 ms, por lo cual la tasa de cambio para los intervalos RR adyacentes no excederá el 1.66.
+
+\item La obtención de los puntos P, Q, S y T se basa en las ubicaciones de los picos R detectados. $Q_i$ se identifica como el primer mínimo local más cercano antes $R_i$ y dentro del intervalo de $R_i$ - 70ms y $R_i$. También, $S_i$ se identifica como el primer mínimo local más cercano después de $R_i$ y dentro del intervalo de $R_i$ y $R_i$ + 70 ms. El pico de la onda P. $P_i$, se identifica como el punto máximo global que esta en el intervalo de $R_i$ - 120 ms a $R_i$, y el pico de la onda T, $T_i$, se identifica como el punto máximo global que se encuentra en el intervalo de $R_i$ a $R_i$ +300 ms.
+\end{enumerate}
+Este método es muy similar al  algoritmo de Pan-Tompkins de uso común.
+
+    \item  and \citep{inproceedingsKalidas} , proponen un algoritmo de detección de QRS,en el cual se utiliza las transformaciones wavelet estacionarias (SWT) para la detección de latidos en tiempo real a partir de señales de electrocardiograma (ECG) de una sola derivación.
+    \begin{enumerate}
+    
+        \item  Preprocesamiento de señales. 
+        
+Antes de realizar SWT, la señal inicial se analiza nuevamente a 80 Hz entrante se vuelve a muestrear a 80 Hz. Con esto se acota a la frecuencia máxima a 40 Hz según el criterio de Nyquist en el cual se supone la señal tiene una frecuencia de muestreo original de al menos 80 Hz. Seleccionan 80 Hz como frecuencia de remuestreo, debido a que mayor parte de la información útil del ECG se da en el rango de 0,05 Hz a 40 Hz. Con esto el SWT es menos sensible a los picos de voltaje en el ECG. Además, este paso reduce la cantidad de puntos de muestra para la etapa SWT, lo que reduce el tiempo de cálculo y hace que el sistema sea más óptimo para aplicaciones en tiempo real.
+
+\item Cálculo de transformada de wavelet estacionaria. Se calcula SWT de 2 niveles de la señal remuestreada utilizando 'db3' como la wavelet madre y extraemos los coeficientes de detalle de nivel 2. Los coeficientes de nivel 2 hacen referencia a la banda de frecuencia de 10-20 Hz, en el cual se tiene la máxima energía de QRS y,  por lo cual es mas adecuada para la detección de QRS.
+
+\item Cuadratura y promedio de ventana móvil.
+Luego de muestrear nuevamente los coeficientes a la frecuencia de la señal original, se elevan al cuadrado en forma de muestra. Seguido, se realiza un promedio de ventana móvil (MWA) para mejorar los picos alrededor de las ubicaciones del complejo QRS y disminuir el resto de los puntos de muestra. Para el paso MWA, la duración de la ventana es los 0,15 s precedentes de los datos al cuadrado. Luego, la señal MWA se normaliza entre 0 y 1.
+
+\item Detección pico R.
+La señal MWA normalizada es analizada para definir las ubicaciones de los complejos QRS.
+    
+    \end{enumerate}
+    
+    \item \citep{SADHUKHAN2012873}, Los picos R son  positivos en las regiones QRS, además se detectan por comparación de magnitud relativa para cada región QRS. En esta investigación, se hizo una búsqueda del máximo en las magnitudes relativas de cada ventana para eliminar errores debido a la desviación de la línea de base.
+    \begin{enumerate}
+        \item  Por cada ventana de QRS encontrada, se calculan los valores máximos y mínimos de amplitud de la matriz de datos de ECG.
+
+\item La media de los valores máximo y mínimo, es restada del total de puntos de esa ventana para obtener las magnitudes relativas.
+
+\item La posición para máximo de las magnitudes relativas es la ubicación del punto R de la ventana QRS correspondiente. El valor máximo absoluto de la ventana QRS no se selecciona como la ubicación del punto R para eliminar la posibilidad de detección del punto S.
+
+
+    \end{enumerate}
+\end{itemize}
+
+El repositorio donde se encuentra programada la clase que se utiliza para la detección con python es neurokit \citep{Makowski2021neurokit}.
+
+\subsection{Segmentación de los complejos QRS}
+Los algoritmos para detectores de QRS se pueden clasificar en tres categorías:
+\begin{enumerate}
+    \item  No sintácticos.
+ \item Sintácticos.
+ \item Híbrido.
+ \end{enumerate}
+ 
+Suelen utilizar filtrado no lineal para detectar complejos QRS mediante umbrales, inteligencia artificial mediante modelos ocultos de Markov y técnicas de predicción recursivas en el tiempo. Un algoritmo general pasa la señal a través de un transformador no lineal como derivada y cuadrada, entre otros. Filtrando la señal de ECG usando un filtro de paso de banda para suprimir las ondas (P, T), el ruido y finalmente determinando la presencia de complejos QRS.
+
+El principal inconveniente de estas técnicas es que la variación de frecuencia en los complejos QRS afecta negativamente a su rendimiento. La banda de frecuencia de los complejos QRS generalmente se superpone a la banda de frecuencia del ruido, lo que da como resultado tanto falsos positivos como falsos negativos. Los métodos que utilizan inteligencia artificial consumen mucho tiempo debido al uso de reglas gramaticales y de inferencia, como se mencionó anteriormente. El enfoque del modelo oculto de Markov también requiere un tiempo considerable, incluso con el uso de algoritmos eficientes. El análisis de ondículas es una herramienta matemática muy prometedora, un "microscopio matemático" que proporciona una buena estimación de la localización de tiempo y frecuencia. El análisis de wavelet se ha convertido en una herramienta reconocida para caracterizar la señal de ECG y se han informado algunos algoritmos muy eficientes que utilizan la transformada de wavelet como detectores de QRS \citep{SwapnilBarmaseSauravDas2013}.
+
+\subsubsection{La transformada discreta ondulatoria [Discrete Wavelet Transform] (DWT)} Una transformada ondulatoria discreta (DWT) es una transformada que descompone una señal dada en varios conjuntos, donde cada conjunto es una serie temporal de coeficientes que describen la evolución temporal de la señal en la banda de frecuencia correspondiente. \citep{Hosseinzadeh2020}  \citep{2008}
+
+\begin{equation}
+W_\varphi (j_0 ,k) = {1\over\sqrt M }\sum\limits_{x} {f(x)\varphi _{j_0 ,k} } (x)
+\end{equation}
+\begin{equation}
+W_\psi (j ,k) = {1\over\sqrt M }\sum\limits_{k} {f(x)\psi _{j ,k} } (x)
+\end{equation}
+
+Para $j\geq j_0$ y la función inversa está dada por:
+\begin{equation}
+    \begin{array}
+    {*{20}l}f(x) = & {1\over{\sqrt {M} }}\sum\limits_{k} {W_\varphi (j_0 ,k)\varphi_{j_0 ,k} (x)} \\ & + {1\over{\sqrt M }}\sum\limits_{j = j_0 }^\infty{\sum\limits_{k} {W_\psi (\,j,k)\psi_{j,k}} (x).}
+    \end{array}
+\end{equation}
+
+Donde $f, \psi y \varphi$ son funciones de la variable discreta $x = 0,1,2,…, M -1$. Normalmente $j_0=0$  y se selecciona a $M$ como potencia de dos (i.e., $M = 2^j$) Entonces los índices de las sumas de las pasadas ecuaciones corren sobre los siguientes conjuntos respectivamente: $x = 0,1,2,…,M - 1 $, $j = 0,1,2,…, j - 1 $, y $k = 0,1,2,…, 2^j - 1$.
+
+\subsubsection{La transformada continua ondulatoria [Continuous Wavelet Transform] (CWT)}
+
+La transformada Wavelet, se define por medio de la ecuación en términos de dilataciones y traslaciones de un prototipo o función madre $\psi(t)$. En los dominios del tiempo y de la transformada de Fourier \citep{Akansu2001}, la wavelet es:
+
+\begin{equation} 
+\left(\psi\right)_{a b}\left(\right.t\left.\right)\frac{1}{\sqrt{a}}\psi\left(\right.\frac{t - b}{a}\left.\right)\leftrightarrow\left(\psi\right)_{a b}\left(\right.\Omega\left.\right)=\sqrt{a}\psi\left(\right.a\Omega\left.\right)e^{- j b \Omega}.
+\end{equation}
+\begin{equation} 
+W_{f}\left(\right.a,b\left.\right)=\int_{- \infty } ^ { \infty } \left(\psi\right)_{a b} \left(\right. t \left.\right) f \left(\right. t \left.\right) d t = < \left(\psi\right)_{a b} \left(\right. t \left.\right) , f \left(\right. t \left.\right) > \cdot
+\end{equation}
+
+
+\section{Inteligencia Artificial}
+
+La inteligencia artificial (IA) es un campo de estudio y desarrollo de tecnología que busca crear sistemas y programas capaces de imitar y realizar tareas que normalmente requieren la inteligencia humana. Estos sistemas están diseñados para procesar información, aprender de ella, tomar decisiones y resolver problemas de manera autónoma.
+
+La IA se basa en algoritmos y modelos matemáticos que permiten a las máquinas procesar grandes cantidades de datos, identificar patrones y realizar predicciones o tomar decisiones en base a ellos. Utiliza diversas técnicas, como el aprendizaje automático (machine learning), el procesamiento del lenguaje natural, la visión por computadora y la robótica, entre otras.
+
+El objetivo principal de la inteligencia artificial es simular la inteligencia humana en diferentes aspectos, como el reconocimiento de voz, el procesamiento del lenguaje, la toma de decisiones, el razonamiento lógico y la resolución de problemas complejos. A medida que avanza la tecnología, la IA se ha vuelto cada vez más sofisticada, permitiendo aplicaciones en áreas como la medicina, la industria, el transporte, la atención al cliente, la seguridad, entre otros.
+
+Sin embargo, es importante destacar que la IA aún está en constante evolución y presenta desafíos, como la interpretación de resultados, la ética en su aplicación y el manejo de datos personales. A pesar de esto, su potencial para transformar diversos aspectos de la sociedad y mejorar la eficiencia y precisión en muchas tareas la convierte en un campo de investigación y desarrollo muy prometedor.
+
+\subsection{Aprendizaje Automático}
+Es la ciencia de desarrollo de algoritmos y modelos estadísticos que usa las ciencias computacionales para la  de datos empíricos en modelos utilizables, tareas sin instrucciones explícitas, en vez de basarse en patrones e inferencias. Los sistemas de computación utilizan algoritmos de aprendizaje automático para procesar grandes cantidades de datos históricos e identificar patrones de datos, gracias a esto se pueden obtener resultados con mayor precisión a partir de un conjunto de datos de entrada. El campo del aprendizaje automático surgió de las estadísticas tradicionales y las comunidades de inteligencia artificial \citep{Edgar2017a}.
+
+\subsection{Modelación Supervisada}
+La modelación supervisada, es uno de los algoritmos de aprendizaje automático más utilizados \citep{ElBouchefry2020}, el cual es un modelo de aprendizaje diseñado para hacer predicciones, dada una instancia de entrada imprevista. Un algoritmo de modelación supervisada toma un conjunto conocido de datos de entrada y sus respuestas conocidas a los datos (salida) para aprender el modelo de regresión/clasificación. Después, un algoritmo de aprendizaje entrena un modelo para generar una predicción de la respuesta a nuevos datos o al conjunto de datos de prueba. La modelación supervisada utiliza algoritmos de clasificación y técnicas de regresión para desarrollar modelos predictivos \citep{Shobha2018}.
+
+
+\subsection{Clasificadores Binarios}
+Las técnicas de clasificación descritas, se centran en predecir una respuesta cualitativa mediante el análisis de datos y el reconocimiento de patrones:
+
+\subsubsection{Regresión Logística}
+Es un proceso de modelado de la posibilidad de un resultado discreto dada una variable de entrada. Usualmente, los modelos de regresión logística representan un resultado binario; algo que puede tomar dos valores como verdadero/falso, sí/no, etc. La regresión logística multinomial puede modelar escenarios donde hay más de dos posibles resultados discretos. La regresión logística es un método de análisis empleado para problemas de clasificación, en los que intenta determinar si una nueva muestra encaja mejor en una categoría. Dado que los aspectos de la seguridad cibernética son problemas de clasificación, como la detección de ataques, la regresión logística es una técnica analítica útil \citep{Edgar2017}. La ventaja más importante es que se puede utilizar tanto para la clasificación como para la estimación de probabilidad de clase, ya que está ligado a la distribución logística de datos. Se requiere una combinación lineal de características y les aplica una función sigmoidal no lineal \citep{Bartosik2021}
+
+\subsubsection{Árboles de Decisión}
+
+Son utilizados usualmente con aceptación en muchas áreas diversas. Su característica principal es la capacidad de capturar conocimiento descriptivo para la toma de decisiones a partir de los datos proporcionados. El árbol de decisión se obtiene con base a conjuntos de entrenamiento \citep{Szczerbicki2001}. La principal ventaja del clasificador de árboles de decisión es su capacidad para usar diferentes subconjuntos de características y reglas de decisión en diferentes etapas de clasificación. Un árbol de decisión general consta de un nodo raíz, una serie de nodos internos y secundarios, y ramas. Los nodos hoja determinan la clase que se asignará a una muestra. Cada nodo interno de un árbol corresponde a una característica y las ramas representan conjunciones de características que conducen a esas clasificaciones \citep{Du2008}.
+
+\begin{figure}[h]
+    \centering
+\includegraphics[scale=0.6]{img/2.jpg}
+\caption{Estructura de un árbol de decisión general }
+    \end{figure}
+    
+\subsubsection{Ensambles}
+
+\begin{itemize}
+ \item \textbf{Bosques Aleatorios (Random Forest)}. Es un clasificador que evoluciona a partir de árboles de decisión. De hecho, consta de muchos árboles de decisión. Para clasificar una nueva instancia, cada árbol de decisión proporciona una clasificación para los datos de entrada; random forest recopila las clasificaciones y selecciona como resultado la predicción más votada. La entrada de cada árbol, son datos muestreados del conjunto de datos original. También, se elige fortuitamente un subconjunto de características de las características opcionales para hacer crecer el árbol en cada nodo. Cada árbol se cultiva sin poda. Especialmente, el bosque aleatorio permite que una gran cantidad de clasificadores débiles o débilmente correlacionados formen un clasificador fuerte \citep{Mao2012}.
+
+ \item \textbf{ADABoost}. Es un método de conjunto que entrena y despliega árboles en serie. Los árboles de decisión utilizados en los métodos de impulso se denominan "tocón" dado que cada árbol de decisión procesa modelos poco profundos que no se ajustan demasiado pero que pueden estar sesgados. Se ajusta a un árbol individual para que se centre específicamente a las falencias del árbol anterior \citep{Misra2020}. Este método utiliza potenciadores para lograr clasificadores fuertes combinando los clasificadores débiles. Al impulsar, los datos de entrenamiento se dividen en partes. Un modelo predictivo se entrena con las partes del modelo y este modelo se prueba con una de las partes restantes. seguido, se entrena un segundo modelo con las muestras predichas falsas del primer modelo. Este proceso se repite. Los nuevos modelos se entrenan con las muestras predichas falsamente por modelos anteriores \citep{Kaya2020}. En la siguiente secuencia opera el método \citep{DataDrivenInvestor2020}:
+ \begin{enumerate}
+ \item Se le asigna la misma equivalencia a todas las muestras en el conjunto de datos.
+ \itemCree un tocón de decisión usando la característica que tiene el índice de Gini más bajo.
+\item Evalúa el rendimiento de tu muñón y asigna su equivalencia
+\item Reasignar las equivalencias de las muestras
+\item Normalizar las equivalencias de las muestras
+\item Diseñe un nuevo conjunto de datos del mismo tamaño que el conjunto de datos original y elija muestras en función de sus equivalencias
+\item Asigne el pronostico final por mayoría de votos
+\end{enumerate}
+
+\item \textbf{XGBOOST}
+Se basa en un ensamblado secuencial de árboles de decisión (este ensamblado se conoce como CART, acrónimo de “Classification and Regression Trees”). Los árboles se añaden en serie con el objetivo de aprender del resultado de los árboles previos y corregir el error producido por los mismos, hasta que ya no se pueda corregir más dicho error (esto se conoce como “gradiente descendente” 
+El algoritmo XGBoost funciona así:
+\begin{enumerate}
+    \item Se entrena un árbol inicial $F_0$ para predecir la variable objetivo ($y$), el resultado se asocia con el residuo: ($y - F_0$).
+    \item  Entrenamiento de un nuevo árbol $h_1$ que ajusta el resoduo del paso anterior.
+    \item Se genera otro árbol $F_1$ de la combinación de los resultados de $F_0$ y $h_1$ , donde el error cuadrático medio de $F_1$ debe ser menor que el de $F_0$:
+\begin{equation}
+F_{1}\left(x\right)<\textrm{ }-\textrm{ }F_{0}\left(x\right)+\textrm{ }h_{1}\left(\right.x\left.\right)
+\end{equation}
+\end{enumerate}
+Una particularidad de los algoritmos XGBoost es que el usuario establece la extensión de los árboles; para los cuales emplea procesamiento en paralelo, poda de árboles, manejo de valores perdidos y regularización (optimización que penaliza la complejidad de los modelos) para evitar en lo posible sobreajuste o sesgo del modelo \citep{EspinosaZuniga2020}
+
+\end{itemize}
+
+\section{Tratamiento de Datos}
+
+\subsection{Pretratamiento de datos}
+El pretratamiento de datos, tiene un papel importante en las primeras etapas del aprendizaje automático y el desarrollo de aplicaciones de IA. En un contexto de IA, el pretratamiento de datos se usa para perfeccionar la forma en que se limpian, transforman y estructuran los datos para mejorar la precisión de un nuevo modelo, al tiempo que se reduce la cantidad de cómputo requerida. 
+Una canalización adecuada de pretratamiento de datos puede diseñar componentes reutilizables que mejoran varias ideas para optimizar los procesos comerciales o mejorar la satisfacción del cliente. Por ejemplo, el pretratamiento prosperar la forma en que se organizan los datos para un motor de recomendaciones al mejorar los rangos de edad utilizados para categorizar a los clientes, al igual que simplificar el trabajo de creación y modificación de datos para conseguir información de inteligencia comercial más precisa y específica. Por ejemplo, los clientes de diferentes tamaños, categorías o regiones pueden exhibir diferentes comportamientos entre regiones \citep{TechTarget2022}.
+\subsubsection{Escalamiento}
+El escalamiento favorece a la transformación de los datos de una manera que posibilita a los algoritmos separar una relación significativa entre las variables \citep{TechTarget2022}. Normalmente, múltiples variables cambian en diferentes escalas, o una cambiará linealmente mientras que otra cambiará exponencialmente. Si no se realiza el escalado de características, entonces un algoritmo de aprendizaje automático tiende a subestimar los valores más altos, más altos y considera los valores más pequeños como los valores más bajos, independientemente de la unidad de los valores. Por ejemplo, el salario puede medirse en miles de dólares, mientras que la edad se representa en dos dígitos. 
+
+Existen diferentes algoritmos de estandarización, una de las más comunes es el escalamiento estandarizado o StandardScaler \footnote{\href{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html}{StandardScaler} }  este método de la librería de Sklearn estandariza las variables a una normal con esperanza de cero y varianza de 1; esto lo hace restando la media de la variable y dividiendo entre su desviación estándar.
+La formula para obtener esta estandarización está descrita por la siguiente ecuación:
+\begin{equation}
+    \mathbf{z = (x - \mu) / \sigma}    
+\end{equation}
+donde $\mathbf{z}$ es la variable estandarizada $\mathbf \mu$ es la media de la variable $\mathbf x$  en el conjunto de entrenamiento y $\mathbf \sigma$ su respectiva desviación estándar.
+
+
+
+\subsubsection{Reducción de Dimensiones}
+Hace referencia a las técnicas que reducen el número de variables de entrada en un conjunto de datos.
+Es una forma de convertir el conjunto de datos de dimensiones más altas en un conjunto de datos de dimensiones menores, asegurando que generen información similar. Estas técnicas se utilizan ampliamente en el aprendizaje automático para lograr un modelo predictivo de mejor ajuste mientras se solucionan los problemas de clasificación y regresión.
+Usualmente, son usados en los campos que tratan con datos de alta dimensión, como reconocimiento de voz, procesamiento de señales, bioinformática, etc. También se puede usar para visualización de datos, reducción de ruido, análisis de conglomerados, entre otros. \citep{JavaTpoint2022}.
+\subsubsection{Normalización}
+La normalización consiste en mapear los datos a un espacio conocido de clases. Generalmente se aplica sobre datos categóricos con el fin de reducir su cardinalidad. Por ejemplo, si consideramos las gamas de colores, existen diferentes tonalidades, sin embargo podríamos normalizar los datos almacenados en esa variable únicamente con los colores primarios y el resto en otra categoría de otros, o podríamos definir un criterio de cercanía para definir a que clase (color) de los definidos, sería catalogado cada registro. De esta manera reducimos la dimensión de los datos y podemos canalizar los estudios y análisis estadísticos a fenómenos que afectan a la población de estudio particionada en clases con una distribución más equiparable.
+
+\subsection{Transformaciones}
+
+\subsubsection{Peso de evidencia (WOE-Weight of Evidence)}
+Es una medida de cuánto la evidencia apoya o descarta una hipótesis. La transformación WOE mide el riesgo relativo de un atributo de nivel en cada bin de la distribución de ese atributo o variable \citep{ListenData2015}. El valor depende de la proporción del evento y el no evento. El WOE de un atributo se define de la siguiente manera:
+
+    \begin{equation}
+    WoE=ln(Dist [0]/Dist [1])    
+    \end{equation}
+    
+    Donde:
+    \begin{itemize}
+    \item Dist: Se refiere a la distribución o la frecuencia relativa de cierta sub población de una variable.
+    \item $[0]$: Los registros de no evento.
+    \item $[1]$: Los registros de evento.
+    \item ln: El logaritmo natural.
+    
+    \end{itemize}
+    
+WOE, facilita la transformación de una variable independiente continua en un conjunto de grupos o contenedores en función de la similitud de la distribución de la variable dependiente, es decir, el número de eventos y no eventos.
+Beneficios de WOE
+en cuanto a los beneficios del uso de WOE, esta que se Pueden tratar valores atípicos, Puede manejar los valores ausentes, ya que los valores ausentes se pueden agrupar por separado, como WOE maneja variables categóricas, no hay necesidad de variables ficticias y WOE ayuda a construir una relación lineal estricta con las probabilidades logarítmicas. 
+
+
+\subsection{Imputación de Valores Ausentes}
+La imputación de valores ausentes es una técnica de mucha utilidad en el análisis de datos, ya que permite un análisis más completo e integral de la calidad de los datos y promueve a una mejora en el funcionamiento y predicción de los modelos. Esta técnica  consiste en estimar los valores ausentes en base a estimaciones estadísticas dentro de la variable, o valores válidos de otras variables. La evaluación o criterio de imputación se puede realizar de acuerdo a la información del conjunto completo de variables o bien de algunas variables especialmente seleccionadas. Deben utilizarse con precaución porque pueden introducir relaciones inexistentes en los datos reales.
+
+Los métodos de imputación única son: 
+ \begin{itemize}
+    \item Sustitución por la media, en el cual el valor o valores ausentes se reemplazan por la media de valores reales. 
+    \item Sustitución por constante, en el cual los valores ausentes se reemplazan por constantes que se validan en la teoría relacionada con la investigación. 
+ \item Imputación por regresión, consiste en estimar los valores ausentes en relación con otros variables mediante Análisis de Regresión.
+ \end{itemize}
+ 
+En la imputación múltiple, el proceso es repetitivo, por lo cual da como resultado múltiples conjuntos de datos imputados. En este método, la incertidumbre de imputación se tiene en cuenta mediante la creación de estos múltiples conjuntos de datos. El proceso de imputación múltiple consta de tres fases: la fase de imputación, la fase de análisis y la fase de puesta en común \citep{10.1093/biomet/63.3.581}.
+ 
+\section{Métricas de Desempeño del Modelo}
+
+\subsection{Matriz de Confusión o Error}
+La matriz de confusión se utiliza para validar el desempeño de los métodos utilizados después de la clasificación. Para la clasificación binaria, la matriz de confusión sustituye los valores de TP correctamente clasificados, los valores de FP en la clase relevante cuando deberia estar en una clase diferente y los valores de FN en otra clase mientras debería estar en la clase relevante y los valores de TN clasificados correctamente en la otra clase \citep{Demir2022}.
+
+\begin{figure}[h]
+    \centering
+\includegraphics[scale=1]{img/3.jpg}
+\caption{Visualización de matriz de confusión binaria}
+    \end{figure}
+
+\subsection{Precisión}
+Es la relación de predicciones correctas con un conjunto de datos de prueba. Es la relación entre el número de predicciones correctas y el número total de ejemplos de entrada. El mejor funcionamiento se presenta cuando hay un número similar de muestras que pertenecen a cada clase \citep{10.1145/1143844.1143874}.
+\begin{equation}
+Accuracy=\frac{correct \ classifications}{all \ classifications}
+\end{equation}
+
+\subsection{Recall o Sensibilidad o TPR (Tasa Positiva Real)}
+Es la proporción de casos positivos que fueron correctamente identificadas por el algoritmo. se calcula asi:
+ \begin{equation}
+ Redcall=\frac{TP}{TP \ + \ FN}   
+    \end{equation}
+
+
+\subsection{Especificidad o TNR (Tasa Negativa Real)}
+Es el número de casos correctamente identificados como negativos fuera del total de negativos.
+\begin{equation}
+ Specificity=\frac{TN}{TN \ + \ FP}   
+    \end{equation}
+
+\subsection{F1-Score}
+Es la media deseada de la precisión y la recuperación. La puntuación F1 resulta útil cuando desea buscar un equilibrio entre la precisión y la recuperación \citep{IArtificial}. se calcula así: 
+\begin{equation}
+F1=2*\frac{precisión \ * \ redcall}{precisión \ + \ redcall}   
+    \end{equation}
+    
+\subsection{Área Bajo la Curva de Funcionamiento del Receptor (ROC) (AUC)}
+Es una medida de rendimiento para los problemas de clasificación en varias configuraciones de umbral. ROC es una curva de probabilidad y AUC representa el grado o medida de separabilidad. Muestra cuánto es capaz el modelo de diferenciar las clases. Cuanto mayor sea el AUC, mejor será el modelo para predecir 0 clases como 0 y 1 clases como 1. Por analogía, cuanto mayor sea el AUC, mejor será el modelo para diferenciar. Por ejemplo, los pacientes con la enfermedad y sin enfermedad.
+\\ \newline
+La curva ROC se traza con TPR contra FPR, donde TPR está en el eje y y FPR está en el eje x \citep{Medium2018}.
+\begin{figure}[H]
+    \centering
+\includegraphics[scale=.15]{img/roc_auc_def.jpg}
+\caption{Curva ROC-AUC}
+    \end{figure}
+
+\subsection{Pérdida Logarítmica}
+La pérdida logarítmica calcula el rendimiento de un modelo de clasificación donde la entrada de predicción es un valor de probabilidad de entre 0,00 y 1,00. La pérdida de registro aumenta a medida que la probabilidad de predicción difiere de la etiqueta real. Cuanto más cerca de 0,00, mejor. Un modelo excelente tendría una pérdida de registro de 0,00 \citep{wang2020comprehensive, 7173043}. La perdida logarítmica se calcula de la siguiente manera para modelos binarios: 
+ \begin{equation}
+   -(y log(p) + (1-y)log(1-p))   
+    \end{equation}
+    
+donde p = etiqueta verdadera e y = probabilidad prevista.
+
+\subsection{Cohen’s Kappa} 
+Calcula el grado de concordancia entre un par de variables, también a menudo es usado como una métrica de concordancia entre evaluadores, es decir, kappa generalmente trata con datos que son el resultado de un juicio, no de una medición. Kappa compara la probabilidad de acuerdo con la esperada si las calificaciones son independientes. Los rangos se encuentran en [− 1, 1], donde 1 representa un acuerdo completo y 0 significa que no hay acuerdo ni independencia. Una estadística negativa implica que el acuerdo es peor que aleatorio. El estándar para un valor kappa bueno o aceptable, es arbitrario. Directrices arbitrarias de Fleiss (0,75 es excelente) parecen ser los más citados. Kappa es intrínsecamente no lineal, no es adecuado la escala de error  y retiene una influencia de rumbo, por lo que se ha revisado que no sería adecuado a la correlación como medida estándar independiente de concordancia \citep{Xia2020}. Se usa comúnmente para estimar la confiabilidad entre evaluadores, se puede emplear en el contexto de prueba-reevaluación. En test-retest, el coeficiente Kappa muestra el grado de concordancia entre las frecuencias de dos conjuntos de datos recopilados en dos ocasiones diferentes \citep{Yu2005}.
+
+\section{Interpretación del modelo}
+
+Dentro de la ciencia de datos, la interpretación de las decisiones tomadas por nuestros algoritmos de Machine Learning  es de suma importancia y brindan un análisis adicional de gran beneficio para la explicación de los mismos, para comprender el modelo y mejorarlo, evitar sesgos (ó descubrirlos), para justificar nuestra confianza en el modelo.
+
+Si nuestro algoritmo tuviera que detectar enfermedades y suponiendo que logramos una tasa de aciertos cercana al 100\%, resulta de sumo interés comprender ¿cómo lo hace?, ¿qué variables están influyendo en mayor medida para esa decisión?, para ello surge el concepto de explicación de la inteligencia artificial (Explainable AI [artificial intelligence]) 
+que es la capacidad de interpretar los modelos de inteligencia artificial, aprendizaje automático o profundo brindando una explicación de su funcionamiento y presentarlo de manera comprensible al humano; para ello usamos dos técnicas:
+\begin{itemize}
+    \item Importancia de variables 
+    \item SHAP
+\end{itemize}
+\subsection{Importancia de variables}
+Es una técnica de interpretación de variables que consta en considerar el conjunto de validación o prueba e ir analizando variable a variable: por ejemplo, tomamos la primer columna de entrada y mezclamos todos sus valores entre sus filas (pero el resto de variables se mantienen igual). Entonces hacemos predicción usando el mismo modelo entrenado y deberían empeorar los resultados. Si la disminución en el resultado es significativa es que esa variable es muy importante. En cambio, si dicha afectación es marginal, significa que esa característica no es relevante. Y así lo hacemos con todas las características, desordenando de a una a la vez.
+
+Para el caso particular de la regresión logística un buen indicador del impacto de la variable son las betas, o coeficientes de la regresión logística, entre mayor sea el valor absoluto del coeficiente, mayor es su impacto. Y el signo nos indica si afecta positiva o negativamente a la predicción. Por eso es importante que las variables estén estandarizadas, para que dicha comparativa sea equitativa.
+
+Algunos gráficos que ayudan a ilustrar esa afectación o dependencia de la variable analizada respecto a la variable objetivo son las graficas de dependencia parcial (Partial Dependence Plots [PDP]). Los PDPs muestran el efecto marginal de una o dos características que tienen sobre la predicción dictada por un modelo. Los PDPs muestran cómo afectan las distintas características a las predicciones. 
+
+Funciona considerando de un sólo registro, e ir variando los valores de una sola de las variables contra la predicción del modelo. Entonces se va mostrando y graficando en que intervalos esa característica afecta a los resultados del modelo. Como no necesariamente son modelos lineales, no en todos los casos se muestra una tendencia, puede ser que ciertas regiones de la variable sean más riesgosas que otras. 
+
+\subsection{Valores SHAP}
+
+SHAP “Shapley Additive exPlanation” \citep{InterpretingModelPredictions}. Es una técnica que ayuda con la interpretación de modelos de aprendizaje automático que suelen tener una complejidad elevada. La motivación detrás de esta técnica parte de la teoría de juegos \citep{Nash1951}; la idea central es tratar de explicar cómo cada uno de los jugadores que intervienen en un “juego colaborativo” para 
+ aportar en el éxito del mismo. Trasladando esta idea a la modelación, y sustituyendo a los jugadores por las variables y a juego como la predicción, de esta manera  podemos comprender como cada variable impacta en la predicción del modelo. Dentro de la comunidad de ciencia de datos, esta técnica además de ser muy popular, se considera dentro de las más potentes en términos de interpretabilidad.
+
+Simplificando las cosas, consideremos a una grupo de trabajo compuesto por ingenieros que desarrollan (desarrolladores), validan (validadores), diseñan (arquitectos) y administran (gerentes), los cuales colaboran y generan sinergia para crear un Sistema de Software. Es de nuestro interés conocer cuánto contribuyó cada uno de ellos en su producción. Entonces vamos a ir intercalando a los participantes en diversos ordenes de aparación (ABCD, ABDC, ADBC, etc.) e evaluaremos la contribución marginal de cada participante en cada iteración. De esta manera obtenemos el promedio de cada uno y tendremos los valores Shap que nos indican cuánto contribuyo cada miembro del equipo a conseguir el resultado.
+
+Es de esperarse que entre mayor sea el número de los valores Shap, mejor será la comprensión del modelo en su conjunto. De allí aparecen las gráficas “Shap Summary Plot” y “Shap Dependence Contribution Plot”.
+\begin{itemize}
+    \item Shap Summary Plot: 
+    Es una visualización obtenida del calculo de los valores Shap de cada muestra, que nos permite observar cuales características son las más importantes y el rango de valores dentro de cada variable donde afecta al conjunto de datos.
+
+\item Shap Dependence Contribution Plot: Esta gráfica es similar a la de los PDPs que ya hemos revisado en la sección previa.
+\end{itemize}

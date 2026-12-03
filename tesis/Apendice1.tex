@@ -1,0 +1,171 @@
+\chapter{Configuración Experimental Detallada}
+\label{apendice1}
+
+Este apéndice documenta los hiperparámetros de entrenamiento completos para garantizar la reproducibilidad de los experimentos presentados en esta tesis.
+
+\section{Hiperparámetros de XResNet1D-50}
+
+\begin{table}[H]
+\caption{Configuración completa de XResNet1D-50}
+\label{tab:xres50_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Arquitectura            & XResNet1D-50 \\
+Parámetros totales      & $\approx$ 25M \\
+Épocas de entrenamiento & 100 \\
+Tamaño de lote          & 128 \\
+Optimizador             & Adam ($\beta_1=0.9, \beta_2=0.999$) \\
+LR máxima               & $1 \times 10^{-3}$ \\
+LR mínima               & $1 \times 10^{-5}$ \\
+Weight decay            & $1 \times 10^{-4}$ \\
+Scheduler               & 1-Cycle LR (30\% warm-up) \\
+Función de pérdida      & BCE (binaria por clase) \\
+Frecuencia de muestreo  & 100 Hz \\
+Longitud de entrada     & 1{,}000 muestras \\
+Canales de entrada      & 12 (derivaciones) \\
+Inicialización de pesos & Kaiming normal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hiperparámetros de XResNet1D-101}
+
+\begin{table}[H]
+\caption{Configuración completa de XResNet1D-101}
+\label{tab:xres101_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Arquitectura            & XResNet1D-101 \\
+Parámetros totales      & $\approx$ 44M \\
+Épocas de entrenamiento & 100 \\
+Tamaño de lote          & 128 \\
+Optimizador             & Adam ($\beta_1=0.9, \beta_2=0.999$) \\
+LR máxima               & $1 \times 10^{-3}$ \\
+LR mínima               & $1 \times 10^{-5}$ \\
+Weight decay            & $1 \times 10^{-4}$ \\
+Scheduler               & 1-Cycle LR (30\% warm-up) \\
+Función de pérdida      & BCE (binaria por clase) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hiperparámetros de ECGFounder-LoRA}
+
+\begin{table}[H]
+\caption{Configuración de ajuste fino de ECGFounder con LoRA}
+\label{tab:ecgfounder_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Modelo base             & ECGFounder (21.5M parámetros) \\
+Rango LoRA ($r$)        & 8 \\
+Alfa LoRA ($\alpha$)    & 16 \\
+Dropout LoRA            & 0.1 \\
+Capas objetivo          & $W_q$, $W_v$ (todas las capas de atención) \\
+Parámetros entrenables  & 277{,}504 ($\approx 1.3\%$) \\
+Épocas de entrenamiento & 50 \\
+Tamaño de lote          & 64 \\
+Optimizador             & Adam ($\beta_1=0.9, \beta_2=0.999$) \\
+LR máxima               & $5 \times 10^{-4}$ \\
+LR mínima               & $1 \times 10^{-6}$ \\
+Weight decay            & $1 \times 10^{-4}$ \\
+Scheduler               & 1-Cycle LR (30\% warm-up) \\
+Función de pérdida      & BCE (binaria por clase) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Configuración del Ensamble}
+
+\begin{table}[H]
+\caption{Pesos del ensamble heterogéneo (configuración óptima)}
+\label{tab:ensemble_config}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Modelo} & \textbf{Peso} & \textbf{AUC macro val} \\
+\midrule
+ECGFounder-LoRA  & 0.4 & 0.9353 \\
+XResNet1D-50     & 0.3 & 0.9103 \\
+XResNet1D-101    & 0.3 & 0.9157 \\
+\midrule
+Ensamble         & --- & \textbf{0.9393} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Configuración del Modelo de Apilamiento (PTB-XL+)}
+
+\begin{table}[H]
+\caption{Configuración del meta-modelo de apilamiento}
+\label{tab:stacking_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Meta-modelo             & Regresión Logística \\
+Regularización          & L2 \\
+$C$ (inverso de $\lambda$) & 0.1 \\
+Solver                  & \texttt{lbfgs} \\
+Características entrada & 5 (probs. ensamble) + 40 (PTB-XL+) = 45 \\
+Normalización PTB-XL+   & Estandarización (media=0, var=1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Aumento de Datos}
+
+\begin{table}[H]
+\caption{Transformaciones de aumento de datos aplicadas durante entrenamiento}
+\label{tab:augmentation}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Transformación} & \textbf{Probabilidad} & \textbf{Parámetros} \\
+\midrule
+Ruido gaussiano aditivo & 0.5 & $\sigma = 0.05$ \\
+Escala aleatoria de amplitud & 0.5 & $\alpha \sim \mathcal{U}(0.8, 1.2)$ \\
+Inversión de polaridad & 0.3 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Semillas de Aleatoriedad}
+
+Para garantizar la reproducibilidad de los experimentos:
+\begin{itemize}
+  \item Semilla PyTorch: \texttt{torch.manual\_seed(42)}
+  \item Semilla NumPy: \texttt{numpy.random.seed(42)}
+  \item Determinismo de CUDA: \texttt{torch.backends.cudnn.deterministic = True}
+\end{itemize}
+
+\section{Versiones de Paquetes}
+
+\begin{table}[H]
+\caption{Versiones de bibliotecas de software utilizadas}
+\label{tab:software}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Paquete} & \textbf{Versión} \\
+\midrule
+Python      & 3.10 \\
+PyTorch     & 2.1.0 \\
+CUDA        & 11.8 \\
+peft        & 0.7.0 \\
+scikit-learn & 1.3.2 \\
+numpy       & 1.24.3 \\
+pandas      & 2.0.3 \\
+wfdb        & 4.1.1 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,208 @@
+\chapter{Metodología}
+\label{metodology}
+
+\section{Conjunto de Datos}
+
+\subsection{PTB-XL}
+
+El conjunto de datos PTB-XL \citep{wagner2020ptbxl} es la colección pública de ECG de 12 derivaciones más grande disponible en la actualidad. Contiene 21,837 registros de 18,885 pacientes, con duraciones de 10 segundos a frecuencias de muestreo de 100~Hz y 500~Hz. Los registros provienen del banco de datos del Physikalisch-Technische Bundesanstalt (PTB) de Berlín, Alemania.
+
+Características principales de PTB-XL:
+\begin{itemize}
+  \item \textbf{Señales:} 12 derivaciones estándar ($\text{I, II, III, aVR, aVL, aVF, V1--V6}$).
+  \item \textbf{Frecuencia de muestreo:} 500~Hz (decimada a 100~Hz en este trabajo).
+  \item \textbf{Duración:} 10 segundos por registro ($1{,}000$ muestras a 100~Hz).
+  \item \textbf{Etiquetas:} Asignadas por dos cardiólogos independientes; en caso de discrepancia se consultó un tercero.
+  \item \textbf{Superclases diagnósticas:} NORM (9,528), MI (6,886), CD (5,772), STTC (5,575), HYP (2,819). Los totales superan 21,837 porque un registro puede pertenecer a más de una superclase (problema multi-etiqueta).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.55]{img/super_classes.png}
+    \caption{Distribución de las superclases en PTB-XL. Un registro puede tener asignadas múltiples etiquetas \citep{wagner2020ptbxl}.}
+    \label{fig:super_classes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.55]{img/class_distribution.png}
+    \caption{Distribución de etiquetas en el conjunto PTB-XL por superclase \citep{Fig1Scie47:online}.}
+    \label{fig:class_dist}
+\end{figure}
+
+\subsection{PTB-XL+}
+
+PTB-XL+ \citep{strodthoff2023ptbxlplus} es una extensión de PTB-XL que provee características clínicas computadas automáticamente a partir de los ECG, incluyendo:
+\begin{itemize}
+  \item Intervalos y duraciones de ondas (PR, QRS, QT, QTc).
+  \item Amplitudes de ondas P, R, S, T en cada derivación.
+  \item Eje eléctrico cardíaco.
+  \item Frecuencia cardíaca y variabilidad del ritmo.
+  \item Un total de 40 características numéricas por registro.
+\end{itemize}
+
+Estas características son utilizadas en esta tesis como entrada adicional al modelo de apilamiento orientado a mejorar el diagnóstico de HYP.
+
+\subsection{Protocolo de Partición}
+
+El protocolo de evaluación sigue estrictamente la partición oficial de \citet{strodthoff2021deep}:
+\begin{itemize}
+  \item El conjunto de datos está dividido en 10 pliegues estratificados.
+  \item \textbf{Entrenamiento:} Pliegues 1--8 (17,470 registros, $\approx 80\%$).
+  \item \textbf{Validación:} Pliegue 9 (2,183 registros, $\approx 10\%$).
+  \item \textbf{Prueba:} Pliegue 10 (2,184 registros, $\approx 10\%$).
+\end{itemize}
+
+Esta partición garantiza comparabilidad directa con todos los modelos del benchmark PTB-XL. Los hiperparámetros se seleccionan con base en el AUC macro de validación; el conjunto de prueba se evalúa una sola vez al final.
+
+\section{Preprocesamiento de Señales}
+
+\subsection{Carga y Normalización}
+
+Los registros ECG se cargan utilizando la biblioteca \texttt{wfdb} \citep{Waveform82:online} en formato WFDB. El preprocesamiento consiste en:
+
+\begin{enumerate}
+  \item \textbf{Remuestreo:} Las señales a 500~Hz se decimán a 100~Hz mediante filtrado antialiasing.
+  \item \textbf{Recorte:} Se utilizan los primeros 1{,}000 pasos temporales (10 segundos).
+  \item \textbf{Normalización por registro:} Cada derivación se estandariza individualmente a media cero y varianza unitaria.
+  \item \textbf{Tensor de entrada:} La señal resultante tiene forma $(12, 1000)$, donde 12 es el número de derivaciones y 1000 el número de muestras temporales.
+\end{enumerate}
+
+\subsection{Aumento de Datos}
+
+Para reducir el sobreajuste y mejorar la generalización del modelo, se aplican técnicas de aumento de datos exclusivamente sobre el conjunto de entrenamiento:
+\begin{itemize}
+  \item \textbf{Recorte aleatorio temporal:} Selección aleatoria de una ventana de 1{,}000 muestras sobre registros de mayor longitud.
+  \item \textbf{Inversión de polaridad:} Negación aleatoria de la señal completa (simula variantes de posicionamiento de electrodos).
+  \item \textbf{Ruido gaussiano aditivo:} $x' = x + \epsilon$, donde $\epsilon \sim \mathcal{N}(0, \sigma^2)$ con $\sigma = 0.05$.
+  \item \textbf{Escala aleatoria de amplitud:} $x' = \alpha x$, con $\alpha \sim \mathcal{U}(0.8, 1.2)$.
+\end{itemize}
+
+\section{Arquitecturas de Modelos}
+
+\subsection{XResNet1D-50 y XResNet1D-101}
+
+Las redes XResNet1D adaptan la arquitectura ResNet \citep{he2016deep} para señales unidimensionales. La nomenclatura indica el número de capas convolucionales: XResNet1D-50 tiene 50 capas y XResNet1D-101 tiene 101 capas.
+
+La diferencia arquitectónica entre XResNet y la ResNet original radica en:
+\begin{itemize}
+  \item El bloque de entrada emplea una secuencia de tres convoluciones $3 \times 1$ en lugar de una sola convolución $7 \times 1$, preservando más información en las primeras etapas.
+  \item Se elimina el max-pooling inicial, reemplazado por una convolución con \textit{stride} 2.
+  \item La normalización por lotes precede a la función de activación ReLU.
+\end{itemize}
+
+La arquitectura XResNet1D-50 consta de cuatro grupos de bloques residuales con 3, 4, 6, 3 bloques respectivamente. XResNet1D-101 emplea 3, 4, 23, 3 bloques. La capa de clasificación final es una capa densa de 5 unidades con activación sigmoide para la predicción multi-etiqueta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/fig_model_comparison.pdf}
+    \caption{Comparación de rendimiento de los modelos individuales y el ensamble sobre PTB-XL.}
+    \label{fig:pipeline}
+\end{figure}
+
+\subsection{ECGFounder}
+
+ECGFounder \citep{liu2024ecgfounder} es un modelo de fundación para ECG de 12 derivaciones con una arquitectura Transformer de 21.5 millones de parámetros. El modelo fue pre-entrenado sobre más de un millón de registros ECG con etiquetas débiles, aprendiendo representaciones universales de la morfología cardíaca.
+
+Para el ajuste fino sobre PTB-XL, se reemplaza la cabeza de clasificación original por una nueva capa densa de 5 unidades con activación sigmoide. El ajuste fino se implementa mediante LoRA aplicado a las matrices de proyección de atención.
+
+\subsection{Configuración de LoRA para ECGFounder}
+
+La implementación de LoRA sigue la formulación de \citet{hu2022lora}. Los hiperparámetros de LoRA seleccionados tras validación son:
+\begin{itemize}
+  \item \textbf{Rango:} $r = 8$
+  \item \textbf{Alfa:} $\alpha = 16$ (escala de $\alpha/r = 2$)
+  \item \textbf{Capas objetivo:} matrices $W_q$ y $W_v$ de todas las capas de atención
+  \item \textbf{Dropout de LoRA:} 0.1
+  \item \textbf{Parámetros entrenables:} 277{,}504 de un total de 21.5~M ($\approx 1.3\%$)
+\end{itemize}
+
+Esta configuración reduce dramáticamente el costo de ajuste fino: el modelo completo requeriría aproximadamente 85~GB de memoria de GPU para actualizar todos sus gradientes, mientras que LoRA con rango 8 opera con menos de 4~GB.
+
+\section{Protocolo de Entrenamiento}
+
+\subsection{Super-convergencia con 1-Cycle LR}
+
+El entrenamiento de los modelos XResNet1D sigue la técnica de super-convergencia \citep{smith2018superconvergence}, que utiliza un scheduler de tasa de aprendizaje en un único ciclo (\textit{1-Cycle LR}):
+\begin{enumerate}
+  \item \textbf{Fase de calentamiento:} La tasa de aprendizaje aumenta linealmente de $\eta_{\min}$ a $\eta_{\max}$ durante el 30\% de las épocas.
+  \item \textbf{Fase de descenso:} La tasa disminuye de $\eta_{\max}$ hasta $\eta_{\min}/100$ durante el 70\% restante.
+\end{enumerate}
+
+La tasa de aprendizaje máxima se determina mediante la prueba de rango de tasas de aprendizaje (\textit{LR range test}).
+
+\subsection{Hiperparámetros de Entrenamiento}
+
+La Tabla~\ref{tab:hyperparams_train} resume los hiperparámetros de entrenamiento para cada modelo.
+
+\begin{table}[H]
+\caption{Hiperparámetros de entrenamiento por modelo}
+\label{tab:hyperparams_train}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Hiperparámetro} & \textbf{XResNet1D-50} & \textbf{XResNet1D-101} & \textbf{ECGFounder-LoRA} \\
+\midrule
+Épocas             & 100  & 100  & 50   \\
+Tamaño de lote     & 128  & 128  & 64   \\
+Optimizador        & Adam & Adam & Adam \\
+LR máxima          & 1e-3 & 1e-3 & 5e-4 \\
+LR mínima          & 1e-5 & 1e-5 & 1e-6 \\
+Weight decay       & 1e-4 & 1e-4 & 1e-4 \\
+Scheduler          & 1-Cycle & 1-Cycle & 1-Cycle \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Función de Pérdida}
+
+La función de pérdida para clasificación multi-etiqueta es la entropía cruzada binaria (BCE) sumada sobre todas las clases:
+\begin{equation}
+  \mathcal{L}_{\text{BCE}} = -\frac{1}{NC} \sum_{i=1}^{N} \sum_{c=1}^{C} \left[ y_{ic} \log \hat{p}_{ic} + (1 - y_{ic}) \log(1 - \hat{p}_{ic}) \right]
+  \label{eq:bce}
+\end{equation}
+donde $y_{ic} \in \{0,1\}$ es la etiqueta verdadera del registro $i$ para la clase $c$ y $\hat{p}_{ic} \in [0,1]$ es la probabilidad predicha.
+
+\section{Diseño del Ensamble}
+
+\subsection{Combinación por Promedio Ponderado}
+
+El ensamble heterogéneo combina las probabilidades de los tres modelos mediante promedio ponderado:
+\begin{equation}
+  \hat{p}_c = w_1 \cdot p_c^{(\text{ECGFounder})} + w_2 \cdot p_c^{(\text{XRes50})} + w_3 \cdot p_c^{(\text{XRes101})}
+  \label{eq:weighted_ensemble}
+\end{equation}
+
+Los pesos $(w_1, w_2, w_3)$ se optimizan en la cuadrícula $\{0.0, 0.1, \ldots, 1.0\}^3$ sujeto a $w_1 + w_2 + w_3 = 1$, maximizando el AUC macro de validación.
+
+\subsection{Búsqueda de Pesos Óptimos}
+
+La búsqueda se realiza evaluando todas las combinaciones válidas de pesos en pasos de 0.1 sobre el conjunto de validación. El criterio de selección es el AUC macro de validación. La configuración ganadora resultante fue $(w_1, w_2, w_3) = (0.4, 0.3, 0.3)$, asignando mayor peso a ECGFounder por su superior rendimiento individual en validación.
+
+\section{Fusión con Variables Clínicas (PTB-XL+)}
+
+\subsection{Motivación}
+
+La clase HYP es la más difícil de predecir en el benchmark PTB-XL, con un AUC consistentemente inferior al resto. La hipertrofia ventricular se manifiesta en cambios sutiles de amplitud que pueden ser enriquecidos por variables clínicas computadas (duración QRS, amplitudes de ondas R, eje eléctrico).
+
+\subsection{Modelo de Apilamiento}
+
+Se entrena un modelo de apilamiento (meta-modelo de regresión logística con regularización L2, $C = 0.1$) cuyas características de entrada son:
+\begin{itemize}
+  \item Las 5 probabilidades del ensamble heterogéneo (una por superclase).
+  \item Las 40 variables clínicas de PTB-XL+, estandarizadas a media cero y varianza unitaria.
+\end{itemize}
+
+El meta-modelo se entrena sobre el conjunto de entrenamiento completo y se evalúa sobre el conjunto de prueba, generando predicciones de probabilidad para las 5 superclases. La evaluación del impacto se analiza comparando el AUC de HYP antes y después de la fusión.
+
+\section{Entorno Computacional}
+
+Los experimentos se realizaron en un entorno con:
+\begin{itemize}
+  \item \textbf{GPU:} NVIDIA con soporte CUDA 11.x
+  \item \textbf{Framework:} PyTorch 2.x con biblioteca \texttt{timm} para XResNet
+  \item \textbf{Ajuste fino LoRA:} Biblioteca \texttt{peft} de Hugging Face
+  \item \textbf{Métricas:} \texttt{scikit-learn} (AUC, F1, precisión, recall)
+  \item \textbf{Lenguaje:} Python 3.10
+\end{itemize}

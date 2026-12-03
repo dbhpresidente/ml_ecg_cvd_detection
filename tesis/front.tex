@@ -1,0 +1,67 @@
+
+%% ---------------------------- Copyright page ------------------------------ %%
+\makecopyrightpage
+
+%%-------------------------------- Dedication --------------------------------%%
+% \begin{dedication}
+% \centering A mi familia y maestros.
+% \end{dedication}
+
+
+%% ------------------------------ Abstract (Español) ------------------------ %%
+\begin{resumen}
+Las enfermedades cardiovasculares son la principal causa de muerte en el mundo según la Organización Mundial de la Salud. El electrocardiograma de 12 derivaciones es una herramienta diagnóstica fundamental, económica y no invasiva; sin embargo, su interpretación precisa requiere experiencia especializada, lo que limita su escalabilidad en regiones con escasez de cardiólogos.
+
+En esta tesis se propone un sistema de clasificación multi-etiqueta de electrocardiogramas basado en un ensamble heterogéneo de modelos de aprendizaje profundo. El sistema combina dos arquitecturas de redes residuales unidimensionales (XResNet1D-50 y XResNet1D-101), entrenadas con super-convergencia, con ECGFounder, un modelo de fundación pre-entrenado sobre más de un millón de electrocardiogramas, ajustado mediante adaptación de bajo rango (LoRA). Los tres modelos se combinan mediante un promedio ponderado que asigna mayor peso al modelo de fundación.
+
+El sistema se evalúa sobre el conjunto de datos PTB-XL, que contiene 21,837 registros de 12 derivaciones con cinco superclases diagnósticas: ritmo normal (NORM), infarto de miocardio (MI), cambios en ST/T (STTC), trastornos de la conducción (CD) e hipertrofia (HYP). El ensamble alcanza un AUC macro de prueba de \textbf{0.9243}, equivalente al modelo de referencia S4D-ECG del estado del arte. Para la clase HYP, la integración de 40 variables clínicas del conjunto PTB-XL+ mediante un clasificador de apilamiento eleva el AUC de 0.883 a 0.901.
+
+Los resultados demuestran que el ajuste fino eficiente de modelos de fundación, combinado con arquitecturas convolucionales entrenadas desde cero, ofrece una estrategia competitiva y práctica para el diagnóstico automático de enfermedades cardiovasculares mediante electrocardiografía.
+
+\end{resumen}
+
+
+%% ------------------------------ Abstract (Inglés) ------------------------- %%
+\begin{abstract}
+Cardiovascular diseases are the leading cause of death worldwide according to the World Health Organization. The 12-lead electrocardiogram (ECG) is a fundamental, cost-effective, and non-invasive diagnostic tool; however, its accurate interpretation requires specialized expertise, limiting scalability in regions with cardiologist shortages.
+
+This thesis proposes a multi-label ECG classification system based on a heterogeneous ensemble of deep learning models. The system combines two one-dimensional residual network architectures (XResNet1D-50 and XResNet1D-101) trained with super-convergence with ECGFounder, a foundation model pre-trained on over one million ECGs and fine-tuned using low-rank adaptation (LoRA). The three models are combined via weighted averaging that assigns greater weight to the foundation model.
+
+The system is evaluated on the PTB-XL dataset, comprising 21,837 12-lead recordings annotated with five diagnostic superclasses: normal rhythm (NORM), myocardial infarction (MI), ST/T changes (STTC), conduction disturbances (CD), and hypertrophy (HYP). The ensemble achieves a macro test AUC of \textbf{0.9243}, matching the S4D-ECG state-of-the-art reference. For the HYP class, integrating 40 clinical features from the PTB-XL+ dataset via a stacking classifier raises the AUC from 0.883 to 0.901.
+
+The results demonstrate that efficient fine-tuning of foundation models, combined with from-scratch convolutional architectures, provides a competitive and practical strategy for automatic cardiovascular disease diagnosis from ECG data.
+
+\end{abstract}
+
+
+%% ----------------------------- Acknowledgements --------------------------- %%
+
+\begin{acknowledgements}
+Agradezco primeramente a \textbf{Dios}, fuente de toda sabiduría y fortaleza, cuya presencia ha guiado cada paso de este camino académico.
+
+A mi primo \textbf{Abisaí Alejandro Barrera Ángeles} por sembrar el amor a la ciencia y por confiar siempre en mí.
+
+A mis padres y hermanos, por brindarme su apoyo incondicional en todo momento: \textbf{Rubén Barrera Millán}, \textbf{Griselda Hernández Méndez}, \textbf{Betzabe Barrera Hernández}, \textbf{Rubén Barrera Hernández} y \textbf{Pablo Barrera Hernández}.
+
+A los doctores que me guiaron y apoyaron en el desarrollo de este proyecto:
+\begin{itemize}
+    \item \textbf{Dr. Ricardo García Salcedo} — Director de tesis
+    \item \textbf{Dr. Isidro Gómez Vargas} — Co-director de tesis
+    \item \textbf{Dr. Teodoro Rivera Montalvo}
+    \item \textbf{Dr. Carlos Israel Aguirre Vélez}
+\end{itemize}
+
+A todos mis \textbf{profesores y compañeros} del posgrado en CICATA-Legaria, de quienes aprendí enormemente y con quienes compartí gratas experiencias académicas.
+
+A la \textbf{comunidad de código abierto} detrás de PTB-XL, PyTorch, Hugging Face y todas las herramientas que hicieron posible esta investigación.
+
+Finalmente, a todas las \textbf{personas} que, con un consejo o con su ejemplo, me motivaron a seguir adelante.
+
+\end{acknowledgements}
+
+
+\thesistableofcontents
+
+\thesislistoftables
+
+\thesislistoffigures

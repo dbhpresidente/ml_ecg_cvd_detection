@@ -1,0 +1,494 @@
+% ============================================================
+%  TesisDaniel.bib — Tesis de Maestría
+%  Daniel Barrera Hernández — IPN CICATA-Legaria, 2024
+%  Clasificación Multi-etiqueta de ECG mediante Ensamble Heterogéneo
+% ============================================================
+
+% ---- Organizaciones Mundiales de Salud ---------------------
+
+@misc{who_20171,
+  author = {{World Health Organization}},
+  title  = {Cardiovascular Diseases (CVDs) Fact Sheet},
+  year   = {2021},
+  url    = {https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}
+}
+
+@misc{paho:2022:online,
+  author = {{Pan American Health Organization}},
+  title  = {Cardiovascular Disease},
+  year   = {2022},
+  url    = {https://www.paho.org/en/topics/cardiovascular-diseases}
+}
+
+% ---- Fisiología del Corazón --------------------------------
+
+@book{aaronson2020cardiovascular,
+  author    = {Aaronson, Philip I. and Ward, Jeremy P. T. and Connolly, Michelle J.},
+  title     = {The Cardiovascular System at a Glance},
+  publisher = {Wiley-Blackwell},
+  edition   = {5},
+  year      = {2020}
+}
+
+@book{mohrman2007fisiologia,
+  author    = {Mohrman, David E. and Heller, Lois J.},
+  title     = {Fisiología Cardiovascular},
+  publisher = {McGraw-Hill},
+  edition   = {6},
+  year      = {2007}
+}
+
+@article{STAPLETON2014730,
+  author  = {Stapleton, Patricia A. and others},
+  title   = {Cardiac electrophysiology and the electrocardiogram},
+  journal = {Advances in Physiology Education},
+  volume  = {38},
+  pages   = {730--737},
+  year    = {2014}
+}
+
+% ---- Datasets ECG ------------------------------------------
+
+@article{wagner2020ptbxl,
+  author  = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter
+             and Samek, Wojciech and Schaeffter, Tobias},
+  title   = {{PTB-XL}, a large publicly available electrocardiography dataset},
+  journal = {Scientific Data},
+  volume  = {7},
+  number  = {1},
+  pages   = {154},
+  year    = {2020},
+  doi     = {10.1038/s41597-020-0495-6}
+}
+
+@article{strodthoff2023ptbxlplus,
+  author  = {Strodthoff, Nils and Wagner, Patrick and Schaeffter, Tobias
+             and Samek, Wojciech},
+  title   = {{PTB-XL+}, a comprehensive electrocardiographic feature dataset},
+  journal = {Scientific Data},
+  volume  = {10},
+  number  = {1},
+  pages   = {279},
+  year    = {2023},
+  doi     = {10.1038/s41597-023-02153-8}
+}
+
+@misc{PTBXLala32:online,
+  author = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter},
+  title  = {PTB-XL ECG Dataset},
+  year   = {2020},
+  url    = {https://physionet.org/content/ptb-xl/1.0.3/}
+}
+
+% ---- Benchmark PTB-XL --------------------------------------
+
+@article{strodthoff2021deep,
+  author  = {Strodthoff, Nils and Wagner, Patrick and Schaeffter, Tobias
+             and Samek, Wojciech},
+  title   = {Deep Learning for {ECG} Analysis: Benchmarks and Insights
+             from {PTB-XL}},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {25},
+  number  = {5},
+  pages   = {1519--1528},
+  year    = {2021},
+  doi     = {10.1109/JBHI.2020.3022989}
+}
+
+% ---- Modelos de Fundación ----------------------------------
+
+@misc{liu2024ecgfounder,
+  author        = {Liu, Hao and others},
+  title         = {{ECGFounder}: A Multi-Lead {ECG} Foundation Model
+                   for Cardiovascular Diseases Diagnosis},
+  year          = {2024},
+  eprint        = {2407.04098},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2407.04098}
+}
+
+@misc{mckeen2024ecgfm,
+  author        = {McKeen, Dani and others},
+  title         = {{ECG-FM}: An Open Electrocardiogram Foundation Model},
+  year          = {2024},
+  eprint        = {2408.05178},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2408.05178}
+}
+
+@article{moor2023foundation,
+  author  = {Moor, Michael and Banerjee, Oishi and Abad, Zahra Shakeri Hossein
+             and others},
+  title   = {Foundation models for generalist medical artificial intelligence},
+  journal = {Nature},
+  volume  = {616},
+  pages   = {259--265},
+  year    = {2023},
+  doi     = {10.1038/s41586-023-05881-4}
+}
+
+% ---- Aprendizaje Profundo para ECG -------------------------
+
+@article{hannun2019cardiologist,
+  author  = {Hannun, Awni Y. and Rajpurkar, Pranav and Haghpanahi, Masoumeh
+             and others},
+  title   = {Cardiologist-level arrhythmia detection and classification in
+             ambulatory electrocardiograms using a deep neural network},
+  journal = {Nature Medicine},
+  volume  = {25},
+  pages   = {65--69},
+  year    = {2019},
+  doi     = {10.1038/s41591-018-0268-3}
+}
+
+@article{ribeiro2020automatic,
+  author  = {Ribeiro, Ant{\^{o}}nio H. and Ribeiro, Manoel Horta and
+             Paix{\~{a}}o, Gabriela M. M. and others},
+  title   = {Automatic diagnosis of the 12-lead {ECG} using a deep neural
+             network},
+  journal = {Nature Communications},
+  volume  = {11},
+  pages   = {1760},
+  year    = {2020},
+  doi     = {10.1038/s41467-020-15432-4}
+}
+
+% ---- Redes Residuales / XResNet ----------------------------
+
+@inproceedings{he2016deep,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision
+               and Pattern Recognition},
+  pages     = {770--778},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.90}
+}
+
+@article{mehari2022selfsupervised,
+  author  = {Mehari, Temesgen and Strodthoff, Nils},
+  title   = {Self-supervised representation learning from 12-lead {ECG} data},
+  journal = {Computers in Biology and Medicine},
+  volume  = {141},
+  pages   = {105114},
+  year    = {2022},
+  doi     = {10.1016/j.compbiomed.2021.105114}
+}
+
+@article{mehari2024s4decg,
+  author  = {Mehari, Temesgen and Strodthoff, Nils},
+  title   = {Self-supervised representation learning from 12-lead {ECG} data},
+  journal = {Cardiovascular Engineering and Technology},
+  volume  = {15},
+  pages   = {183--199},
+  year    = {2024},
+  doi     = {10.1007/s13239-024-00716-3}
+}
+
+% ---- LoRA / PEFT -------------------------------------------
+
+@inproceedings{hu2022lora,
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and
+               Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and
+               Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  eprint    = {2106.09685},
+  archivePrefix = {arXiv}
+}
+
+% ---- Ensambles y Meta-aprendizaje --------------------------
+
+@book{goodfellow2016deep,
+  author    = {Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron},
+  title     = {Deep Learning},
+  publisher = {MIT Press},
+  year      = {2016},
+  url       = {https://www.deeplearningbook.org}
+}
+
+@article{dietterich2000ensemble,
+  author  = {Dietterich, Thomas G.},
+  title   = {Ensemble methods in machine learning},
+  journal = {Multiple Classifier Systems, Lecture Notes in Computer Science},
+  volume  = {1857},
+  pages   = {1--15},
+  year    = {2000}
+}
+
+% ---- Técnicas de Entrenamiento -----------------------------
+
+@misc{smith2018superconvergence,
+  author        = {Smith, Leslie N.},
+  title         = {Super-Convergence: Very Fast Training of Neural Networks
+                   Using Large Learning Rates},
+  year          = {2018},
+  eprint        = {1803.09820},
+  archivePrefix = {arXiv}
+}
+
+% ---- Métricas de Evaluación --------------------------------
+
+@article{bradley1997use,
+  author  = {Bradley, Andrew P.},
+  title   = {The use of the area under the {ROC} curve in the evaluation
+             of machine learning algorithms},
+  journal = {Pattern Recognition},
+  volume  = {30},
+  number  = {7},
+  pages   = {1145--1159},
+  year    = {1997},
+  doi     = {10.1016/S0031-3203(96)00142-2}
+}
+
+% ---- Inteligencia Artificial en Medicina -------------------
+
+@article{hamet2017artificial,
+  author  = {Hamet, Pavel and Tremblay, Johanne},
+  title   = {Artificial intelligence in medicine},
+  journal = {Metabolism},
+  volume  = {69},
+  pages   = {S36--S40},
+  year    = {2017},
+  doi     = {10.1016/j.metabol.2017.01.011}
+}
+
+@article{johnson2018artificial,
+  author  = {Johnson, Kipp W. and others},
+  title   = {Artificial intelligence in cardiology},
+  journal = {Journal of the American College of Cardiology},
+  volume  = {71},
+  number  = {23},
+  pages   = {2668--2679},
+  year    = {2018},
+  doi     = {10.1016/j.jacc.2018.03.521}
+}
+
+@article{briganti2020artificial,
+  author  = {Briganti, Giovanni and Le Moine, Olivier},
+  title   = {Artificial intelligence in medicine: today and tomorrow},
+  journal = {Frontiers in Medicine},
+  volume  = {7},
+  pages   = {27},
+  year    = {2020},
+  doi     = {10.3389/fmed.2020.00027}
+}
+
+% ---- Enfermedades Cardiovasculares -------------------------
+
+@article{SJOGREN2015313,
+  author  = {Sj\"ogren, Per and others},
+  title   = {Cardiovascular risk factors and atherosclerosis},
+  journal = {Maturitas},
+  volume  = {81},
+  number  = {2},
+  pages   = {313--316},
+  year    = {2015}
+}
+
+% ---- PhysioNet Challenge -----------------------------------
+
+@article{alday2021classification,
+  author  = {Perez Alday, Erick A. and Gu, Annie and Shah, Amit J.
+             and others},
+  title   = {Classification of 12-lead {ECGs}: the {PhysioNet/Computing
+             in Cardiology} Challenge 2020},
+  journal = {Physiological Measurement},
+  volume  = {41},
+  number  = {12},
+  pages   = {124003},
+  year    = {2021},
+  doi     = {10.1088/1361-6579/abc960}
+}
+
+% ---- Aprendizaje por Transferencia -------------------------
+
+@inproceedings{pan2010survey,
+  author    = {Pan, Sinno Jialin and Yang, Qiang},
+  title     = {A Survey on Transfer Learning},
+  booktitle = {IEEE Transactions on Knowledge and Data Engineering},
+  volume    = {22},
+  number    = {10},
+  pages     = {1345--1359},
+  year      = {2010},
+  doi       = {10.1109/TKDE.2009.191}
+}
+
+% ---- Modelos de Espacio de Estado (S4/S4D) -----------------
+
+@inproceedings{gu2022dss,
+  author    = {Gu, Albert and Gupta, Karan and Goel, Khyathi Chandu
+               and R{\'{e}}, Christopher},
+  title     = {On the Parameterization and Initialization of Diagonal
+               State Space Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  year      = {2022},
+  eprint    = {2206.11893},
+  archivePrefix = {arXiv}
+}
+
+% ---- Transformers ------------------------------------------
+
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and
+               Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and
+               Kaiser, {\L}ukasz and Polosukhin, Illia},
+  title     = {Attention Is All You Need},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+% ---- Aprendizaje Contrastivo -------------------------------
+
+@inproceedings{kiyasseh2021clocs,
+  author        = {Kiyasseh, Dani and Zhu, Tingting and Clifton, David A.},
+  title         = {{CLOCS}: Contrastive Learning of Cardiac Signals Across
+                   Space, Time, and Patients},
+  booktitle     = {Proceedings of the 38th International Conference on
+                   Machine Learning},
+  year          = {2021},
+  eprint        = {2005.13249},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2005.13249}
+}
+
+% ---- Interpretabilidad -------------------------------------
+
+@inproceedings{selvaraju2017gradcam,
+  author    = {Selvaraju, Ramprasaath R. and Cogswell, Michael and Das, Abhishek
+               and Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv},
+  title     = {{Grad-CAM}: Visual Explanations from Deep Networks via
+               Gradient-based Localization},
+  booktitle = {Proceedings of the IEEE International Conference on
+               Computer Vision (ICCV)},
+  pages     = {618--626},
+  year      = {2017},
+  doi       = {10.1109/ICCV.2017.74}
+}
+
+@inproceedings{sundararajan2017axiomatic,
+  author    = {Sundararajan, Mukund and Taly, Ankur and Yan, Qiqi},
+  title     = {Axiomatic Attribution for Deep Networks},
+  booktitle = {Proceedings of the 34th International Conference on
+               Machine Learning (ICML)},
+  pages     = {3319--3328},
+  year      = {2017},
+  eprint    = {1703.01365},
+  archivePrefix = {arXiv}
+}
+
+% ---- Librería wfdb -----------------------------------------
+
+@misc{Waveform82:online,
+  author = {{PhysioNet}},
+  title  = {WFDB Software Package},
+  year   = {2023},
+  url    = {https://physionet.org/content/wfdb/}
+}
+
+% ---- Figuras PTB-XL ----------------------------------------
+
+@misc{Fig1Scie47:online,
+  author = {Wagner, Patrick and Strodthoff, Nils},
+  title  = {PTB-XL: Class distribution figure},
+  year   = {2020},
+  url    = {https://www.nature.com/articles/s41597-020-0495-6}
+}
+
+% ---- ML General / Salvador --------------------------------
+
+@book{salvador2020inteligencia,
+  author    = {Salvador, Roberto and others},
+  title     = {Inteligencia Artificial Aplicada a la Medicina},
+  publisher = {Editorial Médica Panamericana},
+  year      = {2020}
+}
+
+@article{holmes2004artificial,
+  author  = {Holmes, John H. and Ohno-Machado, Lucila},
+  title   = {Artificial intelligence in medicine},
+  journal = {Journal of Biomedical Informatics},
+  volume  = {37},
+  number  = {1},
+  pages   = {1--2},
+  year    = {2004}
+}
+
+@article{malik2019overview,
+  author  = {Malik, L. G. and Makhani, Mehry D. D. and Ganga, V.},
+  title   = {Overview of artificial intelligence in medicine},
+  journal = {Journal of Family Medicine and Primary Care},
+  volume  = {8},
+  number  = {7},
+  pages   = {2328},
+  year    = {2019},
+  doi     = {10.4103/jfmpc.jfmpc_440_19}
+}
+
+@article{lopez2020artificial,
+  author  = {L\'opez-Jiménez, Francisco and others},
+  title   = {Artificial intelligence in cardiology},
+  journal = {Mayo Clinic Proceedings},
+  volume  = {95},
+  number  = {1},
+  pages   = {170--178},
+  year    = {2020},
+  doi     = {10.1016/j.mayocp.2019.09.023}
+}
+
+@misc{Lasenfer6:online,
+  author = {{Instituto Nacional de Salud Pública}},
+  title  = {Las enfermedades cardiovasculares},
+  year   = {2021},
+  url    = {https://www.insp.mx/avisos/4674-enfermedades-cardiovasculares.html}
+}
+
+@book{carranza2010introduccion,
+  author    = {Carranza, Jesús and others},
+  title     = {Introducción a la Inteligencia Artificial},
+  publisher = {Alfaomega},
+  year      = {2010}
+}
+
+@misc{jimenez_2016,
+  author = {Jiménez, A.},
+  title  = {Demanda de atención médica en México},
+  year   = {2016},
+  url    = {https://www.gob.mx/salud}
+}
+
+@article{avila2021inteligencia,
+  author  = {Ávila-Funes, José Alberto and others},
+  title   = {Inteligencia artificial en cardiología},
+  journal = {Archivos de Cardiología de México},
+  volume  = {91},
+  number  = {4},
+  pages   = {462--468},
+  year    = {2021},
+  doi     = {10.24875/ACM.21000119}
+}
+
+@article{KUMAR2020219,
+  author  = {Kumar, Sachin and others},
+  title   = {Artificial intelligence in disease early warning systems},
+  journal = {Computers in Biology and Medicine},
+  volume  = {122},
+  pages   = {103740},
+  year    = {2020}
+}
+
+@article{Lyon2018,
+  author  = {Lyon, Aurore and Ariga, Rina and Minchole, Ana and others},
+  title   = {Distinct ECG phenotypes identified in hypertrophic cardiomyopathy
+             using machine learning},
+  journal = {Frontiers in Physiology},
+  volume  = {9},
+  pages   = {213},
+  year    = {2018},
+  doi     = {10.3389/fphys.2018.00213}
+}

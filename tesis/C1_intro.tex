@@ -1,0 +1,78 @@
+\chapter{Generalidades}
+\label{chap-one}
+
+\section{Introducción}
+
+Las enfermedades cardiovasculares engloban un conjunto de trastornos que afectan al corazón y a los vasos sanguíneos. Según datos de la Organización Mundial de la Salud (OMS), constituyen la principal causa de muerte a nivel mundial, representando aproximadamente 17.9 millones de defunciones al año, es decir, el 32\% del total de muertes globales \citep{paho:2022:online}.
+
+En los últimos años, los avances en aprendizaje profundo (\textit{deep learning}) y la creciente disponibilidad de grandes conjuntos de datos clínicos etiquetados han transformado el diagnóstico médico asistido por computadora. En particular, la clasificación automática de electrocardiogramas (ECG) ha madurado desde enfoques basados en ingeniería manual de características hacia arquitecturas de redes neuronales convolucionales y modelos de fundación pre-entrenados, capaces de aprender representaciones ricas directamente de las señales crudas \citep{hannun2019cardiologist, ribeiro2020automatic, strodthoff2021deep}.
+
+El electrocardiograma de 12 derivaciones es la herramienta diagnóstica más empleada en cardiología por su costo reducido y carácter no invasivo. Sin embargo, su correcta interpretación exige formación especializada, lo que limita su alcance en entornos con escasez de cardiólogos. Los sistemas de apoyo a la decisión clínica basados en inteligencia artificial ofrecen una vía para democratizar el acceso a un diagnóstico cardiovascular de calidad \citep{johnson2018artificial, briganti2020artificial}.
+
+En este contexto, esta tesis propone un sistema de clasificación multi-etiqueta de ECG basado en un \textbf{ensamble heterogéneo} que combina: (1) dos redes residuales unidimensionales (XResNet1D-50 y XResNet1D-101) entrenadas con super-convergencia sobre PTB-XL, y (2) ECGFounder, un modelo de fundación de 21.5 millones de parámetros pre-entrenado sobre más de un millón de ECG, ajustado eficientemente mediante adaptación de bajo rango (LoRA, \textit{Low-Rank Adaptation}). La combinación de estos modelos mediante promedio ponderado alcanza un AUC macro de prueba de 0.9243 sobre el conjunto de datos PTB-XL, igualando el modelo de referencia del estado del arte.
+
+\section{Planteamiento del Problema}
+
+Las enfermedades cardiovasculares se han convertido en la principal causa de muerte tanto en países desarrollados como en vías de desarrollo \citep{SJOGREN2015313}. En México, representan la primera causa de mortalidad general, superando incluso a la diabetes y al cáncer \citep{Lasenfer6:online}. Esta situación se agrava por la desigualdad en el acceso a especialistas médicos: la relación cardiológo-paciente en regiones rurales y periurbanas es notoriamente insuficiente.
+
+El electrocardiograma es el estudio de primer nivel para la detección de cardiopatías, pero su interpretación correcta requiere de un cardiólogo o médico con entrenamiento especializado. Las soluciones convencionales de análisis automático de ECG, basadas en reglas heurísticas o modelos clásicos de aprendizaje automático con características extraídas manualmente, presentan limitaciones en precisión y generalización a poblaciones diversas.
+
+Los avances recientes en aprendizaje profundo han demostrado que es posible alcanzar un rendimiento diagnóstico comparable al de los cardiólogos \citep{hannun2019cardiologist}. No obstante, persisten retos:
+\begin{itemize}
+  \item El desbalance de clases es pronunciado: algunas cardiopatías (p. ej. hipertrofia) tienen una representación significativamente menor que otras (p. ej. ritmo normal).
+  \item El problema es intrínsecamente multi-etiqueta: un paciente puede presentar simultáneamente múltiples diagnósticos.
+  \item El entrenamiento de modelos grandes desde cero requiere recursos computacionales y datos etiquetados abundantes.
+  \item La comparabilidad entre estudios es limitada por la falta de benchmarks estandarizados.
+\end{itemize}
+
+El conjunto de datos PTB-XL \citep{wagner2020ptbxl} y su extensión PTB-XL+ \citep{strodthoff2023ptbxlplus} ofrecen un marco estandarizado de evaluación con 21,837 ECG de 12 derivaciones etiquetados por cardiólogos en cinco superclases. Este estudio adopta ese marco para proponer y evaluar estrategias que superen las limitaciones mencionadas.
+
+\section{Pregunta de Investigación}
+
+La pregunta central de esta investigación es: \textbf{¿Es posible construir un sistema de clasificación multi-etiqueta de ECG, basado en el ajuste fino eficiente de modelos de fundación y en el ensamble heterogéneo de redes convolucionales, que alcance o supere el rendimiento del estado del arte en el benchmark PTB-XL?}
+
+\section{Justificación}
+
+La aplicación de inteligencia artificial en el diagnóstico cardiovascular es un tema de alta relevancia científica y social. Existen tres motivaciones principales que justifican esta investigación:
+
+\textbf{Relevancia clínica.} El diagnóstico temprano y preciso de enfermedades cardiovasculares es determinante para la supervivencia del paciente. Un sistema automático confiable puede reducir el tiempo de diagnóstico, apoyar a médicos generales en entornos de primer nivel y ampliar la cobertura en zonas remotas.
+
+\textbf{Relevancia tecnológica.} Los modelos de fundación para ECG, como ECGFounder \citep{liu2024ecgfounder} y ECG-FM \citep{mckeen2024ecgfm}, representan un paradigma emergente con resultados prometedores pero aún con un espacio de exploración amplio respecto a las técnicas de ajuste fino y la combinación con arquitecturas supervisadas.
+
+\textbf{Relevancia metodológica.} La aplicación de LoRA al ajuste fino de modelos de fundación para señales fisiológicas es una contribución metodológica novedosa en el contexto de ECG. Combinada con la estrategia de ensamble ponderado, ofrece una solución práctica que balancea rendimiento y costo computacional.
+
+\section{Hipótesis}
+
+Se plantea la hipótesis de que un ensamble heterogéneo que combina un modelo de fundación ajustado mediante LoRA (ECGFounder-LoRA) con redes residuales convolucionales entrenadas desde cero (XResNet1D-50/101), integrado mediante un promedio ponderado, puede alcanzar un AUC macro de prueba mayor o igual a 0.920 en el benchmark PTB-XL, superando los modelos individuales y siendo competitivo con el estado del arte.
+
+Adicionalmente, se hipotetiza que la incorporación de variables clínicas computadas del conjunto PTB-XL+ mediante un modelo de apilamiento puede mejorar el diagnóstico de la clase HYP, que presenta mayor dificultad por su menor prevalencia y por depender de señales morfológicas sutiles.
+
+\section{Objetivo General}
+
+Desarrollar y evaluar un sistema de clasificación multi-etiqueta de electrocardiogramas de 12 derivaciones mediante un ensamble heterogéneo de modelos de aprendizaje profundo que integre ajuste fino eficiente de un modelo de fundación (LoRA) con redes convolucionales residuales, alcanzando un AUC macro de prueba $\geq 0.920$ en el benchmark PTB-XL.
+
+\section{Objetivos Específicos}
+
+\begin{itemize}
+  \item Revisar y analizar el estado del arte en clasificación automática de ECG, con énfasis en modelos de fundación, redes residuales y técnicas de ajuste fino eficiente.
+  \item Configurar el pipeline de preprocesamiento y partición de datos sobre PTB-XL siguiendo el protocolo de benchmark estandarizado de \citet{strodthoff2021deep}.
+  \item Entrenar y optimizar las arquitecturas XResNet1D-50 y XResNet1D-101 mediante búsqueda de hiperparámetros con super-convergencia (1-cycle LR).
+  \item Implementar el ajuste fino de ECGFounder mediante LoRA con distintas configuraciones de rango y alfa, evaluando la relación entre parámetros entrenables y rendimiento.
+  \item Diseñar y evaluar esquemas de ensamble ponderado entre los tres modelos, optimizando los pesos de combinación mediante validación cruzada en el conjunto de validación.
+  \item Explorar la integración de variables clínicas derivadas de PTB-XL+ como características adicionales en un modelo de apilamiento orientado a mejorar el diagnóstico de HYP.
+  \item Comparar los resultados obtenidos contra la tabla de benchmark de \citet{strodthoff2021deep} y los modelos de fundación S4D-ECG y ST-MEM.
+\end{itemize}
+
+\section{Organización de la Tesis}
+
+El resto de esta tesis se organiza de la siguiente manera:
+
+\textbf{Capítulo~2 — Marco Teórico:} Presenta los fundamentos de la fisiología cardíaca, el electrocardiograma de 12 derivaciones, el aprendizaje profundo para señales temporales, los modelos de fundación médicos y las técnicas de ajuste fino eficiente (LoRA).
+
+\textbf{Capítulo~3 — Metodología:} Describe el conjunto de datos PTB-XL y PTB-XL+, el pipeline de preprocesamiento, las arquitecturas empleadas (XResNet1D y ECGFounder), el protocolo de entrenamiento con super-convergencia, el diseño del ensamble heterogéneo y la estrategia de fusión con características clínicas.
+
+\textbf{Capítulo~4 — Resultados y Discusión:} Presenta y analiza los resultados experimentales: rendimiento de los modelos individuales, ablación del ensamble, comparación contra el estado del arte, efecto de LoRA y ganancia de la fusión con PTB-XL+.
+
+\textbf{Capítulo~5 — Conclusiones:} Resume las contribuciones, limitaciones del estudio y líneas de trabajo futuro.
+
+\textbf{Apéndice~A:} Detalla los hiperparámetros de entrenamiento y la configuración experimental completa para reproducibilidad.

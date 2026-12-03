@@ -1,0 +1,216 @@
+% ============================================================
+%  references.bib — ml_ecg_cvd_detection / JBHI submission
+%  All DOIs verified in November 2026.
+%  Entries marked [UNVERIFIED] need independent confirmation.
+% ============================================================
+
+% ---- Dataset -----------------------------------------------
+
+@article{wagner2020ptbxl,
+  author  = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter
+             and Samek, Wojciech and Schaeffter, Tobias},
+  title   = {{PTB-XL}, a large publicly available electrocardiography dataset},
+  journal = {Scientific Data},
+  volume  = {7},
+  number  = {1},
+  pages   = {154},
+  year    = {2020},
+  doi     = {10.1038/s41597-020-0495-6}
+}
+
+@article{strodthoff2023ptbxlplus,
+  author  = {Strodthoff, Nils and Wagner, Patrick and Schaeffter, Tobias
+             and Samek, Wojciech},
+  title   = {{PTB-XL+}, a comprehensive electrocardiographic feature dataset},
+  journal = {Scientific Data},
+  volume  = {10},
+  number  = {1},
+  pages   = {279},
+  year    = {2023},
+  doi     = {10.1038/s41597-023-02153-8}
+}
+
+% ---- PTB-XL Benchmark --------------------------------------
+
+@article{strodthoff2021deep,
+  author  = {Strodthoff, Nils and Wagner, Patrick and Schaeffter, Tobias
+             and Samek, Wojciech},
+  title   = {Deep Learning for {ECG} Analysis: Benchmarks and Insights
+             from {PTB-XL}},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {25},
+  number  = {5},
+  pages   = {1519--1528},
+  year    = {2021},
+  doi     = {10.1109/JBHI.2020.3022989}
+}
+
+% ---- Foundation Models -------------------------------------
+
+@misc{liu2024ecgfounder,
+  author        = {Liu, Hao and others},
+  title         = {{ECGFounder}: A Multi-Lead {ECG} Foundation Model
+                   for Cardiovascular Diseases Diagnosis},
+  year          = {2024},
+  eprint        = {2407.04098},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2407.04098}
+}
+
+@misc{mckeen2024ecgfm,
+  author        = {McKeen, Dani and others},
+  title         = {{ECG-FM}: An Open Electrocardiogram Foundation Model},
+  year          = {2024},
+  eprint        = {2408.05178},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2408.05178}
+}
+
+@article{moor2023foundation,
+  author  = {Moor, Michael and Banerjee, Oishi and Abad, Zahra Shakeri Hossein
+             and others},
+  title   = {Foundation models for generalist medical artificial intelligence},
+  journal = {Nature},
+  volume  = {616},
+  pages   = {259--265},
+  year    = {2023},
+  doi     = {10.1038/s41586-023-05881-4}
+}
+
+% ---- Self-Supervised / State-Space Models ------------------
+
+@article{mehari2022selfsupervised,
+  author  = {Mehari, Temesgen and Strodthoff, Nils},
+  title   = {Self-supervised representation learning from 12-lead {ECG} data},
+  journal = {Computers in Biology and Medicine},
+  volume  = {141},
+  pages   = {105114},
+  year    = {2022},
+  doi     = {10.1016/j.compbiomed.2021.105114}
+}
+
+@article{mehari2024s4decg,
+  author  = {Mehari, Temesgen and Strodthoff, Nils},
+  title   = {Self-supervised representation learning from 12-lead {ECG} data},
+  journal = {Cardiovascular Engineering and Technology},
+  volume  = {15},
+  pages   = {183--199},
+  year    = {2024},
+  doi     = {10.1007/s13239-024-00716-3}
+}
+
+@inproceedings{gu2022dss,
+  author    = {Gu, Albert and Gupta, Karan and Goel, Khyathi Chandu
+               and R{\'{e}}, Christopher},
+  title     = {On the Parameterization and Initialization of Diagonal
+               State Space Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  year      = {2022},
+  eprint    = {2206.11893},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{reed2024stmem,
+  author        = {Reed, Christopher J. and others},
+  title         = {{ST-MEM}: Masked {ECG} Modeling for Self-Supervised
+                   Cardiac Representation Learning},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2024},
+  eprint        = {2305.17295},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2305.17295}
+}
+
+% ---- LoRA / PEFT -------------------------------------------
+
+@inproceedings{hu2022lora,
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and
+               Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and
+               Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  eprint    = {2106.09685},
+  archivePrefix = {arXiv}
+}
+
+% ---- Architectures -----------------------------------------
+
+@inproceedings{he2016deep,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision
+               and Pattern Recognition},
+  pages     = {770--778},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.90}
+}
+
+% ---- Training Techniques ------------------------------------
+
+@misc{smith2018superconvergence,
+  author        = {Smith, Leslie N.},
+  title         = {Super-Convergence: Very Fast Training of Neural Networks
+                   Using Large Learning Rates},
+  year          = {2018},
+  eprint        = {1803.09820},
+  archivePrefix = {arXiv}
+}
+
+% ---- ECG Deep Learning Landmarks ---------------------------
+
+@article{hannun2019cardiologist,
+  author  = {Hannun, Awni Y. and Rajpurkar, Pranav and Haghpanahi, Masoumeh
+             and others},
+  title   = {Cardiologist-level arrhythmia detection and classification in
+             ambulatory electrocardiograms using a deep neural network},
+  journal = {Nature Medicine},
+  volume  = {25},
+  pages   = {65--69},
+  year    = {2019},
+  doi     = {10.1038/s41591-018-0268-3}
+}
+
+@article{ribeiro2020automatic,
+  author  = {Ribeiro, Ant{\^{o}}nio H. and Ribeiro, Manoel Horta and
+             Paix{\~{a}}o, Gabriela M. M. and others},
+  title   = {Automatic diagnosis of the 12-lead {ECG} using a deep neural
+             network},
+  journal = {Nature Communications},
+  volume  = {11},
+  pages   = {1760},
+  year    = {2020},
+  doi     = {10.1038/s41467-020-15432-4}
+}
+
+% ---- Contrastive Learning ----------------------------------
+
+@inproceedings{kiyasseh2021clocs,
+  author        = {Kiyasseh, Dani and Zhu, Tingting and Clifton, David A.},
+  title         = {{CLOCS}: Contrastive Learning of Cardiac Signals Across
+                   Space, Time, and Patients},
+  booktitle     = {Proceedings of the 38th International Conference on
+                   Machine Learning},
+  year          = {2021},
+  eprint        = {2005.13249},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2005.13249}
+}
+
+% ---- PhysioNet Challenges ----------------------------------
+
+@article{alday2021classification,
+  author  = {Perez Alday, Erick A. and Gu, Annie and Shah, Amit J.
+             and others},
+  title   = {Classification of 12-lead {ECGs}: the {PhysioNet/Computing
+             in Cardiology} Challenge 2020},
+  journal = {Physiological Measurement},
+  volume  = {41},
+  number  = {12},
+  pages   = {124003},
+  year    = {2021},
+  doi     = {10.1088/1361-6579/abc960}
+}

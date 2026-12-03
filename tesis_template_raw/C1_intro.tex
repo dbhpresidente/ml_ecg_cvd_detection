@@ -1,0 +1,92 @@
+\chapter{Generalidades}
+\label{chap-one}
+
+\section{Introducción}
+Las enfermedades cardiovasculares engloban un conjunto de trastornos que afectan al corazón y a los vasos sanguíneos. Según datos de la Organización Mundial de la Salud (OMS), constituyen una de las principales causas de muerte a nivel mundial \citep{paho:2022:online}.
+
+En los últimos tiempos, los avances tecnológicos y la digitalización de datos han abierto interesantes oportunidades para aplicar la ciencia de datos y la inteligencia artificial en el ámbito de la salud \citep{salvador2020inteligencia}. Estos avances permiten aprovechar variables obtenidas mediante la lectura de registros digitales de dispositivos clínicos, como los electrocardiogramas de los pacientes, así como los metadatos almacenados en las consultas médicas. Estas herramientas pueden brindar apoyo en la toma de decisiones clínicas y facilitar el diagnóstico de enfermedades humanas \citep{holmes2004artificial, hamet2017artificial, malik2019overview, briganti2020artificial, johnson2018artificial, lopez2020artificial}.
+
+En este contexto, esta tesis se enfoca en investigar las variables clave relacionadas con el comportamiento del electrocardiograma, tales como el ritmo cardíaco, la presión arterial, la oximetría, los niveles de colesterol, la diabetes, la estatura, el peso, la inactividad física, el género, la herencia de enfermedades cardíacas, la edad, el estrés, las hormonas sexuales, el tabaquismo, el consumo de alcohol, la temperatura corporal y el propio electrocardiograma. Por lo tanto, resulta de gran interés contar con registros que incluyan este tipo de información. Además, se han explorado diversos conjuntos de datos (datasets) para obtener datos y lecturas de electrocardiogramas. El conjunto de datos analizado en este estudio consta de 549 registros pertenecientes a 290 sujetos, con edades comprendidas entre los 17 y 87 años (media de 57,2 años). De los sujetos, 209 son hombres, con una edad media de 55,5 años, y 81 son mujeres, con una edad media de 61,6 años. No se registraron las edades de 1 mujer y 14 hombres. Los diagnósticos abarcan diversas enfermedades, como el infarto de miocardio, la miocardiopatía/insuficiencia cardíaca, el bloqueo de rama, la arritmia, la hipertrofia miocárdica, la enfermedad cardíaca valvular, la miocardiopatía y la ausencia de cualquier afección de salud.
+
+En este trabajo se ha desarrollado un algoritmo basado en cortes estadísticos para la identificación de puntos en los datos. Además, se ha realizado un proceso de ingeniería de variables que ha permitido la vectorización del electrocardiograma. En otras palabras, se ha mapeado la serie de tiempo correspondiente a la señal eléctrica del electrocardiograma a un espacio vectorial $\mathbb{R}^n$. Esta vectorización, junto con las otras variables discretas registradas durante la medición del electrocardiograma, ha generado el conjunto de datos utilizado para el modelado.
+
+Dentro del proceso de modelado, se han empleado dos enfoques principales. Por un lado, se ha aplicado la modelación no supervisada mediante técnicas de agrupamiento para identificar subgrupos de comportamiento caracterizados por los patrones encontrados en los datos. Estos patrones pueden ser de naturaleza continua (numérica) o discreta (categórica). Por otro lado, se ha utilizado la modelación supervisada, que se divide en regresión, enfocada en estimar un valor continuo, y clasificación, que puede ser binaria (estimación de un valor binario) o múltiple, cuando la variable objetivo presenta varias categorías. En este trabajo, se plantea el problema como un clasificador binario para determinar si el comportamiento es normal o anormal (indicativo de alguna de las enfermedades diagnosticadas en el conjunto de datos). Esto ha sido posible gracias al etiquetado de las observaciones.
+
+Así, este trabajo tiene como objetivo principal investigar las variables clave asociadas al electrocardiograma y utilizar técnicas de modelado para clasificar los registros en función de su comportamiento cardíaco.
+
+\section{Planteamiento del problema}
+
+En la actualidad, las enfermedades cardiovasculares se han convertido en la principal causa de muerte tanto en los países desarrollados como en los países en vías de desarrollo \citep{SJOGREN2015313}. En el año 2015, aproximadamente 17.7 millones de personas fallecieron debido a estas patologías, lo que representa alrededor del 31\% de todas las muertes a nivel mundial \citep{who_20171}.
+
+Además, se ha observado una asociación entre las enfermedades cardiovasculares y la pobreza. Cuando una persona se enferma o pierde su fuente de ingresos, se enfrenta a dificultades económicas para recibir el tratamiento adecuado. En los países en vías de desarrollo, la aplicación de la tecnología puede ser una opción viable para optimizar los recursos asignados a la salud. Resulta más rentable adquirir dispositivos que puedan atender a una mayor cantidad de población expuesta a estas enfermedades que mantener un personal de salud fijo, lo cual además implicaría traslados a zonas más remotas. Esto se traduce en una mayor eficiencia operativa en términos de tiempo y costos en comparación con las estrategias convencionales, y permite la identificación y priorización de casos críticos para su atención. Dado el aumento en la mortalidad debido a estas enfermedades, el número de personas, familias y comunidades afectadas está en constante crecimiento, y esto guarda una correlación directa con el incremento de la pobreza. Por lo tanto, las enfermedades cardiovasculares representan un desafío significativo a nivel global, especialmente para los países en desarrollo \citep{Lasenfer6:online}.
+
+Las técnicas de inteligencia artificial ofrecen la posibilidad de integrar diversas perspectivas computacionales, como algoritmos de clasificación y regresión, redes neuronales, lógica difusa, algoritmos genéticos, entre otros. Estas técnicas son especialmente útiles cuando las relaciones físicas subyacentes no se conocen a fondo o cuando no se dispone de una ecuación determinista que describa completamente los fenómenos que se pretenden modelar \citep{carranza2010introduccion}. En contraste, los métodos convencionales, como las consultas médicas tradicionales, presentan dificultades para atender la alta demanda en países como México \citep{jimenez_2016}. Por lo tanto, la aplicación de tecnologías de inteligencia artificial puede proporcionar una cobertura más amplia y escalable, lo que se traduce en un acceso mejorado a la atención médica asistida por IA.
+
+Específicamente en el campo de la medicina, la inteligencia artificial puede aprovechar la extracción de información y el análisis de grandes volúmenes de datos para generar conocimientos (insights) que contribuyan a mejorar la atención al paciente. Esto se logra al optimizar los procesos de detección de enfermedades y lograr un mayor nivel de precisión diagnóstica. De esta manera, la implementación de técnicas de inteligencia artificial en esta investigación tiene como objetivo proporcionar nuevas herramientas analíticas a los médicos para el diagnóstico y detección de enfermedades cardiovasculares \citep{avila2021inteligencia}.
+
+
+\section{Pregunta de investigación}
+
+Considerando el objetivo de predecir el riesgo de enfermedades cardiovasculares utilizando variables extraídas de electrocardiogramas, la pregunta central de esta investigación es: \textbf{¿Cómo desarrollar un modelo de aprendizaje automático eficiente que, a través de técnicas de reducción de variables, logre emular los resultados de modelos más robustos en la predicción del riesgo de enfermedades cardiovasculares?}
+
+\section{Justificación}
+
+% \isidro{Justificación de este trabajo en particular, no la justificación de usar la inteligencia artificial en general en la medicina en general.}
+
+La aplicación de inteligencia artificial en la detección de enfermedades cardiovasculares es un tema de gran relevancia y actualidad, dada la preocupante tendencia de aumento en el índice de mortalidad asociado a estas enfermedades a nivel mundial. La inteligencia artificial se ha convertido en un campo en crecimiento acelerado, con una amplia gama de aplicaciones prácticas en nuestra vida diaria y con una gran cantidad de temas de investigación en desarrollo activo \citep{KUMAR2020219}.
+
+Existen numerosos artículos científicos que abordan la problemática de las enfermedades cardiovasculares mediante el uso de técnicas de inteligencia artificial \citep{Lyon2018}. Estos trabajos previos han sentado las bases y han generado avances significativos en la detección y diagnóstico de enfermedades cardiovasculares. La idea principal de esta investigación es tomar como referencia y aprovechar los conocimientos adquiridos de estos trabajos previos para impulsar nuestra propia investigación.
+
+Además, contamos con la ventaja de poder acceder a conjuntos de datos más amplios y completos, como el conjunto de datos PTB-XL \citep{PTBXLala32:online}, que han sido digitalizados y que contienen información detallada de electrocardiogramas. Esto nos brinda una oportunidad única para realizar un análisis exhaustivo de los puntos clave en el electrocardiograma y generar características de interés mediante técnicas de vectorización y ciencia de datos.
+
+El objetivo principal de este estudio es desarrollar un modelo de aprendizaje automático que sea capaz de predecir el riesgo de padecer enfermedades cardiovasculares con una reducción efectiva de variables. Al lograr esto, nuestro modelo podrá emular los resultados de modelos más robustos, pero con un enfoque más eficiente y escalable. Esta capacidad de predicción temprana y precisa puede tener un impacto significativo en la toma de decisiones clínicas, permitiendo una atención médica más oportuna y personalizada.
+
+En resumen, esta investigación se justifica por la importancia de abordar la problemática de las enfermedades cardiovasculares mediante el uso de inteligencia artificial. La combinación de técnicas de inteligencia artificial, análisis de datos y conocimientos previos nos permitirá desarrollar un modelo efectivo y práctico que contribuya a la detección temprana y al manejo adecuado de estas enfermedades. Esto resultará en una mejora sustancial en la calidad de atención médica y en la prevención de complicaciones graves, impactando positivamente en la salud y bienestar de la población en general.
+
+\section{Hipótesis}
+
+Se plantea la hipótesis de que al utilizar un modelo de aprendizaje automático basado en inteligencia artificial, que incorpore técnicas de reducción de variables, será posible predecir el riesgo de padecer enfermedades cardiovasculares utilizando información extraída de electrocardiogramas. Además, se espera que este modelo logre emular los resultados de otros modelos más robustos en términos de precisión y rendimiento, ofreciendo así una alternativa eficiente y escalable en la detección temprana de enfermedades cardiovasculares a través de la generación de variables del electrocardiograma. 
+
+% \sout{Se puede por medio de la implementación de metodologías de inteligencia artificial brindar apoyo en el diagnóstico clínico de enfermedades cardiovasculares.} \rgs{Respuesta de pregunta de investigación}
+% \dbh{Es posible generar un modelo de aprendizaje automático que con reducción de variables pueda emular los resultados de otros modelos más robustos como aprendizaje profundo y que sea capaz de predecir el riesgo a padecer enfermedades cardiovasculares a través de la generación de variables del electrocardiograma. }
+
+\section{Objetivo General}
+
+El objetivo general de esta investigación es desarrollar un modelo de aprendizaje automático basado en inteligencia artificial, que integre técnicas de reducción de variables, con el fin de generar un clasificador binario para el diagnóstico/detección de enfermedades cardiovasculares, como arritmias, infarto al miocardio e hipertrofia, utilizando información extraída de electrocardiogramas.
+% \rgs{Revisar si Modelar es la palabra adecuada}
+
+\section{Objetivo Específicos}
+\begin{itemize}
+  
+\item Investigar y recopilar los datos etiquetados de electrocardiogramas con su respectivo diagnóstico de fuentes confiables.
+
+\item Construir la tabla analítica de datos que contiene la información en la unidad muestral definida para la modelación, en este caso a nivel paciente-electrocardiograma. 
+mediante ingeniería de datos.
+
+\item Realizar el análisis exploratorio de datos y evaluación la calidad de datos.
+
+\item Diseñar y construir los modelos para la predicción de electrocardiogramas normales o no normales, donde normales se refiere a personas sin ninguna enfermedad, mientras que no normales a aquellas con algún padecimiento cardiovascular. 
+
+% \item \isidro{Creo que determinar el alcance y evaluar métricas es parte de diseñar los modelos, no son objetivos diferentes.}
+
+\item Evaluar las métricas de desempeño de los modelos propuestos, tales como ROC AUC, precisión, sensibilidad, especificidad y valor F, con el fin de conocer su rendimiento y compararlos con otros enfoques existentes en la literatura o utilizados en la práctica médica. Realizar análisis comparativos y estadísticos adecuados para respaldar la validez de las conclusiones obtenidas.
+\end{itemize}
+
+% \rgs{Revisa muy bien los objetivos específicos ya que son las metas en orden para lograr el objetivo general, el cual es lo que debes hacer para dar respuesta a la pregunta de investigación.}
+
+\section{Organización de la tesis}
+
+% \rgs{Describir brevemente de lo que trata cada uno de los capítulos}
+
+El contenido del presente trabajo se encuentra estructurado de manera clara y coherente en distintos capítulos. En primer lugar, en el capítulo \ref{chap-one} denominado "Generalidades", se aborda todo lo relacionado con el contexto, motivación y razón de ser de la tesis. Este capítulo incluye elementos como la introducción, el planteamiento del problema, la pregunta de investigación, la justificación, la hipótesis y los objetivos generales y específicos, que son fundamentales para entender el enfoque y la finalidad de la investigación.
+
+A continuación, en el capítulo \ref{marco_teo} titulado "Marco Teórico", se revisan los conceptos básicos necesarios para la comprensión del trabajo en el ámbito de la salud, la medicina, la estadística y la modelación. Además, se incluye el estado del arte, que hace referencia a los avances más recientes en el área de estudio, lo que permite contextualizar y fundamentar las decisiones tomadas en la investigación.
+
+Posteriormente, en el capítulo \ref{metodology} "Metodología", se presenta el desarrollo del proyecto desde la recopilación de datos hasta el entrenamiento de los modelos. Este capítulo es fundamental para comprender el proceso seguido en la investigación y cómo se obtuvieron los resultados. Abordando el detalle de fases clave durante el desarrollo como la creación, ingeniería y transformación de variables, análisis exploratorio de datos, reducción de características y las consideraciones técnicas y estadísticas empleadas durante la modelación.
+
+En el capítulo \ref{results} "Resultados", se recopilan las principales métricas de desempeño que obtuvo mejor modelo entrenado así como una comparativa de los diferentes algoritmos de clasificación binaria entrenados. Por otra parte, se presentan las mejores variables y una forma de interpretarlas tanto de forma general, como de manera particular para cada electrocardiograma; mostrando el impacto que las variables van aportando a la predicción, lo que permite entender mejor la relación entre ellas y el diagnóstico del modelo. En la parte final de este capítulo se presenta una propuesta para definir el punto de corte en la probabilidad, para la aplicación del modelo, así como una comparativa respecto a diferentes arquitecturas de redes con aprendizaje profundo, que son técnicas más sofisticadas.
+    
+
+Por último, en el capítulo \ref{conclusions} "Conclusiones", se muestra el impacto de la investigación en el cumplimiento de los objetivos planteados y se detallan los beneficios que presenta este trabajo en comparación con otros realizados. Así mismo, se exploran las posibles implicaciones y aplicaciones en el campo de la salud, específicamente en relación con la asistencia en el diagnóstico de enfermedades cardiovasculares. 
+
+En resumen, esta tesis se presenta como una investigación bien estructurada y fundamentada que aporta conocimientos significativos al campo de la salud mediante el uso de técnicas de inteligencia artificial y aprendizaje automático. Se abre la puerta a futuras investigaciones en esta área y se destaca la relevancia de los resultados obtenidos.

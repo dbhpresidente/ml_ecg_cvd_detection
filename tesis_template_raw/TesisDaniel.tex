@@ -1,0 +1,266 @@
+\documentclass[12pt,          % font size: 11pt or 12pt
+               phd,           % degree:    ms or phd
+               onehalfspacing % spacing: onehalfspacing or doublespacing
+               ]{ncsuthesis}
+
+%%----------------------------------------------------------------------------%%
+%%------------------------------ Import Packages -----------------------------%%
+%%----------------------------------------------------------------------------%%
+
+\usepackage{booktabs}  % professionally typeset tables
+\usepackage{amsmath}
+\usepackage{textcomp}  % better copyright sign, among other things
+\usepackage[table]{xcolor}
+\usepackage{lipsum}    % filler text
+\usepackage{longtable}
+%\usepackage{subfig}    % composite figures
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{appendix}
+\usepackage{comment}
+\usepackage{cite}
+
+
+%Import the natbib package and sets a bibliography  and citation styles
+\usepackage{natbib,stfloats}
+\bibliographystyle{agsm}
+\setcitestyle{authoryear,open={(},close={)}}
+
+
+%\usepackage[super, comma, sort&compress]{natbib}
+
+%\bibliographystyle{ksfh_nat}
+% ability to use citet,citep
+%\usepackage{fancyhdr}  % creates headers
+%\pagestyle{fancy}
+\usepackage{graphicx}% http://ctan.org/pkg/graphicx
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{titlecaps, stringstrings}
+\usepackage{float}
+\usepackage{lscape} 
+
+\usepackage{longtable} % para tablas largas
+\usepackage{tabu}
+
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{url}
+
+
+
+\usepackage{ulem}
+
+%================
+%\usepackage[pdftex]{graphicx}
+\usepackage{sidecap}
+%\usepackage[acronym]{glossaries}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\bea}{\begin{eqnarray}}
+\newcommand{\eea}{\end{eqnarray}}
+\newcommand{\bee}{\begin{enumerate}}
+\newcommand{\eee}{\end{enumerate}}
+
+\newcommand{\aqui}{\textcolor{red}{{\\ \Large -- here -- \\}}}
+\newcommand{\rgs}[1]{\textcolor{red}{(RGS: #1)}}
+\newcommand{\isidro}[1]{\textcolor{blue}{(Isidro: #1)}}
+
+
+\renewcommand{\chaptername}{Capítulo}
+\renewcommand{\appendixname}{Apéndice}
+\renewcommand{\tablename}{Tabla}
+%\renewcommand{\appendixtocname}{Anexo}
+%\renewcommand{\appendixpagename}{Anexo}
+
+
+\renewcommand{\listfigurename}{Índice de Figuras}
+%\def\tablename{Tabla}
+ \def\figurename{Figura}
+\renewcommand{\listtablename}{Índice de Tablas}
+
+\setlength{\arrayrulewidth}{1mm}
+\setlength{\tabcolsep}{18pt}
+\renewcommand{\arraystretch}{1.5}
+
+
+%\makeglossaries
+
+
+%Citations should be of the form ``author year''  not ``author, year''
+%\bibpunct{(}{)}{;}{a}{}{,} % changes apalike bst into AMS format
+ 
+%%----------------------------------------------------------------------------%%
+%%---------------------------- Formatting Options ----------------------------%%
+%%----------------------------------------------------------------------------%%
+%%
+
+%% -------------------------------------------------------------------------- %%
+%% Disposition format -- any titles, headings, section titles
+%%  These formatting commands affect all headings, titles, headings,
+%%  so sizing commands should not be used here.
+%%  Formatting options to consider are
+%%     +  \sffamily - sans serif fonts.  Dispositions are often typeset in
+%%                    sans serif, so this is a good option. 
+%%     +  \rmfamily - serif fonts
+%%     +  \bfseries - bold face
+%\dispositionformat{\sffamily\bfseries}   % bold and sans serif
+\dispositionformat{\bfseries}            % bold and serif
+
+%% -------------------------------------------------------------------------- %%
+%% Formatting for centered headings - Abstract, Dedication, etc. headings
+%%  This is where one might put a sizing command.
+%%  \MakeUppercase can be used to typeset all headings in uppercase.
+\headingformat{\large\MakeUppercase}   % All letters uppercase
+%\headingformat{\Large}                % Not all uppercase
+%\headingformat{\Large\scshape}        % Small Caps, used with serif fonts.
+
+%% Typographers recommend using a normal inter-word space after
+%% sentences. TeX's default is to add an wider space, but \frenchspacing
+%% gives a normal spacing. Comment out the following line if you prefer wider spaces between sentences.
+\frenchspacing
+
+%% -------------------------------------------------------------------------- %%
+%%  Optional packages
+%%    A number of compatible packages to improve the look and feel of
+%%    your document are available in the file optional.tex 
+%%    (For example, hyperlinks, fancy chapter headings, and fonts)
+%% To use these options, uncomment the next line and see optional.tex
+\include{optional}
+%solve bug from fancyhdr in optional
+%http://nw360.blogspot.com/2006/11/latex-headheight-is-too-small.html
+\setlength{\headheight}{26.94345pt} % corrected error in Overleaf
+\fancyhead[L]{\vspace{1mm}} % only puts chapter title in headers
+
+
+
+\usepackage{color}
+\newcommand{\dbh}[1]{\textcolor{cyan}{(dbh: #1)}}
+
+%---------------------------------
+
+
+\begin{document}
+%%---------------------------------------------------------------------------%%
+
+%------------------------------
+
+    \begin{titlepage}
+        \thispagestyle{empty}
+        \begin{minipage}[c][0.17\textheight][c]{0.26\textwidth}
+            \begin{center}
+                \includegraphics[width=4.5cm, height=4.5cm]{IPN.jpg}
+            \end{center}
+        \end{minipage}
+        \begin{minipage}[c][0.195\textheight][t]{0.75\textwidth}
+            \begin{center}
+                
+                \vspace{0.5cm}
+                \textsc{\Large Instituto Polit\'ecnico Nacional} 
+                \vspace{0.1cm} \\ 
+                \normalsize Centro de Investigaci\'on en Ciencia Aplicada y
+                \vspace{0.1cm} \\
+                \normalsize Tecnolog\'ia Avanzada - Legaria \\[0.2cm]
+                \vspace{0.1cm}
+                \hrule height2.5pt
+                \vspace{.1cm}
+                \hrule height1pt
+                \vspace{.1cm}
+                \hrule height2.5pt
+                \vspace{.1cm}
+            \end{center}
+        \end{minipage}
+
+        \begin{minipage}[c][0.81\textheight][t]{0.25\textwidth}
+            \vspace*{5mm}
+            \begin{center}
+                \hskip2.0mm
+                \vrule width1pt height13cm 
+                \vspace{5mm}
+                \hskip2pt
+                \vrule width2.5pt height13cm
+                \hskip2mm
+                \vrule width1pt height13cm \\
+                \vspace{5mm}
+                \includegraphics[height=2.5cm]{CICATA.jpg}
+            \end{center}
+        \end{minipage}
+        \begin{minipage}[c][0.81\textheight][t]{0.75\textwidth}
+            \begin{center}
+                \vspace{1cm}
+
+                {\Large\textbf{Aplicación de aprendizaje automático al diagnóstico de enfermedades cardiovasculares mediante electrocardiogramas}\\[.1in]}
+
+                \vspace{2cm}            
+
+                \textsc{\LARGE T\hspace{1.5cm}E\hspace{1.5cm}S\hspace{1.5cm}I\hspace{1.5cm}S}\\[0.5cm]
+                \textsc{\large que para obtener el grado de:}\\[0.5cm]
+                \textsc{\large Maestría en Tecnología Avanzada}\\[0.5cm]
+                \textsc{\large presenta:}\\[1cm]
+                {\large \textbf{Daniel Barrera Hernández}}\\[2cm]          
+
+                \vspace{0.5cm}
+
+                {\large\scshape Directores de Tesis:\\[0.3cm] {Dr. Ricardo García Salcedo} \\ {Dr. Isidro Gómez Vargas}}\\[.2in]
+
+                \vspace{0.5cm}
+
+                \large{Ciudad de M\'exico}{\hspace*{4cm} }{2023}
+            \end{center}
+        \end{minipage}
+    \end{titlepage}
+
+\frontmatter
+
+\newpage
+
+\include{front}
+
+%%---------------------------------------------------------------------------%%
+\mainmatter
+
+
+% Chapters can remove or add
+\include{C1_intro}
+\include{C2_marcoteo}
+\include{C3_metodo}
+\include{C4_resultados}
+\include{C5_conclusion}
+%\include{Chapter-6/Chapter-6}
+
+%%---------------------------------------------------------------------------%%
+%%  Bibliography 
+%% or use BibTeX
+%\bibliographystyle{achemso}
+%\bibliographystyle{unsrt}
+\bibliography{TesisDaniel.bib}
+
+\printbibliography
+
+%%---------------------------------------------------------------------------%%
+% Appendices
+%\ensureoddstart
+\restoregeometry 
+\appendix 
+
+
+%\printglossary[type=\acronymtype]
+%\newgeometry{margin=1in,lmargin=1.25in,footskip=\chapterfootskip, includehead, includefoot}
+
+% Can remove or add
+\include{Apendice1}
+%\include{ARFCI}
+
+\restoregeometry
+
+%%---------------------------------------------------------------------------%%
+
+%%---------------------------------------------------------------------------%%
+\backmatter
+
+\end{document}

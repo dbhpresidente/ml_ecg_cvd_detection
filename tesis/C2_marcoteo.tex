@@ -1,0 +1,200 @@
+\chapter{Marco Teórico}
+\label{marco_teo}
+
+\section{El Corazón y su Actividad Eléctrica}
+
+\subsection{Fisiología del Corazón}
+
+El corazón es un órgano vital aproximadamente del tamaño de un puño, compuesto principalmente por tejido muscular especializado. Su función principal es bombear sangre oxigenada hacia todos los tejidos del organismo y retornar la sangre desoxigenada hacia los pulmones para su reoxigenación. Esta acción se realiza de forma rítmica gracias a impulsos eléctricos generados internamente que estimulan la contracción coordinada del músculo cardíaco \citep{aaronson2020cardiovascular}.
+
+El corazón está dividido en cuatro cámaras: las aurículas derecha e izquierda (que reciben sangre) y los ventrículos derecho e izquierdo (que la impulsan). El lado derecho recibe sangre venosa del cuerpo y la envía a los pulmones, mientras que el lado izquierdo recibe sangre oxigenada de los pulmones y la distribuye a la circulación sistémica.
+
+El sistema de conducción eléctrica del corazón garantiza la contracción sincrónica y coordinada de todas las cámaras. Este sistema comprende:
+
+\begin{itemize}
+  \item \textbf{Nodo sinusal (SA):} Ubicado en la aurícula derecha, actúa como el marcapasos natural del corazón. Genera impulsos eléctricos a una frecuencia de 60--100 latidos por minuto en reposo.
+  \item \textbf{Nodo auriculoventricular (AV):} Recibe los impulsos del nodo SA y los retarda antes de transmitirlos a los ventrículos, permitiendo que las aurículas se contraigan completamente antes de la contracción ventricular.
+  \item \textbf{Haz de His y fibras de Purkinje:} Transmiten el impulso rápidamente por el miocardio ventricular, provocando su contracción casi simultánea.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.65]{img/sistema_conduccion2.png}
+    \caption{Sistema de conducción del corazón \citep{mohrman2007fisiologia}.}
+    \label{fig:heart}
+\end{figure}
+
+\subsection{El Electrocardiograma}
+
+El electrocardiograma (ECG) es el registro gráfico de la actividad eléctrica del corazón obtenido mediante electrodos colocados en la superficie corporal. Cada onda del ECG corresponde a un evento eléctrico específico del ciclo cardíaco:
+
+\begin{itemize}
+  \item \textbf{Onda P:} Despolarización auricular (contracción de las aurículas).
+  \item \textbf{Complejo QRS:} Despolarización ventricular (contracción de los ventrículos). Es la señal de mayor amplitud en el ECG.
+  \item \textbf{Onda T:} Repolarización ventricular (relajación de los ventrículos).
+  \item \textbf{Intervalo PR:} Tiempo de conducción auriculoventricular.
+  \item \textbf{Segmento ST:} Refleja la fase de meseta del potencial de acción ventricular; su elevación o depresión es indicativa de isquemia o infarto.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.55]{img/ondas.png}
+    \caption{Morfología de las ondas del ECG: P, QRS y T.}
+    \label{fig:ecg_waves}
+\end{figure}
+
+\subsection{ECG de 12 Derivaciones}
+
+Un electrocardiograma estándar registra la actividad eléctrica desde 12 perspectivas angulares denominadas derivaciones, que se dividen en:
+
+\begin{itemize}
+  \item \textbf{Derivaciones de los miembros bipolares (I, II, III):} Registran diferencias de potencial entre dos electrodos en las extremidades.
+  \item \textbf{Derivaciones aumentadas (aVR, aVL, aVF):} Derivaciones unipolares de los miembros que amplían la perspectiva eléctrica del corazón en el plano frontal.
+  \item \textbf{Derivaciones precordiales (V1--V6):} Colocadas en el tórax, proporcionan información sobre la actividad eléctrica del corazón en el plano horizontal.
+\end{itemize}
+
+Esta redundancia de perspectivas permite localizar con precisión el origen de arritmias, infartos e hipertrofias, y es la razón por la cual el ECG de 12 derivaciones es el estándar clínico para el diagnóstico cardiovascular.
+
+\section{Enfermedades Cardiovasculares Detectables por ECG}
+
+El PTB-XL organiza los diagnósticos en cinco superclases:
+
+\subsection{Ritmo Normal (NORM)}
+Un ECG normal presenta un ritmo sinusal regular, complejos QRS de morfología normal, intervalos PR y QT dentro de rangos fisiológicos. La ausencia de alteraciones en este patrón es indicativa de salud cardiovascular.
+
+\subsection{Infarto de Miocardio (MI)}
+El infarto ocurre cuando el flujo sanguíneo coronario se interrumpe, causando necrosis del tejido miocárdico. En el ECG se manifiesta como elevación del segmento ST (infarto agudo), aparición de ondas Q patológicas (infarto previo) o depresión del ST (isquemia).
+
+\subsection{Cambios en el Segmento ST y Onda T (STTC)}
+Esta categoría engloba alteraciones inespecíficas del segmento ST y la onda T que pueden indicar isquemia, pericarditis, efecto de fármacos o alteraciones electrolíticas. No son patognomónicas de una sola enfermedad.
+
+\subsection{Trastornos de la Conducción (CD)}
+Incluyen los bloqueos de rama (bloqueo de rama derecha o izquierda), bloqueos auriculoventriculares y síndromes de preexcitación. Se manifiestan como ensanchamiento del complejo QRS o prolongación del intervalo PR.
+
+\subsection{Hipertrofia (HYP)}
+La hipertrofia ventricular (principalmente izquierda) se manifiesta como un incremento en la amplitud del complejo QRS. Es consecuencia de condiciones como la hipertensión arterial crónica, estenosis aórtica o miocardiopatía hipertrófica.
+
+\section{Aprendizaje Profundo para Señales de ECG}
+
+\subsection{Fundamentos del Aprendizaje Profundo}
+
+El aprendizaje profundo (\textit{deep learning}) es un subcampo del aprendizaje automático que utiliza redes neuronales artificiales con múltiples capas de transformaciones no lineales para aprender representaciones jerárquicas de los datos \citep{goodfellow2016deep}. A diferencia de los métodos clásicos que requieren ingeniería manual de características, las redes profundas aprenden las representaciones más útiles directamente de los datos crudos.
+
+Una red neuronal profunda $f_\theta: \mathcal{X} \rightarrow \mathcal{Y}$ con parámetros $\theta$ se optimiza minimizando una función de pérdida $\mathcal{L}$ sobre un conjunto de entrenamiento $\{(x_i, y_i)\}_{i=1}^N$:
+\begin{equation}
+  \hat{\theta} = \argmin_{\theta} \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i), y_i)
+  \label{eq:erm}
+\end{equation}
+
+Para la clasificación multi-etiqueta, la función de pérdida habitual es la entropía cruzada binaria aplicada de forma independiente a cada clase.
+
+\subsection{Redes Neuronales Convolucionales para Señales Temporales}
+
+Las redes neuronales convolucionales (CNN) explotan la localidad y la invarianza traslacional de las señales aplicando filtros aprendibles que se deslizan sobre la entrada. Para señales unidimensionales como el ECG, una operación de convolución con filtro $w$ de tamaño $k$ produce:
+\begin{equation}
+  (x * w)[t] = \sum_{j=0}^{k-1} x[t+j] \cdot w[j]
+  \label{eq:conv1d}
+\end{equation}
+
+Capas de convolución apiladas aprenden características de complejidad creciente: desde morfologías locales simples (picos QRS) hasta patrones temporales complejos (relaciones inter-derivación).
+
+\subsection{Redes Residuales (ResNet)}
+
+La arquitectura ResNet \citep{he2016deep} introdujo las conexiones residuales (atajos de identidad) para mitigar el problema del gradiente que desaparece en redes muy profundas. Un bloque residual computa:
+\begin{equation}
+  y = \mathcal{F}(x, \{W_i\}) + x
+  \label{eq:residual}
+\end{equation}
+donde $\mathcal{F}$ es la transformación aprendida (típicamente conv-BN-ReLU) y $x$ es la identidad. Si las dimensiones de $x$ y $\mathcal{F}(x)$ no coinciden, se aplica una proyección lineal.
+
+La variante \textbf{XResNet1D} adapta la arquitectura ResNet para señales unidimensionales incorporando: (1) un bloque de entrada más conservador que evita pérdida de información en las primeras capas, (2) normalización por lotes, y (3) pooling adaptativo. Esta arquitectura alcanzó el mejor rendimiento entre los modelos entrenados desde cero en el benchmark original de PTB-XL \citep{strodthoff2021deep}.
+
+\section{Modelos de Fundación para ECG}
+
+\subsection{Concepto de Modelo de Fundación}
+
+Un modelo de fundación (\textit{foundation model}) es una red neuronal de gran escala entrenada con auto-supervisión sobre un corpus masivo de datos no etiquetados, cuyas representaciones pueden transferirse eficientemente a tareas específicas con relativamente pocos datos etiquetados \citep{moor2023foundation}. Este paradigma, exitoso en procesamiento de lenguaje natural (GPT, BERT) y visión por computadora (ViT, CLIP), se está trasladando al dominio médico.
+
+\subsection{ECGFounder}
+
+ECGFounder \citep{liu2024ecgfounder} es un modelo de fundación para ECG de 12 derivaciones pre-entrenado sobre un corpus de más de un millón de registros con etiquetas débiles. Su arquitectura está basada en un Transformer con atención multi-cabeza adaptada para señales multivariadas temporales.
+
+Los aportes principales de ECGFounder son:
+\begin{itemize}
+  \item Pre-entrenamiento a gran escala que captura representaciones universales de la morfología del ECG.
+  \item Ajuste fino eficiente para tareas específicas con pocos datos etiquetados adicionales.
+  \item Rendimiento competitivo en benchmarks de clasificación de arritmias y diagnóstico cardiovascular.
+\end{itemize}
+
+\subsection{Otros Modelos de Fundación Relevantes}
+
+\textbf{ECG-FM} \citep{mckeen2024ecgfm} es un modelo de fundación de código abierto entrenado con aprendizaje contrastivo sobre registros de PhysioNet. \textbf{ST-MEM} utiliza enmascaramiento de señal como tarea de pre-entrenamiento. \textbf{S4D-ECG} emplea modelos de espacio de estado diagonal \citep{gu2022dss}, alcanzando un AUC macro de 0.9243 en PTB-XL — el valor de referencia de esta tesis.
+
+\section{Adaptación de Bajo Rango (LoRA)}
+
+\subsection{Motivación}
+
+El ajuste fino completo de un modelo de fundación grande requiere actualizar todos sus parámetros, lo que tiene un costo computacional y de memoria proporcional al tamaño del modelo. Para modelos de decenas o cientos de millones de parámetros, esto es costoso o impracticable en hardware convencional.
+
+\subsection{Formulación de LoRA}
+
+LoRA \citep{hu2022lora} postula que las actualizaciones de los pesos durante el ajuste fino tienen un rango intrínseco bajo. En lugar de actualizar directamente la matriz de pesos $W \in \mathbb{R}^{d \times k}$, LoRA parametriza el incremento de peso como el producto de dos matrices de bajo rango:
+\begin{equation}
+  W' = W + \Delta W = W + BA
+  \label{eq:lora}
+\end{equation}
+donde $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$ y $r \ll \min(d, k)$ es el rango. Durante el ajuste fino, $W$ se congela y solo se entrenan $A$ y $B$. El número de parámetros entrenables se reduce de $d \times k$ a $r(d+k)$.
+
+La inicialización de $A$ sigue una distribución gaussiana y $B = 0$, de modo que $\Delta W = 0$ al inicio del entrenamiento (el modelo comienza siendo idéntico al pre-entrenado).
+
+LoRA se aplica típicamente a las matrices de proyección de las cabezas de atención ($W_q, W_k, W_v, W_o$) en las capas Transformer.
+
+\subsection{Parámetros de LoRA}
+
+Los hiperparámetros principales de LoRA son:
+\begin{itemize}
+  \item \textbf{Rango $r$:} Controla la capacidad de adaptación. Valores típicos: 4, 8, 16, 32.
+  \item \textbf{Alfa $\alpha$:} Factor de escala que divide el gradiente, equivalente a usar tasa de aprendizaje $\alpha/r$. Típicamente $\alpha = 2r$.
+  \item \textbf{Dropout de LoRA:} Regularización adicional sobre las matrices de bajo rango.
+\end{itemize}
+
+\section{Ensamble de Modelos}
+
+\subsection{Fundamentos del Ensamble}
+
+Un ensamble combina las predicciones de múltiples modelos para obtener una predicción conjunta más robusta que cualquiera de los modelos individuales. La diversidad entre modelos es el factor clave: modelos que cometen errores diferentes se complementan mutuamente \citep{dietterich2000ensemble}.
+
+\subsection{Promedio Ponderado de Probabilidades}
+
+Para clasificación multi-etiqueta con $M$ modelos, el promedio ponderado de probabilidades se define como:
+\begin{equation}
+  \hat{p}_c = \sum_{m=1}^{M} w_m \cdot p_c^{(m)}, \quad \sum_{m=1}^{M} w_m = 1, \quad w_m \geq 0
+  \label{eq:ensemble}
+\end{equation}
+donde $p_c^{(m)}$ es la probabilidad predicha por el modelo $m$ para la clase $c$ y $w_m$ es su peso en el ensamble. Los pesos se optimizan maximizando el AUC macro sobre el conjunto de validación.
+
+\subsection{Apilamiento (Stacking)}
+
+El apilamiento (\textit{stacking}) es un método de meta-aprendizaje donde las predicciones de los modelos base se utilizan como características de entrada para un modelo de nivel superior (meta-modelo). En esta tesis, el meta-modelo es una regresión logística entrenada con las probabilidades del ensamble concatenadas con las variables clínicas derivadas de PTB-XL+.
+
+\section{Métricas de Evaluación}
+
+\subsection{AUC-ROC}
+
+El área bajo la curva ROC (Receiver Operating Characteristic) mide la capacidad discriminativa de un clasificador binario de forma independiente al umbral de decisión \citep{bradley1997use}. Para el problema multi-etiqueta, se calcula el AUC para cada clase y se promedia (AUC macro):
+\begin{equation}
+  \text{AUC\_macro} = \frac{1}{C} \sum_{c=1}^{C} \text{AUC}_c
+  \label{eq:macro_auc}
+\end{equation}
+donde $C = 5$ es el número de superclases en PTB-XL.
+
+El AUC macro es la métrica principal del benchmark PTB-XL \citep{strodthoff2021deep} y permite comparar directamente con el estado del arte.
+
+\subsection{Otras Métricas}
+
+\begin{itemize}
+  \item \textbf{F1-score:} Media armónica de precisión y recall, útil bajo desbalance de clases.
+  \item \textbf{Precisión (PPV):} Fracción de positivos predichos que son verdaderamente positivos.
+  \item \textbf{Sensibilidad (Recall/TPR):} Fracción de positivos reales que son detectados.
+  \item \textbf{Especificidad (TNR):} Fracción de negativos reales que son clasificados correctamente.
+\end{itemize}

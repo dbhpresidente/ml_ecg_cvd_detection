@@ -1,0 +1,293 @@
+\chapter{Apéndice 1} \label{Ap1}
+
+
+\section{Descripción de las clases del diagnóstico de ECG}
+
+\subsection{Superclases}
+
+
+
+\begin{longtable}{ll}
+\caption{Descripción de Super-Clases del diagnóstico de ECG}
+\label{tab:my-table}\\
+\rowcolor[HTML]{EEEEEE} 
+{\color[HTML]{222222} \textbf{Acronym}} & \textbf{Description}                          \\
+\endfirsthead
+%
+\endhead
+%
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} NORM}             & {\color[HTML]{222222} Normal ECG}             \\
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} CD}               & {\color[HTML]{222222} Conduction Disturbance} \\
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} MI}               & {\color[HTML]{222222} Myocardial Infarction}  \\
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} HYP}              & {\color[HTML]{222222} Hypertrophy}            \\
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} STTC}             & {\color[HTML]{222222} ST/T change}           
+\end{longtable}
+
+\subsection{Subclases}
+
+\begin{longtable}{lll}
+\caption{Descripción de Sub-Clases del diagnóstico de ECG}
+\label{tab:my-table}\\
+\cline{1-1}
+\rowcolor[HTML]{EEEEEE} 
+{\color[HTML]{222222} \textbf{Acronym}} &
+  {\color[HTML]{222222} \textbf{SCP statement}} &
+  Description \\
+\endfirsthead
+%
+\endhead
+%
+\rowcolor[HTML]{FFFFFF} 
+{\color[HTML]{222222} NORM} &
+  {\color[HTML]{222222} NORM} &
+  {\color[HTML]{222222} Normal ECG} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} LAFB/LPFB} &
+  {\color[HTML]{222222} left anterior/left posterior fascicular block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} IRBBB} &
+  {\color[HTML]{222222} incomplete right bundle branch block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} ILBBB} &
+  {\color[HTML]{222222} incomplete left bundle branch block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} CLBBB} &
+  {\color[HTML]{222222} complete left bundle branch block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} CRBBB} &
+  {\color[HTML]{222222} complete right bundle branch block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} \_AVB} &
+  {\color[HTML]{222222} AV block} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} IVCB} &
+  {\color[HTML]{222222} \begin{tabular}[c]{@{}l@{}}non-specific intraventricular conduction\\ disturbance (block)\end{tabular}} \\
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-8}{*}{\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} CD}} &
+  {\color[HTML]{222222} WPW} &
+  {\color[HTML]{222222} Wolff-Parkinson-White syndrome} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} LVH} &
+  {\color[HTML]{222222} left ventricular hypertrophy} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} RHV} &
+  {\color[HTML]{222222} right ventricular hypertrophy} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} LAO/LAE} &
+  {\color[HTML]{222222} left atrial overload/enlargement} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} RAO/RAE} &
+  {\color[HTML]{222222} right atrial overload/enlargement} \\
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-5}{*}{\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} HYP}} &
+  {\color[HTML]{222222} SEHYP} &
+  {\color[HTML]{222222} septal hypertrophy} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} AMI} &
+  {\color[HTML]{222222} anterior myocardial infarction} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} IMI} &
+  {\color[HTML]{222222} inferior myocardial infarction} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} LMI} &
+  {\color[HTML]{222222} lateral myocardial infarction} \\
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-4}{*}{\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} MI}} &
+  {\color[HTML]{222222} PMI} &
+  {\color[HTML]{222222} posterior myocardial infarction} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} ISCA} &
+  {\color[HTML]{222222} ischemic in anterior leads} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} ISCI} &
+  {\color[HTML]{222222} ischemic in inferior leads} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} ISC\_} &
+  {\color[HTML]{222222} non-specific ischemic} \\
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} STTC} &
+  {\color[HTML]{222222} ST-T changes} \\
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-5}{*}{\cellcolor[HTML]{FFFFFF}{\color[HTML]{222222} STTC}} &
+  {\color[HTML]{222222} NST\_} &
+  {\color[HTML]{222222} non-specific ST changes}
+\end{longtable}
+
+
+\section{Diccionario de datos}
+
+\begin{table}[H]
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|}
+\hline
+\rowcolor[HTML]{EEEEEE} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Section}} &
+  {\color[HTML]{222222} \textbf{Variable}} &
+  {\color[HTML]{222222} \textbf{Data Type}} &
+  {\color[HTML]{222222} \textbf{Description}} \\ \hline
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} ecg\_id} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} unique ECG identifier} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} patient\_id} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} unique patient identifier} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} filename\_lr} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} path to waveform data (100 Hz)} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-4}{*}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Identifiers}}} &
+  {\color[HTML]{222222} filename\_hr} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} path to waveform data (500 Hz)} \\ \hline
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} age} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} age at recording in years} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} sex} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} sex (male 0, female 1)} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} height} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} height in centimeters} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} weight} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} weight in kilograms} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} nurse} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} involved nurse (pseudonymized)} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} site} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} recording site (pseudonymized)} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} device} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} recording device} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-8}{*}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{General Metadata}}} &
+  {\color[HTML]{222222} recording\_date} &
+  {\color[HTML]{222222} datetime} &
+  {\color[HTML]{222222} ECG recording date and time} \\ \hline
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} report} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} ECG report from diagnosing cardiologist} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} scp\_codes} &
+  {\color[HTML]{222222} dictionary} &
+  {\color[HTML]{222222} SCP ECG statements} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} heart\_axis} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} heart’s electrical axis} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} infarction\_stadium1} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} infarction stadium} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} infarction\_stadium2} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} second infarction stadium} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} validated\_by} &
+  {\color[HTML]{222222} categorical} &
+  {\color[HTML]{222222} validating cardiologist (pseudonymized)} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} second\_opinion} &
+  {\color[HTML]{222222} boolean} &
+  {\color[HTML]{222222} flag for second (deviating) opinion} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} initial\_autogenerated\_report} &
+  {\color[HTML]{222222} boolean} &
+  {\color[HTML]{222222} initial autogenerated report by ECG device} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-9}{*}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{ECG Statements}}} &
+  {\color[HTML]{222222} validated\_by\_human} &
+  {\color[HTML]{222222} boolean} &
+  {\color[HTML]{222222} validated by human} \\ \hline
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} baseline\_drift} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} baseline drift or jump present} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} static\_noise} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} electric hum/static noise present} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} burst\_noise} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} burst noise} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} electrodes\_problems} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} electrodes problems} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} } &
+  {\color[HTML]{222222} extra\_beats} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} extra beats} \\ \cline{2-4} 
+\rowcolor[HTML]{FFFFFF} 
+\multirow{-6}{*}{\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Signal Metadata}}} &
+  {\color[HTML]{222222} pacemaker} &
+  {\color[HTML]{222222} string} &
+  {\color[HTML]{222222} pacemaker} \\ \hline
+\rowcolor[HTML]{FFFFFF} 
+\cellcolor[HTML]{EFEFEF}{\color[HTML]{222222} \textbf{Cross-validation Folds}} &
+  {\color[HTML]{222222} strat\_fold} &
+  {\color[HTML]{222222} integer} &
+  {\color[HTML]{222222} suggested stratified folds} \\ \hline
+\end{tabular}%
+}
+\end{table}

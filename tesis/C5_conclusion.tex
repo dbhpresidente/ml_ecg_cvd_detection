@@ -1,0 +1,50 @@
+\chapter{Conclusiones}
+\label{conclusions}
+
+\section{Conclusiones}
+
+Esta tesis presentó el diseño, implementación y evaluación de un sistema de clasificación multi-etiqueta de electrocardiogramas de 12 derivaciones basado en un ensamble heterogéneo de modelos de aprendizaje profundo, orientado a la detección automática de enfermedades cardiovasculares.
+
+Las principales conclusiones del trabajo son las siguientes:
+
+\textbf{1. El ensamble heterogéneo iguala al estado del arte.} La combinación de ECGFounder-LoRA (peso 0.4), XResNet1D-50 (peso 0.3) y XResNet1D-101 (peso 0.3) alcanza un AUC macro de prueba de \textbf{0.9243} en el benchmark PTB-XL, igualando al modelo de referencia S4D-ECG, que hasta la fecha representa el mejor resultado publicado en este conjunto de datos con el protocolo estándar.
+
+\textbf{2. LoRA es una estrategia eficiente y efectiva para adaptar modelos de fundación de ECG.} El ajuste fino de ECGFounder con apenas el 1.3\% de sus parámetros entrenables (277K de 21.5M) supera a los modelos convolucionales entrenados desde cero en AUC macro de validación (0.935 vs. 0.916). Esto confirma la hipótesis de que el pre-entrenamiento a gran escala captura representaciones universales del ECG que se transfieren eficientemente mediante adaptaciones de bajo rango.
+
+\textbf{3. La diversidad arquitectónica es el factor clave del ensamble.} Las redes XResNet1D aportan características convolucionales locales, mientras que ECGFounder captura dependencias de largo alcance. Su complementariedad reduce el error del sistema respecto a cualquier modelo individual.
+
+\textbf{4. Los mapas de interpretabilidad son clínicamente coherentes.} Los mapas de calor generados mediante Grad-CAM (XResNet1D) y Gradient$\times$Input (ECGFounder) identifican las regiones del ECG que el modelo considera más relevantes para cada diagnóstico. La coherencia con el conocimiento cardíaco establecido —atención al segmento ST para MI, al ancho del QRS para CD, a la amplitud de la onda R para HYP— valida que los modelos han aprendido patrones morfológicos genuinos y no artefactos espurios.
+
+\textbf{5. Las variables clínicas de PTB-XL+ mejoran el diagnóstico de HYP.} La integración de 40 características clínicas computadas mediante un modelo de apilamiento eleva el AUC de la clase HYP de 0.8835 a \textbf{0.9013}, una mejora de 0.018 puntos. Este resultado es consistente con la práctica clínica, donde los criterios de voltaje son fundamentales para el diagnóstico de hipertrofia ventricular.
+
+\textbf{5. El protocolo de benchmark de PTB-XL permite comparación rigurosa.} El estricto seguimiento del protocolo de partición de \citet{strodthoff2021deep} garantiza que los resultados son directamente comparables con la literatura, lo que aporta credibilidad científica a las conclusiones.
+
+\section{Contribuciones}
+
+Las contribuciones originales de esta tesis son:
+
+\begin{enumerate}
+  \item Implementación y evaluación sistemática del ajuste fino de ECGFounder mediante LoRA en el benchmark PTB-XL, con ablación del rango y alfa de LoRA.
+  \item Diseño de un esquema de ensamble heterogéneo ponderado que combina modelos de fundación y arquitecturas convolucionales, con optimización de pesos por cuadrícula sobre el conjunto de validación.
+  \item Demostración de la mejora en HYP mediante fusión de características clínicas de PTB-XL+, estableciendo una estrategia de apilamiento reproducible para el diagnóstico de hipertrofia ventricular.
+  \item Implementación de un módulo de interpretabilidad con Grad-CAM (para XResNet1D), Gradient$\times$Input y Gradientes Integrados (para ECGFounder), con validación de coherencia clínica de los mapas de atención generados.
+  \item Código abierto con reproducibilidad total: pipeline de preprocesamiento, entrenamiento con 1-Cycle LR, scripts de ensamble, evaluación e interpretabilidad, disponibles para la comunidad.
+\end{enumerate}
+
+\section{Trabajo Futuro}
+
+A partir de los resultados y limitaciones identificadas, se proponen las siguientes líneas de investigación futura:
+
+\begin{enumerate}
+  \item \textbf{Superar AUC macro 0.930:} La brecha entre el ensamble actual (0.9243) y el límite superior teórico del benchmark sugiere que estrategias de ajuste fino más agresivas (rango más alto, más épocas, descongelamiento progresivo) podrían mejorar el rendimiento.
+
+  \item \textbf{Validación en poblaciones mexicanas y latinoamericanas:} El sistema debe validarse en datos clínicos locales para cuantificar el sesgo de distribución y potencialmente reajustarse con datos de dominios específicos.
+
+  \item \textbf{Clasificación a nivel de subclases:} PTB-XL cuenta con más de 70 subclases diagnósticas. Un sistema de clasificación jerárquica (superclases → subclases) podría ser más útil clínicamente.
+
+  \item \textbf{Modelos más grandes de fundación:} Versiones futuras de ECGFounder o modelos como ECG-FM entrenados en conjuntos de datos más extensos podrían ofrecer representaciones más ricas, especialmente para clases difíciles como HYP.
+
+  \item \textbf{Explicabilidad:} La integración de técnicas de explicabilidad (Grad-CAM, SHAP) permitiría identificar qué regiones del ECG son determinantes para cada diagnóstico, aumentando la confianza del médico en el sistema.
+
+  \item \textbf{Despliegue clínico:} La integración del sistema en un entorno hospitalario real requiere validación prospectiva, gestión de incertidumbre (predicciones con intervalos de confianza) y cumplimiento de normativas de dispositivos médicos.
+\end{enumerate}
