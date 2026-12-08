@@ -77,6 +77,21 @@ make test
 make lint
 ```
 
+## Results
+
+Best results on PTB-XL (macro AUC, test set, folds 1-8/9/10 protocol):
+
+| Model | Test AUC | Notes |
+|-------|----------|-------|
+| XResNet1D-50 (baseline) | 0.9104 | CNN 1D, trained from scratch |
+| XResNet1D-101 | 0.9128 | Deeper CNN |
+| ECGFounder-LoRA r=16 | 0.9176 | Foundation model, 550K trainable params (2.6%) |
+| Ensemble 2-model (EF+X50) | 0.9225 | Heterogeneous ensemble |
+| **Ensemble 3-model (EF+X50+X101, 40/30/30)** | **0.9243** | ≈ S4D-ECG reference (0.9244) |
+| Stacking-on-Ensemble + PTB-XL+ | 0.9240 | HYP: 0.8615 → 0.8797 (+0.018) |
+
+Checkpoints: `checkpoints/ecgfounder_lora_v2/best.pt`, `checkpoints/xresnet1d50_v6/best.pt`, `checkpoints/xresnet_v7.1/best.pt` (not tracked by git).
+
 ## Project Structure
 
 ```
@@ -85,17 +100,25 @@ ml_ecg_cvd_detection/
 │   ├── raw/           # Original ECG records (not tracked by git)
 │   ├── processed/     # Preprocessed signals ready for training
 │   └── external/      # Third-party datasets (PhysioNet, etc.)
-├── notebooks/         # Exploratory analysis
 ├── src/
 │   ├── data/          # Data loading, preprocessing, dataset classes
-│   ├── models/        # Model architectures
-│   ├── features/      # Feature extraction
-│   ├── training/      # Training and evaluation logic
+│   ├── models/        # Model architectures (XResNet1D, ECGFounder-LoRA, S4D)
+│   ├── features/      # 176 hand-crafted features (time/freq/morphological)
+│   ├── training/      # Trainer with AMP, OneCycleLR, label smoothing
+│   ├── interpretability/ # Grad-CAM + Gradient×Input + Integrated Gradients
 │   └── utils/         # Shared utilities and metrics
+├── configs/           # YAML experiment configs (xresnet v1-v10, s4d v1-v8)
+├── scripts/           # CLI entry points (train.py, evaluate.py)
 ├── tests/             # Unit and integration tests
-├── configs/           # Experiment configurations (YAML)
-├── scripts/           # CLI entry points (train, evaluate)
-├── reports/           # Metrics, figures, generated reports
+├── paper/             # LaTeX manuscript (IEEE JBHI, Q1)
+│   ├── figures/       # PDF + PNG figures (600 DPI)
+│   └── references.bib
+├── tesis/             # PhD thesis LaTeX (IPN/CICATA)
+│   ├── build_pptx_v2.py  # Committee presentation builder (current)
+│   ├── comite_tutorial_avance.pptx  # 7mo Semestre presentation (19 slides)
+│   └── img/           # Interpretability plots (Grad-CAM, GxI)
+├── docs/research/     # SOTA survey (8 files, 65 refs) + experiments log
+├── notebooks/         # Exploratory analysis
 └── references/        # Papers and research notes
 ```
 
