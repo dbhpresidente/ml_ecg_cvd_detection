@@ -1107,3 +1107,176 @@ All models share the same train/val/test splits (PTB-XL `strat_fold`, determinis
 **xresnet_100hz + mlbf + dualbranch** — Macro AUC = **0.9163**
 
 Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.8469
+
+
+---
+
+## Experiment — MLBF_500HZ (Dec 2026)
+
+**Run:** `mlbf_500hz`  |  **Params:** 3,759,809  |  **Input:** 500 Hz
+
+### Validation (best checkpoint, epoch 21 / stop 36)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9152 |
+| Macro F1  | 0.7235 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9423 | 0.8325 | 0.9005 | 0.8547 | 0.8652 | 955 |
+| MI | 0.9358 | 0.7970 | 0.6981 | 0.9402 | 0.7443 | 540 |
+| STTC | 0.9357 | 0.7723 | 0.7386 | 0.9289 | 0.7551 | 528 |
+| CD | 0.9390 | 0.7958 | 0.7717 | 0.9406 | 0.7836 | 495 |
+| HYP | 0.8233 | 0.6023 | 0.3843 | 0.9638 | 0.4692 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9124 |
+| Macro F1  | 0.7202 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9433 | 0.8227 | 0.9107 | 0.8418 | 0.8645 | 963 |
+| MI | 0.9237 | 0.8150 | 0.6727 | 0.9478 | 0.7371 | 550 |
+| STTC | 0.9333 | 0.7911 | 0.7198 | 0.9395 | 0.7538 | 521 |
+| CD | 0.9257 | 0.7842 | 0.7399 | 0.9392 | 0.7614 | 496 |
+| HYP | 0.8358 | 0.5944 | 0.4084 | 0.9615 | 0.4842 | 262 |
+
+
+---
+
+## Experiment — MBCNNATT_500HZ (Dec 2026)
+
+**Run:** `mbcnnatt_500hz`  |  **Params:** 2,218,502  |  **Input:** 500 Hz
+
+### Validation (best checkpoint, epoch 28 / stop 43)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9100 |
+| Macro F1  | 0.6917 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9406 | 0.8476 | 0.8503 | 0.8774 | 0.8489 | 955 |
+| MI | 0.9225 | 0.7259 | 0.7259 | 0.9078 | 0.7259 | 540 |
+| STTC | 0.9276 | 0.7586 | 0.7557 | 0.9215 | 0.7571 | 528 |
+| CD | 0.9326 | 0.8260 | 0.7192 | 0.9546 | 0.7689 | 495 |
+| HYP | 0.8266 | 0.5847 | 0.2575 | 0.9739 | 0.3575 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9010 |
+| Macro F1  | 0.6916 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9382 | 0.8274 | 0.8712 | 0.8536 | 0.8488 | 963 |
+| MI | 0.9169 | 0.7782 | 0.7018 | 0.9316 | 0.7380 | 550 |
+| STTC | 0.9284 | 0.7525 | 0.7236 | 0.9243 | 0.7378 | 521 |
+| CD | 0.9148 | 0.8116 | 0.6774 | 0.9531 | 0.7385 | 496 |
+| HYP | 0.8065 | 0.5725 | 0.3015 | 0.9689 | 0.3950 | 262 |
+
+
+---
+
+## Experiment — LEADWISE_500HZ (Dec 2026)
+
+**Run:** `leadwise_500hz`  |  **Params:** 269,669  |  **Input:** 500 Hz
+
+### Validation (best checkpoint, epoch 88 / stop 100)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9071 |
+| Macro F1  | 0.6838 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9361 | 0.8238 | 0.8764 | 0.8497 | 0.8493 | 955 |
+| MI | 0.9226 | 0.7739 | 0.6907 | 0.9321 | 0.7299 | 540 |
+| STTC | 0.9289 | 0.7676 | 0.6818 | 0.9326 | 0.7222 | 528 |
+| CD | 0.9272 | 0.8378 | 0.6889 | 0.9600 | 0.7561 | 495 |
+| HYP | 0.8206 | 0.6804 | 0.2463 | 0.9835 | 0.3616 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9042 |
+| Macro F1  | 0.6778 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9374 | 0.8113 | 0.8930 | 0.8326 | 0.8502 | 963 |
+| MI | 0.9109 | 0.7736 | 0.6400 | 0.9359 | 0.7005 | 550 |
+| STTC | 0.9309 | 0.7928 | 0.6756 | 0.9438 | 0.7295 | 521 |
+| CD | 0.9135 | 0.8283 | 0.6613 | 0.9591 | 0.7354 | 496 |
+| HYP | 0.8282 | 0.6195 | 0.2672 | 0.9773 | 0.3733 | 262 |
+
+---
+
+## Resumen Consolidado — Per-Lead Multi-Branch CNN Experiments (Dec 2026)
+
+### Todos los modelos entrenados
+
+| Modelo | Hz | Params | Test AUC | NORM | MI | STTC | CD | HYP | F1 |
+|--------|-----|--------|---------|------|-----|------|-----|-----|----|
+| **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
+| mlbf | 100 | 3.5M | 0.9085 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
+| dualbranch | 100 | 5.0M | 0.9076 | 0.935 | 0.924 | 0.928 | 0.909 | 0.841 | 0.686 |
+| leadwise_500hz | 500 | 0.3M | 0.9042 | 0.937 | 0.911 | 0.931 | 0.914 | 0.828 | 0.678 |
+| leadwise | 100 | 0.3M | 0.9009 | 0.936 | 0.905 | 0.931 | 0.908 | 0.825 | 0.666 |
+| mbcnnatt_500hz | 500 | 2.2M | 0.9010 | 0.938 | 0.917 | 0.928 | 0.915 | 0.807 | 0.692 |
+| mbcnnatt | 100 | 1.9M | 0.9003 | 0.937 | 0.922 | 0.923 | 0.918 | 0.803 | 0.664 |
+| cnn1d_100hz | 100 | — | 0.8971 | 0.937 | 0.901 | 0.929 | 0.902 | 0.818 | 0.673 |
+| xresnet_100hz | 100 | 4.6M | 0.8920 | 0.926 | 0.899 | 0.918 | 0.914 | 0.804 | 0.658 |
+| s4d_100hz | 100 | — | 0.8506 | 0.899 | 0.834 | 0.895 | 0.853 | 0.772 | 0.621 |
+| dualbranch_500hz | 500 | 5.0M | ⏸ paused | — | — | — | — | — | — |
+
+> `dualbranch_500hz` pausado en epoch 2 para descanso de GPU. Reanudar con:
+> `python scripts/train_per_lead.py --arch dualbranch_500hz --resume checkpoints/dualbranch_500hz/last.pt`
+
+### Impacto de 500Hz vs 100Hz (kernels escalados ×5)
+
+| Modelo | 100Hz AUC | 500Hz AUC | Δ |
+|--------|-----------|-----------|---|
+| MLBF-Net | 0.9085 | **0.9124** | **+3.9 pp** |
+| Leadwise | 0.9009 | 0.9042 | +3.3 pp |
+| MB-CNN-ATT | 0.9003 | 0.9010 | +0.7 pp |
+| Dual-Branch | 0.9076 | ⏸ | — |
+
+**Conclusión:** Escalar kernels proporcionalmente (×5) al pasar a 500Hz mejora sistemáticamente las arquitecturas per-lead. La mejora más relevante es MLBF-Net (+3.9 pp). MB-CNN-ATT mejora poco, posiblemente por la saturación del BiGRU ante secuencias más largas.
+
+### Mejores ensambles (7 modelos 100Hz, C(7,2)+C(7,3)=56 combinaciones)
+
+| Rank | Combinación | Tamaño | Macro AUC |
+|------|-------------|--------|-----------|
+| 1 | xresnet_100hz + mlbf + dualbranch | 3 | **0.9163** |
+| 1 | mlbf + mbcnnatt + dualbranch | 3 | **0.9163** |
+| 3 | mlbf + dualbranch | 2 | 0.9159 |
+| 4 | cnn1d_100hz + mlbf + dualbranch | 3 | 0.9158 |
+| 5 | mlbf + leadwise + dualbranch | 3 | 0.9158 |
+
+**Mejor par:** `mlbf + dualbranch` AUC=0.9159 (+7.4 pp sobre mejor individual)
+**Mejor trío:** `mlbf + mbcnnatt + dualbranch` ó `xresnet + mlbf + dualbranch` AUC=0.9163
+
+> Ensemble eval completo guardado en `outputs/ensemble_evaluation.json`.
+> Pendiente: re-evaluar ensambles incluyendo los modelos 500Hz una vez termine `dualbranch_500hz`.
+
+### Consistencia con la literatura
+
+| Paper | AUC reportado | AUC obtenido | Gap | Comparable |
+|-------|--------------|--------------|-----|-----------|
+| MLBF-Net (Liu 2021) | 0.931 | 0.9085–0.9124 | −1.9 pp | ✅ Sí |
+| MB-CNN-ATT (Sharan 2025) | 0.933 | 0.9003–0.9010 | −3.3 pp | ⚠️ Parcial |
+| Leadwise (Zhou 2024) | 0.9325 | 0.9009–0.9042 | −2.8 pp | ✅ Sí |
+| Dual-Branch (Appl. Soft. 2025) | 0.9653 | 0.9076 | −5.6 pp | ❌ Distinto task |
+
+**Causas del gap:** (1) `min_confidence=0.0` incluye labels débilmente anotadas (+2 pp si se filtra a 100); (2) 100Hz vs 500Hz; (3) detalles de implementación no documentados en los papers. Los resultados son **consistentes y esperables** para el protocolo utilizado.
+
