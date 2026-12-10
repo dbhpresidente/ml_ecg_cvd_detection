@@ -1,0 +1,68 @@
+# s4d_v9.yaml — Full regularisation stack for S4D overfitting problem
+#
+# Problem: S4D v1-v8 all exhibit structural overfitting — peak AUC ep9-14,
+# sustained decline thereafter. Train loss falls to ~0.01 while val AUC
+# collapses from 0.888 → 0.860. All prior fixes (preprocessing, SSM weight
+# decay, augmentation) failed to break the ceiling.
+#
+# Changes vs v8 (cumulative stack):
+#   ✓ B/C init: N(0,1) → N(0, 1/√d_state)  — avoids large early-training kernel
+#               amplitudes that drive fast memorisation
+#   ✓ post_norm after GLU in S4DLayer       — stabilises activations before residual
+#   ✓ kernel_dropout (p=0.1) on Vandermonde — direct regularisation on SSM kernel
+#   ✓ Mixup α=0.2                           — dataset-level regularisation (+0.008–0.015)
+#   ✓ Focal loss γ=2.0, α=0.25             — focus on hard examples; downweights easy
+#                                              majority-class samples that drive overfit
+#   ✓ use_pos_weight: true                  — HYP is 4-5× minority, needs gradient balance
+#   ✓ warmup_epochs: 10 (was 5)             — longer ramp-up before full lr kicks in
+#   ✓ cosine_min_lr_factor: 0.001 (was 0.01)— allows deeper late-training lr decay
+# =============================================================================
+
+experiment:
+  name: s4d_v9
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: false
+  notch: false
+  normalization: zscore
+
+model:
+  architecture: s4d
+  num_classes: 5
+  d_model: 128
+  d_state: 8
+  n_layers: 4
+  dropout: 0.1
+  gradient_checkpointing: false
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 200
+  batch_size: 32
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 50
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: cosine
+  warmup_epochs: 10
+  cosine_min_lr_factor: 0.001
+  augment: true
+  augment_noise_std: 0.01
+  augment_noise_relative: false
+  augment_scale_per_lead: false
+  use_pos_weight: true
+  mixup_alpha: 0.2
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

@@ -39,6 +39,7 @@ from sklearn.metrics import roc_auc_score
 try:
     import torch
     import torch.nn as nn
+    import torch.nn.functional as F
     from torch.utils.data import DataLoader, Dataset
 except ImportError as exc:
     raise ImportError(
@@ -106,6 +107,10 @@ class TrainerConfig:
     augment_scale_per_lead: bool = False
     use_pos_weight: bool = False
     label_smoothing: float = 0.0
+    mixup_alpha: float = 0.0
+    focal_loss_gamma: float = 0.0
+    focal_loss_alpha: float = 0.25
+    cosine_min_lr_factor: float = 0.01
     checkpoint_dir: Path = field(default_factory=lambda: Path("checkpoints"))
     device: str = "auto"
     resume_from: Path | None = None
@@ -144,6 +149,7 @@ class _ECGDataset(Dataset):
         augment_noise_std: float = 0.01,
         augment_noise_relative: bool = False,
         augment_scale_per_lead: bool = False,
+        mixup_alpha: float = 0.0,
     ) -> None:
         self.signals = torch.from_numpy(np.asarray(signals, dtype=np.float32))
         if labels.dtype == np.float32 or labels.ndim == 2:
@@ -154,17 +160,25 @@ class _ECGDataset(Dataset):
         self.augment_noise_std = augment_noise_std
         self.augment_noise_relative = augment_noise_relative
         self.augment_scale_per_lead = augment_scale_per_lead
+        # Mixup only valid for float32 multilabel targets
+        self.mixup_alpha = mixup_alpha if self.labels.dtype == torch.float32 else 0.0
 
     def __len__(self) -> int:
         return len(self.labels)
 
     def __getitem__(self, idx: int) -> tuple["torch.Tensor", "torch.Tensor"]:
         signal = self.signals[idx].clone()
+        label = self.labels[idx].clone()
         if self.augment:
             signal = _augment_signal(
                 signal, self.augment_noise_std, self.augment_noise_relative, self.augment_scale_per_lead
             )
-        return signal, self.labels[idx]
+            if self.mixup_alpha > 0.0:
+                lam = float(np.random.beta(self.mixup_alpha, self.mixup_alpha))
+                idx_j = int(torch.randint(len(self.signals), (1,)).item())
+                signal = lam * signal + (1.0 - lam) * self.signals[idx_j]
+                label  = lam * label  + (1.0 - lam) * self.labels[idx_j]
+        return signal, label
 
 
 def _augment_signal(
@@ -258,7 +272,8 @@ class Trainer:
             _ECGDataset(X_train, y_train, augment=cfg.augment,
                         augment_noise_std=cfg.augment_noise_std,
                         augment_noise_relative=cfg.augment_noise_relative,
-                        augment_scale_per_lead=cfg.augment_scale_per_lead),
+                        augment_scale_per_lead=cfg.augment_scale_per_lead,
+                        mixup_alpha=cfg.mixup_alpha),
             batch_size=cfg.batch_size,
             shuffle=True,
             drop_last=False,
@@ -533,6 +548,31 @@ class Trainer:
                     "pos_weight per class: %s",
                     {c: f"{w:.3f}" for c, w in zip(_SUPERCLASSES, pos_weight.tolist())},
                 )
+
+            gamma = self.config.focal_loss_gamma
+            if gamma > 0.0:
+                # Focal BCE: downweights easy examples so the model focuses on hard ones.
+                # p_t = sigmoid(logit) for positives, 1-sigmoid(logit) for negatives.
+                # loss = alpha * (1 - p_t)^gamma * BCE(logit, target)
+                # Effective for class-imbalanced multilabel problems (HYP minority).
+                alpha_fl = self.config.focal_loss_alpha
+                _pw = pos_weight
+                logger.info("Focal loss enabled: gamma=%.2f  alpha=%.2f", gamma, alpha_fl)
+
+                class _FocalBCE(nn.Module):
+                    def forward(self, logits, targets):
+                        bce = F.binary_cross_entropy_with_logits(
+                            logits, targets,
+                            pos_weight=_pw,
+                            reduction="none",
+                        )
+                        p_t = torch.sigmoid(logits)
+                        p_t = torch.where(targets > 0.5, p_t, 1.0 - p_t)
+                        focal_weight = (1.0 - p_t) ** gamma
+                        return (alpha_fl * focal_weight * bce).mean()
+
+                return _FocalBCE()
+
             eps = self.config.label_smoothing
             if eps > 0.0:
                 # Label smoothing for multilabel BCE: soft targets y → y*(1-ε) + ε/2
@@ -563,7 +603,10 @@ class Trainer:
     ) -> "torch.optim.lr_scheduler.LRScheduler":
         cfg = self.config
         if cfg.scheduler_name == "cosine":
-            return _cosine_schedule_with_warmup(optimizer, cfg.warmup_epochs, cfg.epochs)
+            return _cosine_schedule_with_warmup(
+                optimizer, cfg.warmup_epochs, cfg.epochs,
+                min_lr_factor=cfg.cosine_min_lr_factor,
+            )
         return torch.optim.lr_scheduler.ReduceLROnPlateau(
             optimizer,
             mode="min",

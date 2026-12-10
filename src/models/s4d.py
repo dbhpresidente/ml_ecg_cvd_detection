@@ -69,11 +69,15 @@ class S4DKernel(nn.Module):
         self.A_real = nn.Parameter(a_real.unsqueeze(0).expand(d_model, -1).clone())
         self.A_imag = nn.Parameter(a_imag.unsqueeze(0).expand(d_model, -1).clone())
 
-        # B and C: (d_model, d_state) complex, each stored as two real tensors
-        self.B_real = nn.Parameter(torch.ones(d_model, d_state))
-        self.B_imag = nn.Parameter(torch.zeros(d_model, d_state))
-        self.C_real = nn.Parameter(torch.randn(d_model, d_state))
-        self.C_imag = nn.Parameter(torch.randn(d_model, d_state))
+        # B and C: (d_model, d_state) complex, each stored as two real tensors.
+        # Scale by 1/√d_state so the initial kernel magnitude is O(1) regardless
+        # of d_state — avoids large early-training kernel amplitudes that cause
+        # fast memorisation on small datasets (observed in v1-v8 with B_real=1.0).
+        _scale = 1.0 / math.sqrt(d_state)
+        self.B_real = nn.Parameter(torch.randn(d_model, d_state) * _scale)
+        self.B_imag = nn.Parameter(torch.randn(d_model, d_state) * _scale)
+        self.C_real = nn.Parameter(torch.randn(d_model, d_state) * _scale)
+        self.C_imag = nn.Parameter(torch.randn(d_model, d_state) * _scale)
 
         # log_dt: (d_model,) — per-channel log timescale, log-uniform init
         log_dt = (
@@ -81,6 +85,10 @@ class S4DKernel(nn.Module):
             + math.log(dt_min)
         )
         self.log_dt = nn.Parameter(log_dt)
+
+        # Kernel dropout: randomly zeroes kernel timesteps/channels during training,
+        # providing direct regularisation on the learned Vandermonde convolution.
+        self.kernel_dropout = nn.Dropout(p=0.0)   # activated via S4DLayer
 
     def forward(self, L: int) -> torch.Tensor:
         """Compute SSM kernel of length L.
@@ -120,7 +128,7 @@ class S4DKernel(nn.Module):
 
         # K[d, l] = 2 · Re(∑_n CB_n · Ā_n^l)
         K = 2.0 * (CB_r * Al_r - CB_i * Al_i).sum(dim=1)  # (d_model, L)
-        return K
+        return self.kernel_dropout(K)
 
 
 # ---------------------------------------------------------------------------
@@ -130,20 +138,24 @@ class S4DKernel(nn.Module):
 class S4DLayer(nn.Module):
     """Single S4D layer with gated output, skip connection, and pre-norm residual.
 
-    Pre-norm residual (LayerNorm → S4D → GLU → Dropout → + residual)
-    matches modern SSM paper conventions and stabilises training.
+    Pre-norm residual (LayerNorm → S4D → GLU → PostNorm → Dropout → + residual).
+    The added post-GLU LayerNorm stabilises activations before the residual add,
+    complementing the existing pre-norm that stabilises SSM inputs.
 
     Args:
         d_model:  Channel dimension.
         d_state:  SSM state dimension.
-        dropout:  Dropout probability on the layer output.
+        dropout:  Dropout probability; also used for kernel-level dropout.
     """
 
     def __init__(self, d_model: int, d_state: int = 64, dropout: float = 0.1) -> None:
         super().__init__()
         self.kernel = S4DKernel(d_model, d_state)
+        # Wire kernel dropout from the layer dropout probability
+        self.kernel.kernel_dropout = nn.Dropout(p=dropout)
         self.D = nn.Parameter(torch.ones(d_model))           # skip connection
-        self.norm = nn.LayerNorm(d_model)
+        self.pre_norm = nn.LayerNorm(d_model)                # stabilise SSM input
+        self.post_norm = nn.LayerNorm(d_model)               # stabilise GLU output
         # GLU: projects to 2×d_model, splits and gates → output is d_model
         self.output_proj = nn.Linear(d_model, d_model * 2)
         self.dropout = nn.Dropout(dropout)
@@ -157,7 +169,7 @@ class S4DLayer(nn.Module):
             (batch, L, d_model)
         """
         residual = x
-        x = self.norm(x)
+        x = self.pre_norm(x)        # pre-norm: stabilise SSM inputs
 
         L = x.shape[1]
         orig_dtype = x.dtype
@@ -180,6 +192,7 @@ class S4DLayer(nn.Module):
 
         # Gated output: Linear(d_model → 2d_model) → GLU → (batch, L, d_model)
         y = F.glu(self.output_proj(y), dim=-1)
+        y = self.post_norm(y)       # post-norm: stabilise before residual add
         y = self.dropout(y)
 
         return y + residual

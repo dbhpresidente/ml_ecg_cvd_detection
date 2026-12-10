@@ -136,6 +136,7 @@ Reference implementation: Mehari & Strodthoff, *Cardiovascular Engineering and T
 | v6 | 128 | 8 | 4 | 1e-3 | Cosine+warmup | 200 | 0.8917 | 11 | Strodthoff protocol: bandpass=False, notch=False; killed ep23 |
 | v7 | 128 | 8 | 4 | 1e-3 | Cosine+warmup | 200 | 0.8897 | 10 | +wd=0 on SSM params; killed ep11 (GPU conflict with v8) |
 | v8 | 128 | 8 | 4 | 1e-3 | Cosine+warmup | 200 | **0.8880** | **9** | Full fix stack (no bandpass + wd fix + aug fix); killed ep110 — no recovery |
+| v9 | 128 | 8 | 4 | 1e-3 | Cosine+warmup10 | 200 | **0.8850** | **13** | Full regularisation stack (see §2.7); killed ep41 — slow drift confirmed |
 
 ### 2.2 Key Findings — v1/v2
 
@@ -193,6 +194,50 @@ Our pipeline was applying a **Butterworth bandpass 0.5–40 Hz** to all runs. Th
 Val AUC peaked at ep9 (0.8880), then declined as train loss continued falling (0.26→0.04). By ep43 AUC was 0.8600, stabilised in band 0.856–0.864 through ep90. At ep100 (lr=5.2e-4, 50% reduction) no inflexion occurred. Killed at ep110.
 
 **Structural overfitting conclusion:** None of the fixes (preprocessing, weight decay exclusion, augmentation) broke the ceiling. The pattern — peak at ep9-14, sustained decline, no recovery — is consistent across v1-v8. The model memorises the 17K training samples faster than the cosine schedule can counteract it. The best S4D result remains **0.8880** (v8, ep9).
+
+### 2.7 Full Regularisation Stack — v9 (Dec 2026)
+
+**Hypothesis:** Overfitting in v1-v8 is partly addressable with additional regularisation not yet tried: Mixup augmentation, Focal BCE, post-GLU LayerNorm, kernel dropout, B/C init scaling, and scheduler tuning.
+
+**Changes vs v8:**
+
+| Change | Location | Motivation |
+|--------|----------|------------|
+| B/C init: `N(0,1)` → `N(0, 1/√d_state)` | `s4d.py:S4DKernel.__init__` | Avoid large initial kernel amplitudes that drive fast memorisation |
+| post-GLU LayerNorm added | `s4d.py:S4DLayer` | Stabilise activations before residual add |
+| Kernel dropout (p=0.1) on Vandermonde K | `s4d.py:S4DKernel.forward` | Direct regularisation on SSM kernel |
+| Mixup α=0.2 | `trainer.py:_ECGDataset` | Dataset-level regularisation, blurs decision boundaries |
+| Focal BCE (γ=2.0, α=0.25) | `trainer.py:_build_criterion` | Downweight easy majority-class examples |
+| `use_pos_weight: true` | config | HYP is 4–5× minority class (pos_weight HYP=7.06) |
+| `warmup_epochs`: 5→10 | config | Longer ramp-up before full lr |
+| `cosine_min_lr_factor`: 0.01→0.001 | config | Deeper late-training lr decay |
+| `early_stopping_patience`: 150→50 | config | Avoid wasting compute after confirmed plateau |
+
+**v9 run profile (ep1–41, killed manually):**
+
+| Epoch range | macro AUC | Train loss | Behaviour |
+|-------------|-----------|------------|-----------|
+| 1–9 (warmup) | 0.813→0.883 | 0.056→0.036 | Rising during lr warmup |
+| 10–13 | 0.880→**0.885** | 0.034→0.032 | Peak at ep13 |
+| 14–25 | 0.878–0.880 | 0.030→0.023 | Oscillating near peak — **different from v8** |
+| 26–41 | 0.871→0.868 | 0.023→0.017 | Slow drift down |
+
+**Per-class at best (ep13):** NORM=0.923 MI=0.888 STTC=0.912 CD=0.900 HYP=**0.803**
+
+**Key comparison vs v8:**
+
+| Metric | v8 | v9 |
+|--------|----|----|
+| Best AUC | 0.8880 (ep9) | 0.8850 (ep13) |
+| AUC at ep25 | ~0.864 (sharp decline) | 0.879 (oscillating) |
+| AUC at ep41 | ~0.858 | 0.868 |
+| Loss at ep41 | ~0.008 (fully memorised) | 0.017 (slower overfit) |
+| HYP at best | ~0.795 | **0.803** (+0.008) |
+| Overfitting pattern | Sharp crash | Slow drift |
+
+**Conclusion:** The regularisation stack **changed the training dynamics** (no crash, slower drift, better HYP) but did **not break the AUC ceiling**. Best v9 AUC = 0.885, comparable to v8 (0.888). The ceiling of ~0.888 in supervised S4D on 17K samples is now confirmed across 9 runs with diverse regularisation strategies. The gap to NeuroSyd/Mehari (0.921) is most likely explained by **self-supervised pretraining** in the reference paper, not by architectural or regularisation differences.
+
+**S4D supervised training is exhausted.** No further S4D-only experiments planned.
 
 ### 2.6 Code Changes Made
 
