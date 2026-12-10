@@ -683,3 +683,427 @@ Three fusion architectures compared:
 | STTC | 0.9261 | 0.7379 | 0.7620 | 0.9139 | 0.7498 | 521 |
 | CD | 0.9269 | 0.7835 | 0.7298 | 0.9398 | 0.7557 | 496 |
 | HYP | 0.8303 | 0.6893 | 0.2710 | 0.9831 | 0.3890 | 262 |
+
+
+---
+
+## Per-Lead CNN Experiment — MBCNNATT (Dec 2026)
+
+**Run:** `mbcnnatt_v1`  |  **Params:** 1,915,910  |  **Input:** 100 Hz (1000 samples)
+
+### Validation (best checkpoint, epoch 23 / stop 38)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9033 |
+| Macro F1  | 0.6549 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9387 | 0.8288 | 0.8869 | 0.8531 | 0.8569 | 955 |
+| MI | 0.9270 | 0.7978 | 0.6870 | 0.9415 | 0.7383 | 540 |
+| STTC | 0.9320 | 0.7695 | 0.7083 | 0.9308 | 0.7377 | 528 |
+| CD | 0.9268 | 0.8129 | 0.6848 | 0.9528 | 0.7434 | 495 |
+| HYP | 0.7920 | 0.6889 | 0.1157 | 0.9925 | 0.1981 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9012 |
+| Macro F1  | 0.6642 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9400 | 0.8175 | 0.9117 | 0.8360 | 0.8621 | 963 |
+| MI | 0.9191 | 0.7924 | 0.6800 | 0.9391 | 0.7319 | 550 |
+| STTC | 0.9254 | 0.7848 | 0.6929 | 0.9395 | 0.7360 | 521 |
+| CD | 0.9150 | 0.8254 | 0.6673 | 0.9579 | 0.7380 | 496 |
+| HYP | 0.8066 | 0.7407 | 0.1527 | 0.9926 | 0.2532 | 262 |
+
+
+---
+
+## Per-Lead CNN Experiment — LEADWISE (Dec 2026)
+
+**Run:** `leadwise_v1`  |  **Params:** 211,205  |  **Input:** 100 Hz (1000 samples)
+
+### Validation (best checkpoint, epoch 95 / stop 100)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9010 |
+| Macro F1  | 0.6689 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9345 | 0.8163 | 0.8890 | 0.8396 | 0.8511 | 955 |
+| MI | 0.9143 | 0.7599 | 0.6741 | 0.9284 | 0.7144 | 540 |
+| STTC | 0.9260 | 0.7701 | 0.6723 | 0.9345 | 0.7179 | 528 |
+| CD | 0.9176 | 0.8338 | 0.6687 | 0.9600 | 0.7422 | 495 |
+| HYP | 0.8125 | 0.7143 | 0.2052 | 0.9883 | 0.3188 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9009 |
+| Macro F1  | 0.6656 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9360 | 0.7985 | 0.9138 | 0.8142 | 0.8523 | 963 |
+| MI | 0.9048 | 0.7623 | 0.6182 | 0.9341 | 0.6827 | 550 |
+| STTC | 0.9305 | 0.7899 | 0.6929 | 0.9414 | 0.7382 | 521 |
+| CD | 0.9074 | 0.8329 | 0.6331 | 0.9621 | 0.7194 | 496 |
+| HYP | 0.8256 | 0.6250 | 0.2290 | 0.9810 | 0.3352 | 262 |
+
+
+---
+
+## Per-Lead CNN Experiment — DUALBRANCH (Dec 2026)
+
+**Run:** `dualbranch_v1`  |  **Params:** 5,022,126  |  **Input:** 100 Hz (1000 samples)
+
+### Validation (best checkpoint, epoch 35 / stop 50)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9111 |
+| Macro F1  | 0.7107 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9362 | 0.8402 | 0.8534 | 0.8699 | 0.8468 | 955 |
+| MI | 0.9239 | 0.7423 | 0.7574 | 0.9116 | 0.7498 | 540 |
+| STTC | 0.9319 | 0.7495 | 0.7708 | 0.9159 | 0.7600 | 528 |
+| CD | 0.9304 | 0.8491 | 0.6707 | 0.9643 | 0.7494 | 495 |
+| HYP | 0.8333 | 0.5765 | 0.3657 | 0.9617 | 0.4475 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9095 |
+| Macro F1  | 0.7034 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9401 | 0.8299 | 0.8764 | 0.8552 | 0.8525 | 963 |
+| MI | 0.9253 | 0.7248 | 0.7182 | 0.9067 | 0.7215 | 550 |
+| STTC | 0.9309 | 0.7751 | 0.7543 | 0.9304 | 0.7646 | 521 |
+| CD | 0.9093 | 0.8237 | 0.6310 | 0.9597 | 0.7146 | 496 |
+| HYP | 0.8419 | 0.5436 | 0.4046 | 0.9531 | 0.4639 | 262 |
+
+
+---
+
+## Experiment — CNN1D_100HZ (Dec 2026)
+
+**Run:** `cnn1d_100hz`  |  **Params:** 999,813  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 6 / stop 21)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8992 |
+| Macro F1  | 0.6672 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9330 | 0.8197 | 0.8806 | 0.8447 | 0.8491 | 955 |
+| MI | 0.9068 | 0.6598 | 0.7722 | 0.8661 | 0.7116 | 540 |
+| STTC | 0.9308 | 0.7846 | 0.6553 | 0.9413 | 0.7141 | 528 |
+| CD | 0.9228 | 0.8714 | 0.6162 | 0.9727 | 0.7219 | 495 |
+| HYP | 0.8025 | 0.5872 | 0.2388 | 0.9760 | 0.3395 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8971 |
+| Macro F1  | 0.6731 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9367 | 0.8107 | 0.8847 | 0.8335 | 0.8461 | 963 |
+| MI | 0.9006 | 0.6709 | 0.7636 | 0.8719 | 0.7143 | 550 |
+| STTC | 0.9285 | 0.7906 | 0.6814 | 0.9426 | 0.7320 | 521 |
+| CD | 0.9019 | 0.8687 | 0.5867 | 0.9735 | 0.7004 | 496 |
+| HYP | 0.8177 | 0.5966 | 0.2710 | 0.9747 | 0.3727 | 262 |
+
+
+---
+
+## Experiment — XRESNET_100HZ (Dec 2026)
+
+**Run:** `xresnet_100hz`  |  **Params:** 4,648,325  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 16 / stop 31)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8933 |
+| Macro F1  | 0.6554 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9241 | 0.8011 | 0.8984 | 0.8212 | 0.8470 | 955 |
+| MI | 0.9001 | 0.7931 | 0.5963 | 0.9477 | 0.6808 | 540 |
+| STTC | 0.9195 | 0.6991 | 0.7746 | 0.8912 | 0.7350 | 528 |
+| CD | 0.9231 | 0.8023 | 0.7131 | 0.9473 | 0.7551 | 495 |
+| HYP | 0.7998 | 0.7500 | 0.1567 | 0.9925 | 0.2593 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8920 |
+| Macro F1  | 0.6580 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9255 | 0.7890 | 0.9086 | 0.8042 | 0.8446 | 963 |
+| MI | 0.8985 | 0.7970 | 0.5782 | 0.9496 | 0.6702 | 550 |
+| STTC | 0.9181 | 0.7177 | 0.7562 | 0.9053 | 0.7364 | 521 |
+| CD | 0.9138 | 0.8038 | 0.6855 | 0.9501 | 0.7399 | 496 |
+| HYP | 0.8040 | 0.6047 | 0.1985 | 0.9821 | 0.2989 | 262 |
+
+
+---
+
+## Experiment — S4D_100HZ (Dec 2026)
+
+**Run:** `s4d_100hz`  |  **Params:** 162,309  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 15 / stop 65)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8552 |
+| Macro F1  | 0.6371 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9070 | 0.7712 | 0.8859 | 0.7893 | 0.8246 | 955 |
+| MI | 0.8479 | 0.5770 | 0.6870 | 0.8306 | 0.6272 | 540 |
+| STTC | 0.9030 | 0.6061 | 0.7955 | 0.8313 | 0.6880 | 528 |
+| CD | 0.8595 | 0.5954 | 0.6869 | 0.8601 | 0.6379 | 495 |
+| HYP | 0.7584 | 0.3426 | 0.5037 | 0.8621 | 0.4079 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.8506 |
+| Macro F1  | 0.6212 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.8986 | 0.7652 | 0.8494 | 0.7900 | 0.8051 | 963 |
+| MI | 0.8344 | 0.5626 | 0.6618 | 0.8240 | 0.6082 | 550 |
+| STTC | 0.8950 | 0.6041 | 0.7850 | 0.8363 | 0.6828 | 521 |
+| CD | 0.8533 | 0.5829 | 0.7016 | 0.8502 | 0.6368 | 496 |
+| HYP | 0.7717 | 0.3098 | 0.4695 | 0.8555 | 0.3733 | 262 |
+
+
+---
+
+## Experiment — MLBF (Dec 2026)
+
+**Run:** `mlbf_v1`  |  **Params:** 3,457,217  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 23 / stop 38)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9138 |
+| Macro F1  | 0.6998 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9421 | 0.8594 | 0.8513 | 0.8883 | 0.8553 | 955 |
+| MI | 0.9349 | 0.7893 | 0.7352 | 0.9340 | 0.7613 | 540 |
+| STTC | 0.9274 | 0.7199 | 0.7936 | 0.8993 | 0.7550 | 528 |
+| CD | 0.9371 | 0.7933 | 0.7677 | 0.9400 | 0.7803 | 495 |
+| HYP | 0.8273 | 0.6966 | 0.2313 | 0.9856 | 0.3473 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9085 |
+| Macro F1  | 0.6979 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9423 | 0.8429 | 0.8577 | 0.8711 | 0.8502 | 963 |
+| MI | 0.9225 | 0.7812 | 0.6945 | 0.9335 | 0.7353 | 550 |
+| STTC | 0.9246 | 0.7389 | 0.7658 | 0.9139 | 0.7521 | 521 |
+| CD | 0.9245 | 0.7754 | 0.7379 | 0.9362 | 0.7562 | 496 |
+| HYP | 0.8288 | 0.7059 | 0.2748 | 0.9842 | 0.3956 | 262 |
+
+
+---
+
+## Experiment — MBCNNATT (Dec 2026)
+
+**Run:** `mbcnnatt_v1`  |  **Params:** 1,915,910  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 26 / stop 41)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9078 |
+| Macro F1  | 0.6807 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9383 | 0.8102 | 0.9026 | 0.8304 | 0.8539 | 955 |
+| MI | 0.9231 | 0.7713 | 0.6870 | 0.9315 | 0.7267 | 540 |
+| STTC | 0.9293 | 0.7886 | 0.6288 | 0.9450 | 0.6997 | 528 |
+| CD | 0.9341 | 0.7846 | 0.7434 | 0.9388 | 0.7635 | 495 |
+| HYP | 0.8144 | 0.6182 | 0.2537 | 0.9776 | 0.3598 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9003 |
+| Macro F1  | 0.6857 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9366 | 0.7953 | 0.9159 | 0.8100 | 0.8514 | 963 |
+| MI | 0.9215 | 0.7931 | 0.6691 | 0.9403 | 0.7258 | 550 |
+| STTC | 0.9228 | 0.8053 | 0.6430 | 0.9505 | 0.7150 | 521 |
+| CD | 0.9178 | 0.7867 | 0.7137 | 0.9422 | 0.7484 | 496 |
+| HYP | 0.8026 | 0.5846 | 0.2901 | 0.9715 | 0.3878 | 262 |
+
+
+---
+
+## Experiment — LEADWISE (Dec 2026)
+
+**Run:** `leadwise_v1`  |  **Params:** 211,205  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 95 / stop 100)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9013 |
+| Macro F1  | 0.6698 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9347 | 0.8151 | 0.8953 | 0.8371 | 0.8533 | 955 |
+| MI | 0.9148 | 0.7684 | 0.6759 | 0.9315 | 0.7192 | 540 |
+| STTC | 0.9263 | 0.7714 | 0.6648 | 0.9357 | 0.7141 | 528 |
+| CD | 0.9169 | 0.8333 | 0.6667 | 0.9600 | 0.7407 | 495 |
+| HYP | 0.8136 | 0.7000 | 0.2090 | 0.9872 | 0.3218 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9009 |
+| Macro F1  | 0.6656 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9364 | 0.7982 | 0.9117 | 0.8142 | 0.8512 | 963 |
+| MI | 0.9050 | 0.7666 | 0.6091 | 0.9366 | 0.6788 | 550 |
+| STTC | 0.9306 | 0.7939 | 0.6948 | 0.9426 | 0.7410 | 521 |
+| CD | 0.9076 | 0.8324 | 0.6310 | 0.9621 | 0.7179 | 496 |
+| HYP | 0.8251 | 0.6224 | 0.2328 | 0.9805 | 0.3389 | 262 |
+
+
+---
+
+## Experiment — DUALBRANCH (Dec 2026)
+
+**Run:** `dualbranch_v1`  |  **Params:** 5,022,126  |  **Input:** 100 Hz
+
+### Validation (best checkpoint, epoch 43 / stop 58)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9117 |
+| Macro F1  | 0.6932 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9382 | 0.8323 | 0.8733 | 0.8589 | 0.8523 | 955 |
+| MI | 0.9267 | 0.8822 | 0.5130 | 0.9770 | 0.6487 | 540 |
+| STTC | 0.9328 | 0.7155 | 0.7955 | 0.8968 | 0.7534 | 528 |
+| CD | 0.9254 | 0.7544 | 0.7758 | 0.9243 | 0.7649 | 495 |
+| HYP | 0.8356 | 0.5926 | 0.3582 | 0.9649 | 0.4465 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9076 |
+| Macro F1  | 0.6856 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9352 | 0.8213 | 0.8879 | 0.8444 | 0.8533 | 963 |
+| MI | 0.9244 | 0.8632 | 0.5164 | 0.9720 | 0.6462 | 550 |
+| STTC | 0.9280 | 0.7335 | 0.7869 | 0.9090 | 0.7593 | 521 |
+| CD | 0.9093 | 0.7578 | 0.7379 | 0.9296 | 0.7477 | 496 |
+| HYP | 0.8410 | 0.5026 | 0.3626 | 0.9504 | 0.4213 | 262 |
+
+
+---
+
+## Ensemble Evaluation — All Combinations (Dec 2026)
+
+**Models evaluated:** `cnn1d_100hz`, `xresnet_100hz`, `s4d_100hz`, `mlbf`, `mbcnnatt`, `leadwise`, `dualbranch`
+
+**Method:** Average of predicted probabilities (soft voting).
+**Metric:** Macro AUC on the official PTB-XL test set (fold 10).
+All models share the same train/val/test splits (PTB-XL `strat_fold`, deterministic).
+
+### Individual model baselines
+
+| Model | Test Macro AUC |
+|---|---|
+| mlbf | 0.9085 |
+| dualbranch | 0.9076 |
+| leadwise | 0.9009 |
+| mbcnnatt | 0.9003 |
+| cnn1d_100hz | 0.8971 |
+| xresnet_100hz | 0.8920 |
+| s4d_100hz | 0.8506 |
+
+### Top 20 ensemble combinations (2- and 3-model)
+
+| Rank | Members | Size | Macro AUC | NORM | MI | STTC | CD | HYP |
+|---|---|---|---|---|---|---|---|---|
+| 1 | xresnet_100hz + mlbf + dualbranch | 3 | 0.9163 | 0.9438 | 0.9288 | 0.9336 | 0.9283 | 0.8469 |
+| 2 | mlbf + mbcnnatt + dualbranch | 3 | 0.9163 | 0.9448 | 0.9328 | 0.9339 | 0.9288 | 0.8412 |
+| 3 | mlbf + dualbranch | 2 | 0.9159 | 0.9442 | 0.9300 | 0.9332 | 0.9257 | 0.8466 |
+| 4 | cnn1d_100hz + mlbf + dualbranch | 3 | 0.9158 | 0.9448 | 0.9272 | 0.9353 | 0.9258 | 0.8459 |
+| 5 | mlbf + leadwise + dualbranch | 3 | 0.9158 | 0.9441 | 0.9276 | 0.9357 | 0.9253 | 0.8463 |
+| 6 | xresnet_100hz + mbcnnatt + dualbranch | 3 | 0.9147 | 0.9425 | 0.9306 | 0.9320 | 0.9272 | 0.8410 |
+| 7 | mbcnnatt + leadwise + dualbranch | 3 | 0.9140 | 0.9430 | 0.9288 | 0.9352 | 0.9236 | 0.8395 |
+| 8 | cnn1d_100hz + mbcnnatt + dualbranch | 3 | 0.9138 | 0.9437 | 0.9284 | 0.9347 | 0.9234 | 0.8389 |
+| 9 | xresnet_100hz + mlbf + leadwise | 3 | 0.9138 | 0.9432 | 0.9239 | 0.9351 | 0.9292 | 0.8375 |
+| 10 | xresnet_100hz + mlbf + mbcnnatt | 3 | 0.9133 | 0.9437 | 0.9305 | 0.9329 | 0.9300 | 0.8295 |
+| 11 | mlbf + mbcnnatt + leadwise | 3 | 0.9132 | 0.9442 | 0.9290 | 0.9339 | 0.9284 | 0.8305 |
+| 12 | mbcnnatt + dualbranch | 2 | 0.9131 | 0.9417 | 0.9303 | 0.9327 | 0.9229 | 0.8380 |
+| 13 | xresnet_100hz + leadwise + dualbranch | 3 | 0.9129 | 0.9410 | 0.9213 | 0.9332 | 0.9235 | 0.8455 |
+| 14 | cnn1d_100hz + xresnet_100hz + mlbf | 3 | 0.9126 | 0.9431 | 0.9227 | 0.9337 | 0.9281 | 0.8353 |
+| 15 | cnn1d_100hz + mlbf + mbcnnatt | 3 | 0.9126 | 0.9447 | 0.9286 | 0.9341 | 0.9279 | 0.8278 |
+| 16 | mlbf + leadwise | 2 | 0.9125 | 0.9434 | 0.9236 | 0.9337 | 0.9257 | 0.8359 |
+| 17 | cnn1d_100hz + mlbf + leadwise | 3 | 0.9121 | 0.9435 | 0.9214 | 0.9354 | 0.9256 | 0.8348 |
+| 18 | cnn1d_100hz + xresnet_100hz + dualbranch | 3 | 0.9119 | 0.9408 | 0.9199 | 0.9316 | 0.9224 | 0.8446 |
+| 19 | xresnet_100hz + mbcnnatt + leadwise | 3 | 0.9117 | 0.9425 | 0.9260 | 0.9332 | 0.9273 | 0.8295 |
+| 20 | cnn1d_100hz + mlbf | 2 | 0.9116 | 0.9440 | 0.9223 | 0.9332 | 0.9261 | 0.8323 |
+
+### Best combination
+
+**xresnet_100hz + mlbf + dualbranch** — Macro AUC = **0.9163**
+
+Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.8469

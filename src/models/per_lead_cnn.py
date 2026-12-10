@@ -53,18 +53,17 @@ SUPERCLASSES = ["NORM", "MI", "STTC", "CD", "HYP"]
 class _LeadBranch(nn.Module):
     """Single-lead CNN + BiGRU feature extractor.
 
-    k=5 (~50 ms @ 100 Hz) captures the full QRS complex.
-    k=3 refinement follows, empirically the best single-kernel ResNet pattern
-    (Strodthoff et al. 2021: xresnet1d101 uses k=5 in residual blocks).
+    Default kernels (100 Hz): k1=5 (~50 ms, full QRS), k2=3 (refinement).
+    For 500 Hz use k1=25 (~50 ms), k2=15 (~30 ms).
     BiGRU adds sequential context after spatial downsampling.
     """
 
-    def __init__(self, feat_dim: int = 256) -> None:
+    def __init__(self, feat_dim: int = 256, k1: int = 5, k2: int = 3) -> None:
         super().__init__()
         self.cnn = nn.Sequential(
-            nn.Conv1d(1, 32, kernel_size=5, padding=2, bias=False),
+            nn.Conv1d(1, 32, kernel_size=k1, padding=k1 // 2, bias=False),
             nn.BatchNorm1d(32), nn.ReLU(inplace=True),
-            nn.Conv1d(32, 64, kernel_size=3, padding=1, bias=False),
+            nn.Conv1d(32, 64, kernel_size=k2, padding=k2 // 2, bias=False),
             nn.BatchNorm1d(64), nn.ReLU(inplace=True),
             nn.AdaptiveMaxPool1d(128),                                 # → (B, 64, 128)
         )
@@ -107,29 +106,31 @@ class _LeadAttentionFusion(nn.Module):
 
 
 class _MARNBlock(nn.Module):
-    """Multi-scale Attention Residual block: parallel k={3,5,7}.
+    """Multi-scale Attention Residual block with 3 parallel kernels.
 
+    Default kernels (100 Hz): k={3,5,7} → 30/50/70 ms.
+    For 500 Hz use k={15,25,35} → 30/50/70 ms (physiologically equivalent).
     Confirmed kernel set from Dual-Branch / MARN paper (Appl. Soft Comput. 2025).
-    At 100 Hz: k=3 (~30 ms, QRS peak), k=5 (~50 ms, QRS), k=7 (~70 ms, P/T onset).
     """
 
-    def __init__(self, channels: int) -> None:
+    def __init__(self, channels: int, kernels: tuple[int, int, int] = (3, 5, 7)) -> None:
         super().__init__()
+        k1, k2, k3 = kernels
         d = channels // 3
-        self.conv3 = nn.Sequential(
-            nn.Conv1d(channels, d, 3, padding=1, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
+        self.conv_a = nn.Sequential(
+            nn.Conv1d(channels, d, k1, padding=k1 // 2, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
         )
-        self.conv5 = nn.Sequential(
-            nn.Conv1d(channels, d, 5, padding=2, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
+        self.conv_b = nn.Sequential(
+            nn.Conv1d(channels, d, k2, padding=k2 // 2, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
         )
-        self.conv7 = nn.Sequential(
-            nn.Conv1d(channels, d, 7, padding=3, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
+        self.conv_c = nn.Sequential(
+            nn.Conv1d(channels, d, k3, padding=k3 // 2, bias=False), nn.BatchNorm1d(d), nn.ReLU(inplace=True),
         )
         self.residual = nn.Conv1d(channels, d * 3, kernel_size=1, bias=False)
         self.out_channels = d * 3
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, C, T)
-        h = torch.cat([self.conv3(x), self.conv5(x), self.conv7(x)], dim=1)
+        h = torch.cat([self.conv_a(x), self.conv_b(x), self.conv_c(x)], dim=1)
         return h + self.residual(x)
 
 
@@ -154,11 +155,12 @@ class MLBFNet(nn.Module):
         num_classes: int = 5,
         feat_dim: int = 256,
         alpha: float = 0.4,
+        lead_k: tuple[int, int] = (5, 3),
     ) -> None:
         super().__init__()
         self.alpha = alpha
         self.branches = nn.ModuleList(
-            [_LeadBranch(feat_dim) for _ in range(num_leads)]
+            [_LeadBranch(feat_dim, k1=lead_k[0], k2=lead_k[1]) for _ in range(num_leads)]
         )
         self.branch_heads = nn.ModuleList(
             [nn.Linear(feat_dim, num_classes) for _ in range(num_leads)]
@@ -208,10 +210,11 @@ class MBCNNAttNet(nn.Module):
         num_leads: int = 12,
         num_classes: int = 5,
         feat_dim: int = 256,
+        lead_k: tuple[int, int] = (5, 3),
     ) -> None:
         super().__init__()
         self.branches = nn.ModuleList(
-            [_LeadBranch(feat_dim) for _ in range(num_leads)]
+            [_LeadBranch(feat_dim, k1=lead_k[0], k2=lead_k[1]) for _ in range(num_leads)]
         )
         self.fusion = _LeadAttentionFusion(feat_dim)
         self.classifier = nn.Sequential(
@@ -249,25 +252,28 @@ class MBCNNAttNet(nn.Module):
 class _GroupBranch(nn.Module):
     """Multi-scale CNN branch for a clinical group of N leads.
 
-    Parallel kernels {5, 9, 15} @ 100 Hz cover:
-      k=5  (~50 ms)  : full QRS complex
-      k=9  (~90 ms)  : P wave / T wave body
-      k=15 (~150 ms) : full T wave / ST segment
-    At 500 Hz use {9, 19, 39} (Inception1D-style).
+    Default kernels (100 Hz): k={5,9,15} → 50/90/150 ms.
+    For 500 Hz use k={25,45,75} → 50/90/150 ms (physiologically equivalent).
     """
 
-    def __init__(self, n_leads: int, feat_dim: int = 126) -> None:
+    def __init__(
+        self,
+        n_leads: int,
+        feat_dim: int = 126,
+        kernels: tuple[int, int, int] = (5, 9, 15),
+    ) -> None:
         super().__init__()
+        k1, k2, k3 = kernels
         d = feat_dim // 3
-        self.conv5  = nn.Conv1d(n_leads, d, 5,  padding=2,  bias=False)
-        self.conv9  = nn.Conv1d(n_leads, d, 9,  padding=4,  bias=False)
-        self.conv15 = nn.Conv1d(n_leads, d, 15, padding=7,  bias=False)
+        self.conv_a = nn.Conv1d(n_leads, d, k1, padding=k1 // 2, bias=False)
+        self.conv_b = nn.Conv1d(n_leads, d, k2, padding=k2 // 2, bias=False)
+        self.conv_c = nn.Conv1d(n_leads, d, k3, padding=k3 // 2, bias=False)
         self.bn   = nn.BatchNorm1d(d * 3)
         self.pool = nn.AdaptiveAvgPool1d(1)
         self.out_dim = d * 3
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # x: (B, n_leads, T)
-        h = torch.cat([self.conv5(x), self.conv9(x), self.conv15(x)], dim=1)
+        h = torch.cat([self.conv_a(x), self.conv_b(x), self.conv_c(x)], dim=1)
         return self.pool(F.relu(self.bn(h))).squeeze(-1)  # (B, out_dim)
 
 
@@ -284,12 +290,14 @@ class LeadwiseClusterNet(nn.Module):
         num_classes: int = 5,
         feat_dim: int = 126,
         lead_groups: dict[str, list[int]] | None = None,
+        group_kernels: tuple[int, int, int] = (5, 9, 15),
     ) -> None:
         super().__init__()
         groups = lead_groups or LEAD_GROUPS
         self._group_indices = list(groups.values())
         self.branches = nn.ModuleList([
-            _GroupBranch(len(idx), feat_dim) for idx in self._group_indices
+            _GroupBranch(len(idx), feat_dim, kernels=group_kernels)
+            for idx in self._group_indices
         ])
         total_dim = sum(b.out_dim for b in self.branches)
         self.classifier = nn.Sequential(
@@ -315,20 +323,30 @@ class LeadwiseClusterNet(nn.Module):
 # ---------------------------------------------------------------------------
 
 class _PerLeadStream(nn.Module):
-    """Per-lead stream: 12 MARN branches + scalar attention aggregation."""
+    """Per-lead stream: 12 MARN branches + scalar attention aggregation.
 
-    def __init__(self, num_leads: int = 12, feat_dim: int = 256) -> None:
+    stem_k: stem conv kernel. 100 Hz default=5; 500 Hz use 25.
+    marn_kernels: MARN parallel kernels. 100 Hz default=(3,5,7); 500 Hz use (15,25,35).
+    """
+
+    def __init__(
+        self,
+        num_leads: int = 12,
+        feat_dim: int = 256,
+        stem_k: int = 5,
+        marn_kernels: tuple[int, int, int] = (3, 5, 7),
+    ) -> None:
         super().__init__()
         marn_out = (feat_dim // 3) * 3           # round down to multiple of 3
 
         self.stem_convs = nn.ModuleList([
             nn.Sequential(
-                nn.Conv1d(1, feat_dim, 5, padding=2, bias=False),
+                nn.Conv1d(1, feat_dim, stem_k, padding=stem_k // 2, bias=False),
                 nn.BatchNorm1d(feat_dim), nn.ReLU(inplace=True),
             ) for _ in range(num_leads)
         ])
         self.marn_blocks = nn.ModuleList([
-            _MARNBlock(feat_dim) for _ in range(num_leads)
+            _MARNBlock(feat_dim, kernels=marn_kernels) for _ in range(num_leads)
         ])
         self.pool = nn.AdaptiveAvgPool1d(1)
         self.attn = _LeadAttentionFusion(marn_out)
@@ -348,18 +366,25 @@ class _PerLeadStream(nn.Module):
 class _JointStream(nn.Module):
     """Joint stream: all 12 leads as channels, broad-to-fine kernels.
 
-    k=7 (~70 ms) → k=5 (~50 ms) → k=3 (refinement) @ 100 Hz.
+    Default (100 Hz): k={7,5,3} → 70/50/30 ms.
+    For 500 Hz use k={35,25,15} → 70/50/30 ms (physiologically equivalent).
     Captures global inter-lead correlations.
     """
 
-    def __init__(self, num_leads: int = 12, feat_dim: int = 256) -> None:
+    def __init__(
+        self,
+        num_leads: int = 12,
+        feat_dim: int = 256,
+        joint_kernels: tuple[int, int, int] = (7, 5, 3),
+    ) -> None:
         super().__init__()
+        k1, k2, k3 = joint_kernels
         self.encoder = nn.Sequential(
-            nn.Conv1d(num_leads, 64,       7, padding=3, bias=False),
+            nn.Conv1d(num_leads, 64,       k1, padding=k1 // 2, bias=False),
             nn.BatchNorm1d(64),  nn.ReLU(inplace=True),
-            nn.Conv1d(64,        128,      5, padding=2, bias=False),
+            nn.Conv1d(64,        128,      k2, padding=k2 // 2, bias=False),
             nn.BatchNorm1d(128), nn.ReLU(inplace=True),
-            nn.Conv1d(128,       feat_dim, 3, padding=1, bias=False),
+            nn.Conv1d(128,       feat_dim, k3, padding=k3 // 2, bias=False),
             nn.BatchNorm1d(feat_dim), nn.ReLU(inplace=True),
             nn.AdaptiveAvgPool1d(1), nn.Flatten(),
         )
@@ -383,13 +408,16 @@ class DualBranchNet(nn.Module):
         num_classes: int = 5,
         feat_dim: int = 256,
         fusion: str = "concat",
+        stem_k: int = 5,
+        marn_kernels: tuple[int, int, int] = (3, 5, 7),
+        joint_kernels: tuple[int, int, int] = (7, 5, 3),
     ) -> None:
         super().__init__()
         assert fusion in ("concat", "sum", "gate"), f"Unknown fusion: {fusion}"
         self.fusion = fusion
 
-        self._per_lead = _PerLeadStream(num_leads, feat_dim)
-        self._joint    = _JointStream(num_leads, feat_dim)
+        self._per_lead = _PerLeadStream(num_leads, feat_dim, stem_k=stem_k, marn_kernels=marn_kernels)
+        self._joint    = _JointStream(num_leads, feat_dim, joint_kernels=joint_kernels)
 
         # per-lead stream output may differ from feat_dim (rounded to 3×n)
         pl_dim = self._per_lead._marn_out

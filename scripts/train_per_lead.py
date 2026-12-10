@@ -64,23 +64,34 @@ SUPERCLASSES = ["NORM", "MI", "STTC", "CD", "HYP"]
 # Phase 1: legacy architectures at 100 Hz
 # Phase 2: per-lead multi-branch architectures
 ARCH_ORDER = [
+    # Legacy architectures at 100 Hz
     "cnn1d_100hz",
     "xresnet_100hz",
     "s4d_100hz",
+    # Per-lead architectures at 100 Hz (paper-validated kernels)
     "mlbf",
     "mbcnnatt",
     "leadwise",
     "dualbranch",
+    # Per-lead architectures at 500 Hz (physiologically-scaled kernels ×5)
+    "mlbf_500hz",
+    "mbcnnatt_500hz",
+    "leadwise_500hz",
+    "dualbranch_500hz",
 ]
 
 CONFIG_MAP = {
-    "cnn1d_100hz":   "configs/cnn1d_100hz.yaml",
-    "xresnet_100hz": "configs/xresnet_100hz.yaml",
-    "s4d_100hz":     "configs/s4d_100hz.yaml",
-    "mlbf":          "configs/mlbf_v1.yaml",
-    "mbcnnatt":      "configs/mbcnnatt_v1.yaml",
-    "leadwise":      "configs/leadwise_v1.yaml",
-    "dualbranch":    "configs/dualbranch_v1.yaml",
+    "cnn1d_100hz":     "configs/cnn1d_100hz.yaml",
+    "xresnet_100hz":   "configs/xresnet_100hz.yaml",
+    "s4d_100hz":       "configs/s4d_100hz.yaml",
+    "mlbf":            "configs/mlbf_v1.yaml",
+    "mbcnnatt":        "configs/mbcnnatt_v1.yaml",
+    "leadwise":        "configs/leadwise_v1.yaml",
+    "dualbranch":      "configs/dualbranch_v1.yaml",
+    "mlbf_500hz":      "configs/mlbf_500hz.yaml",
+    "mbcnnatt_500hz":  "configs/mbcnnatt_500hz.yaml",
+    "leadwise_500hz":  "configs/leadwise_500hz.yaml",
+    "dualbranch_500hz":"configs/dualbranch_500hz.yaml",
 }
 
 EXPERIMENTS_LOG = Path("docs/research/07_experiments_log.md")
@@ -372,13 +383,50 @@ Per-class AUC: {" | ".join(f"{c}: {best['per_class_auc'][c]:.4f}" for c in SUPER
 # Build model from config
 # ---------------------------------------------------------------------------
 
+def _kernel_sets(sampling_rate: int) -> dict:
+    """Return physiologically-scaled kernel sizes for the given sampling rate.
+
+    At 100 Hz (baseline from papers):
+      lead_k      = (5, 3)       →  50 ms / 30 ms
+      marn        = (3, 5, 7)    →  30 / 50 / 70 ms
+      group       = (5, 9, 15)   →  50 / 90 / 150 ms
+      stem        = 5            →  50 ms
+      joint       = (7, 5, 3)    →  70 / 50 / 30 ms
+
+    At 500 Hz (×5 scale, all odd):
+      lead_k      = (25, 15)
+      marn        = (15, 25, 35)
+      group       = (25, 45, 75)
+      stem        = 25
+      joint       = (35, 25, 15)
+    """
+    if sampling_rate == 500:
+        return {
+            "lead_k":       (25, 15),
+            "marn_kernels": (15, 25, 35),
+            "group_kernels": (25, 45, 75),
+            "stem_k":       25,
+            "joint_kernels": (35, 25, 15),
+        }
+    # default: 100 Hz
+    return {
+        "lead_k":       (5, 3),
+        "marn_kernels": (3, 5, 7),
+        "group_kernels": (5, 9, 15),
+        "stem_k":       5,
+        "joint_kernels": (7, 5, 3),
+    }
+
+
 def _build_model(arch: str, cfg: dict):
     """Instantiate a model from arch key + loaded config dict."""
-    architecture = cfg["model"]["architecture"]
-    model_cfg    = cfg["model"]
-    data_cfg     = cfg["data"]
-    n_leads      = data_cfg.get("leads", 12)
-    n_classes    = model_cfg["num_classes"]
+    architecture  = cfg["model"]["architecture"]
+    model_cfg     = cfg["model"]
+    data_cfg      = cfg["data"]
+    n_leads       = data_cfg.get("leads", 12)
+    n_classes     = model_cfg["num_classes"]
+    sampling_rate = data_cfg.get("sampling_rate", 100)
+    ks            = _kernel_sets(sampling_rate)
 
     if architecture == "mlbf":
         from src.models.per_lead_cnn import MLBFNet
@@ -387,6 +435,7 @@ def _build_model(arch: str, cfg: dict):
             num_classes=n_classes,
             feat_dim=model_cfg.get("feat_dim", 256),
             alpha=model_cfg.get("alpha", 0.4),
+            lead_k=ks["lead_k"],
         )
     if architecture == "mbcnnatt":
         from src.models.per_lead_cnn import MBCNNAttNet
@@ -394,12 +443,14 @@ def _build_model(arch: str, cfg: dict):
             num_leads=n_leads,
             num_classes=n_classes,
             feat_dim=model_cfg.get("feat_dim", 256),
+            lead_k=ks["lead_k"],
         )
     if architecture == "leadwise":
         from src.models.per_lead_cnn import LeadwiseClusterNet
         return LeadwiseClusterNet(
             num_classes=n_classes,
             feat_dim=model_cfg.get("feat_dim", 126),
+            group_kernels=ks["group_kernels"],
         )
     if architecture == "dualbranch":
         from src.models.per_lead_cnn import DualBranchNet
@@ -408,6 +459,9 @@ def _build_model(arch: str, cfg: dict):
             num_classes=n_classes,
             feat_dim=model_cfg.get("feat_dim", 256),
             fusion=model_cfg.get("fusion", "concat"),
+            stem_k=ks["stem_k"],
+            marn_kernels=ks["marn_kernels"],
+            joint_kernels=ks["joint_kernels"],
         )
     if architecture == "cnn_1d":
         from src.models.cnn1d import CNN1D
