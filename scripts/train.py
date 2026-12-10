@@ -173,7 +173,14 @@ def _train_cnn(cfg: dict, dataset, run_dir: Path, checkpoint_dir: Path) -> None:
     if best_ckpt.exists():
         trainer.load_checkpoint(best_ckpt)
         val_metrics = trainer.evaluate(X_val, y_val)
-        _print_metrics(val_metrics, "val (best ckpt)")
+        logger.info(
+            "[val (best ckpt)]  macro_auc=%.4f | %s",
+            val_metrics.get("macro_auc", float("nan")),
+            "  ".join(
+                f"{c}:{val_metrics.get('per_class_auc', {}).get(c, float('nan')):.3f}"
+                for c in ["NORM", "MI", "STTC", "CD", "HYP"]
+            ),
+        )
         _save_json(val_metrics, run_dir / "metrics_val.json")
 
 
@@ -204,6 +211,117 @@ def _train_xresnet(cfg: dict, dataset, run_dir: Path, checkpoint_dir: Path) -> N
     })
 
     logger.info("=== %s training ===", architecture)
+    logger.info("Loading train split...")
+    X_train, y_train = dataset.get_split("train")
+    logger.info("Train: %d records  labels shape: %s", len(X_train), y_train.shape)
+    logger.info("Loading val split...")
+    X_val, y_val = dataset.get_split("val")
+
+    trainer = Trainer(model, trainer_cfg)
+    history = trainer.fit(X_train, y_train, X_val, y_val)
+
+    _save_json({"history": history}, run_dir / "history.json")
+
+    best_ckpt = checkpoint_dir / "best.pt"
+    if best_ckpt.exists():
+        trainer.load_checkpoint(best_ckpt)
+        val_metrics = trainer.evaluate(X_val, y_val)
+        logger.info(
+            "[val (best ckpt)]  macro_auc=%.4f | %s",
+            val_metrics.get("macro_auc", float("nan")),
+            "  ".join(
+                f"{c}:{val_metrics.get('per_class_auc', {}).get(c, float('nan')):.3f}"
+                for c in ["NORM", "MI", "STTC", "CD", "HYP"]
+            ),
+        )
+        _save_json(val_metrics, run_dir / "metrics_val.json")
+
+
+def _train_fc(cfg: dict, dataset, run_dir: Path, checkpoint_dir: Path) -> None:
+    """Train the fully-connected baseline (no convolutions)."""
+    try:
+        from src.models.fc import ECGFC
+        from src.training.trainer import Trainer, TrainerConfig
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required for FC training: pip install torch") from exc
+
+    model_cfg = cfg["model"]
+    data_cfg = cfg["data"]
+
+    model = ECGFC(
+        n_leads=data_cfg.get("leads", 12),
+        n_classes=model_cfg["num_classes"],
+        pool_size=model_cfg.get("pool_size", 200),
+        hidden=tuple(model_cfg.get("hidden", [512, 256])),
+        dropout=model_cfg.get("dropout", 0.4),
+    )
+    logger.info("ECGFC: %s parameters", f"{model.count_parameters():,}")
+
+    trainer_cfg = TrainerConfig.from_dict({
+        **cfg.get("training", {}),
+        "checkpoint_dir": checkpoint_dir,
+        "device": "auto",
+    })
+
+    logger.info("=== FC training ===")
+    logger.info("Loading train split...")
+    X_train, y_train = dataset.get_split("train")
+    logger.info("Train: %d records  labels shape: %s", len(X_train), y_train.shape)
+    logger.info("Loading val split...")
+    X_val, y_val = dataset.get_split("val")
+
+    trainer = Trainer(model, trainer_cfg)
+    history = trainer.fit(X_train, y_train, X_val, y_val)
+
+    _save_json({"history": history}, run_dir / "history.json")
+
+    best_ckpt = checkpoint_dir / "best.pt"
+    if best_ckpt.exists():
+        trainer.load_checkpoint(best_ckpt)
+        val_metrics = trainer.evaluate(X_val, y_val)
+        logger.info(
+            "[val (best ckpt)]  macro_auc=%.4f | %s",
+            val_metrics.get("macro_auc", float("nan")),
+            "  ".join(
+                f"{c}:{val_metrics.get('per_class_auc', {}).get(c, float('nan')):.3f}"
+                for c in ["NORM", "MI", "STTC", "CD", "HYP"]
+            ),
+        )
+        _save_json(val_metrics, run_dir / "metrics_val.json")
+
+
+def _train_ecgfounder(cfg: dict, dataset, run_dir: Path, checkpoint_dir: Path) -> None:
+    """Fine-tune ECGFounder with LoRA adapters."""
+    try:
+        from src.models.ecgfounder import build_ecgfounder_lora
+        from src.training.trainer import Trainer, TrainerConfig
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required for ECGFounder training: pip install torch") from exc
+
+    model_cfg = cfg["model"]
+
+    model = build_ecgfounder_lora(
+        n_classes=model_cfg["num_classes"],
+        rank=model_cfg.get("lora_rank", 8),
+        alpha=model_cfg.get("lora_alpha", 16.0),
+        unfreeze_last_n_stages=model_cfg.get("unfreeze_last_n_stages", 0),
+        checkpoint=model_cfg.get("checkpoint"),
+        hf_cache_dir=model_cfg.get("hf_cache_dir", "checkpoints/ecgfounder"),
+    )
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total = sum(p.numel() for p in model.parameters())
+    logger.info(
+        "ECGFounder-LoRA: %s trainable / %s total  (%.1f%%)",
+        f"{trainable:,}", f"{total:,}", 100 * trainable / total,
+    )
+
+    trainer_cfg = TrainerConfig.from_dict({
+        **cfg.get("training", {}),
+        "checkpoint_dir": checkpoint_dir,
+        "device": "auto",
+    })
+
+    logger.info("=== ECGFounder-LoRA training ===")
     logger.info("Loading train split...")
     X_train, y_train = dataset.get_split("train")
     logger.info("Train: %d records  labels shape: %s", len(X_train), y_train.shape)
@@ -353,20 +471,25 @@ def main() -> None:
     report = dataset.validate_splits()
     logger.info("Split validation: %s", report)
 
-    xresnet_architectures = {"xresnet1d50", "xresnet1d101"}
+    _XRESNET_ARCHS = {"xresnet1d50", "xresnet1d101"}
 
     if architecture in BASELINE_NAMES:
         _train_baseline(cfg, dataset, run_dir)
+    elif architecture == "fc":
+        _train_fc(cfg, dataset, run_dir, checkpoint_dir)
     elif architecture == "cnn_1d":
         _train_cnn(cfg, dataset, run_dir, checkpoint_dir)
-    elif architecture in xresnet_architectures:
+    elif architecture in _XRESNET_ARCHS:
         _train_xresnet(cfg, dataset, run_dir, checkpoint_dir)
     elif architecture == "s4d":
         _train_s4d(cfg, dataset, run_dir, checkpoint_dir, resume_from=args.resume)
+    elif architecture == "ecgfounder_lora":
+        _train_ecgfounder(cfg, dataset, run_dir, checkpoint_dir)
     else:
+        all_archs = ["fc", "cnn_1d", "ecgfounder_lora"] + list(_XRESNET_ARCHS) + ["s4d"] + BASELINE_NAMES
         raise SystemExit(
             f"Unknown architecture: '{architecture}'. "
-            f"Choose from: cnn_1d, xresnet1d50, xresnet1d101, s4d, {', '.join(BASELINE_NAMES)}"
+            f"Choose from: {', '.join(sorted(all_archs))}"
         )
 
     logger.info("Done. Outputs saved to %s", run_dir)

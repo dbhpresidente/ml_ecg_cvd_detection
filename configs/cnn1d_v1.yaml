@@ -1,0 +1,48 @@
+# cnn1d_v1.yaml — Residual CNN1D in multilabel mode (5 superclasses)
+#
+# Same CNN1D architecture as default.yaml but configured for multilabel PTB-XL:
+#   - 5 output classes (NORM/MI/STTC/CD/HYP)
+#   - min_confidence=0.0 (full dataset, benchmark protocol)
+#   - OneCycleLR (same recipe as xresnet_v6)
+#   - bandpass + notch + zscore preprocessing
+#
+# Expected test AUC: 0.88–0.91 (above FC, below XResNet1D-50).
+
+experiment:
+  name: cnn1d_v1
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: cnn_1d
+  num_classes: 5
+  dropout: 0.3
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 50
+  batch_size: 32
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

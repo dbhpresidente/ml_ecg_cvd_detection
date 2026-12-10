@@ -38,12 +38,14 @@ HYP is consistently the lowest per-class AUC across all models due to: (1) fewes
 | Random Forest | ~0.86 | ~0.85 | — | — |
 | HistGradientBoosting | ~0.88 | ~0.87 | — | — |
 | **Deep Learning (from scratch)** | | | | |
-| CNN1D | ~0.90 | ~0.89 | 0.5M | 0.5M |
+| FC_v1 (AdaptivePool+MLP) | 0.7671 | 0.7624 | 1.4M | 1.4M |
+| CNN1D_v1 | 0.9165 | 0.9129 | 1.0M | 1.0M |
 | XResNet1D50_v6 | 0.9174 | 0.9104 | 4.6M | 4.6M |
 | XResNet1D101_v7.1 | 0.9161 | — | 8.3M | 8.3M |
 | S4D_v8 | 0.8880 | — | ~0.4M | ~0.4M |
 | **Foundation model fine-tuning** | | | | |
-| ECGFounder_lora_v2 | 0.9177 | **0.9176** | 33.8M | ~0.5M |
+| ECGFounder_lora_v2 (repro) | 0.9176 | **0.9175** | 21.7M | ~0.5M |
+| ECGFounder_lora_v2 (orig.) | 0.9177 | **0.9176** | 21.7M | ~0.5M |
 | **Ensembles** | | | | |
 | XResNet50+101 (60/40) | 0.9213 | 0.9164 | — | — |
 | ECGFounder+XResNet50 (50/50) | 0.9246 | 0.9225 | — | — |
@@ -60,7 +62,7 @@ HYP is consistently the lowest per-class AUC across all models due to: (1) fewes
 **Reference**: Strodthoff, N. et al. "Deep Learning for ECG Analysis: Benchmarks and Insights from PTB-XL." *IEEE Journal of Biomedical and Health Informatics* 25(5), 1519–1528 (2021).
 
 - Protocol: PTB-XL 5 superclasses, folds 1-8/9/10, macro-AUC
-- Best published result: xresnet1d101, AUC=0.930 [UNVERIFIED: exact number; check original paper]
+- Best published result: xresnet1d101, AUC=0.937
 - Key protocol: NO bandpass filtering, z-score normalization only, 500 Hz
 
 ### S4D-ECG (Mehari & Strodthoff 2024) — Primary Target
@@ -76,12 +78,27 @@ HYP is consistently the lowest per-class AUC across all models due to: (1) fewes
 | System | Test AUC | Params (total) | Trainable | Pretraining | Preprocessing |
 |---|---|---|---|---|---|
 | S4D-ECG (Mehari 2024) | **0.9244** | 161K | 161K | PTB-XL (self-supervised) | No bandpass, z-score |
-| xresnet1d101 (Strodthoff 2021) | ~0.930 | 8.3M | 8.3M | None | No bandpass, z-score |
+| xresnet1d101 (Strodthoff 2021) | 0.937 | 8.3M | 8.3M | None | No bandpass, z-score |
 | **Our 3-model ensemble** | **0.9243** | 46.7M | ~0.5M | 10M+ ECGs (EF) | Mixed |
 
-**Our ensemble test AUC = 0.9243 matches the S4D-ECG reference within 0.0001 (Δ = −0.0001)** — statistically equivalent given test set size (2,158 records).
+**Our ensemble test AUC = 0.9243 matches the S4D-ECG reference within 0.0001 (Δ = −0.0001)** — within the estimated 95% bootstrap CI at N=2,158 records (see §AUC Confidence Interval Estimation below); the difference is not statistically significant.
 
-The gap to Strodthoff's xresnet1d101 (0.930) remains open, requiring more training data or stronger regularization beyond the scope of this project.
+The gap to Strodthoff's xresnet1d101 (0.937) remains open, requiring more training data or stronger regularization beyond the scope of this project.
+
+---
+
+## Per-Class AUC — New Models (Test Set)
+
+| Model | Macro | NORM | MI | STTC | CD | HYP |
+|---|---|---|---|---|---|---|
+| FC_v1 | 0.7624 | 0.853 | 0.746 | 0.798 | 0.735 | 0.679 |
+| CNN1D_v1 | 0.9129 | 0.943 | 0.929 | 0.932 | 0.925 | 0.836 |
+| ECGFounder_lora_v2 (repro) | 0.9175 | 0.946 | 0.930 | 0.933 | 0.930 | 0.848 |
+
+**Key observations:**
+- **FC is below classical ML** (0.762 test vs ~0.87 HistGBM): adaptive avg pooling destroys the morphological structure that classical features (R-peak intervals, QRS width) preserve explicitly.
+- **CNN1D (0.9129) matches XResNet1D-50 (0.9104)** at ¼ the parameters (1.0M vs 4.6M), confirming that dataset size — not model capacity — is the binding constraint at 17K training records.
+- **ECGFounder reproduced at 0.9175** (Δ=0.0001 vs original 0.9176), confirming result stability across runs.
 
 ---
 

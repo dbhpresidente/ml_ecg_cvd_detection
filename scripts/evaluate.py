@@ -7,6 +7,22 @@ Usage:
     # Evaluate CNN on test split
     python scripts/evaluate.py --checkpoint checkpoints/cnn_baseline/best.pt
 
+    # Evaluate XResNet1D-50
+    python scripts/evaluate.py --config configs/xresnet_v6.yaml \\
+        --checkpoint checkpoints/xresnet1d50_v6/best.pt
+
+    # Evaluate XResNet1D-101
+    python scripts/evaluate.py --config configs/xresnet_v7.yaml \\
+        --checkpoint checkpoints/xresnet_v7.1/best.pt
+
+    # Evaluate S4D
+    python scripts/evaluate.py --config configs/s4d_v8.yaml \\
+        --checkpoint checkpoints/s4d_v8/best.pt
+
+    # Evaluate ECGFounder-LoRA
+    python scripts/evaluate.py --config configs/ecgfounder_lora_v2.yaml \\
+        --checkpoint checkpoints/ecgfounder_lora_v2/best.pt
+
     # Evaluate baseline on val split
     python scripts/evaluate.py --config configs/baseline.yaml \\
         --checkpoint outputs/rf_baseline/model.pkl --split val
@@ -124,6 +140,40 @@ def _evaluate_baseline(
     _save_json(metrics, output_path)
 
 
+def _evaluate_torch(
+    model,
+    architecture: str,
+    checkpoint: Path,
+    split: str,
+    dataset,
+    output_path: Path,
+    cfg: dict | None = None,
+) -> None:
+    """Load a PyTorch checkpoint into *model* and evaluate on *split*."""
+    try:
+        from src.training.trainer import Trainer, TrainerConfig
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required: pip install torch") from exc
+
+    training_cfg: dict = {"device": "auto"}
+    if cfg is not None:
+        t = cfg.get("training", {})
+        training_cfg["mode"] = t.get("mode", cfg["data"].get("mode", "binary"))
+        training_cfg["num_classes"] = t.get("num_classes", cfg["model"].get("num_classes", 2))
+
+    trainer = Trainer(model, TrainerConfig.from_dict(training_cfg))
+    trainer.load_checkpoint(checkpoint)
+
+    logger.info("Loading %s split...", split)
+    X, y = dataset.get_split(split)
+
+    logger.info("Evaluating on %d records...", len(y))
+    metrics = trainer.evaluate(X, y)
+
+    _print_metrics_table(metrics, split, architecture)
+    _save_json(metrics, output_path)
+
+
 def _evaluate_cnn(
     cfg: dict,
     checkpoint: Path,
@@ -134,7 +184,6 @@ def _evaluate_cnn(
     """Rebuild CNN1D, load checkpoint weights, and evaluate."""
     try:
         from src.models.cnn1d import CNN1D
-        from src.training.trainer import Trainer, TrainerConfig
     except ImportError as exc:
         raise SystemExit("PyTorch is required: pip install torch") from exc
 
@@ -146,18 +195,123 @@ def _evaluate_cnn(
         n_classes=model_cfg["num_classes"],
         dropout=model_cfg.get("dropout", 0.3),
     )
+    _evaluate_torch(model, "cnn_1d", checkpoint, split, dataset, output_path, cfg)
 
-    trainer = Trainer(model, TrainerConfig(device="auto"))
-    trainer.load_checkpoint(checkpoint)
 
-    logger.info("Loading %s split...", split)
-    X, y = dataset.get_split(split)
+def _evaluate_fc(
+    cfg: dict,
+    checkpoint: Path,
+    split: str,
+    dataset,
+    output_path: Path,
+) -> None:
+    """Rebuild ECGFC, load checkpoint, and evaluate."""
+    try:
+        from src.models.fc import ECGFC
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required: pip install torch") from exc
 
-    logger.info("Evaluating on %d records...", len(y))
-    metrics = trainer.evaluate(X, y)
+    model_cfg = cfg["model"]
+    data_cfg = cfg["data"]
 
-    _print_metrics_table(metrics, split, "cnn_1d")
-    _save_json(metrics, output_path)
+    model = ECGFC(
+        n_leads=data_cfg.get("leads", 12),
+        n_classes=model_cfg["num_classes"],
+        pool_size=model_cfg.get("pool_size", 200),
+        hidden=tuple(model_cfg.get("hidden", [512, 256])),
+        dropout=model_cfg.get("dropout", 0.4),
+    )
+    _evaluate_torch(model, "fc", checkpoint, split, dataset, output_path, cfg)
+
+
+def _evaluate_xresnet(
+    cfg: dict,
+    checkpoint: Path,
+    split: str,
+    dataset,
+    output_path: Path,
+) -> None:
+    """Rebuild XResNet1D-50 or XResNet1D-101, load checkpoint, and evaluate."""
+    try:
+        from src.models.xresnet1d import xresnet1d50, xresnet1d101
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required: pip install torch") from exc
+
+    model_cfg = cfg["model"]
+    data_cfg = cfg["data"]
+    architecture = model_cfg["architecture"]
+
+    kwargs = dict(
+        n_leads=data_cfg["leads"],
+        n_classes=model_cfg["num_classes"],
+        dropout=model_cfg.get("dropout", 0.5),
+    )
+    if "kernel_size" in model_cfg:
+        kwargs["kernel_size"] = model_cfg["kernel_size"]
+
+    if architecture == "xresnet1d50":
+        model = xresnet1d50(**kwargs)
+    elif architecture == "xresnet1d101":
+        model = xresnet1d101(**kwargs)
+    else:
+        raise SystemExit(f"Unknown XResNet variant: '{architecture}'")
+
+    _evaluate_torch(model, architecture, checkpoint, split, dataset, output_path, cfg)
+
+
+def _evaluate_s4d(
+    cfg: dict,
+    checkpoint: Path,
+    split: str,
+    dataset,
+    output_path: Path,
+) -> None:
+    """Rebuild S4DModel, load checkpoint, and evaluate."""
+    try:
+        from src.models.s4d import S4DModel
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required: pip install torch") from exc
+
+    model_cfg = cfg["model"]
+    data_cfg = cfg["data"]
+
+    model = S4DModel(
+        n_leads=data_cfg["leads"],
+        n_classes=model_cfg["num_classes"],
+        d_model=model_cfg.get("d_model", 256),
+        d_state=model_cfg.get("d_state", 32),
+        n_layers=model_cfg.get("n_layers", 6),
+        dropout=model_cfg.get("dropout", 0.1),
+        gradient_checkpointing=False,  # inference: no need for recomputation
+    )
+    _evaluate_torch(model, "s4d", checkpoint, split, dataset, output_path, cfg)
+
+
+def _evaluate_ecgfounder(
+    cfg: dict,
+    checkpoint: Path,
+    split: str,
+    dataset,
+    output_path: Path,
+) -> None:
+    """Rebuild ECGFounder-LoRA, load fine-tuned checkpoint, and evaluate."""
+    try:
+        from src.models.ecgfounder import build_ecgfounder_lora
+    except ImportError as exc:
+        raise SystemExit("PyTorch is required: pip install torch") from exc
+
+    model_cfg = cfg["model"]
+
+    # build_ecgfounder_lora loads the pretrained backbone weights.
+    # The fine-tuned head/LoRA weights are restored by Trainer.load_checkpoint.
+    model = build_ecgfounder_lora(
+        n_classes=model_cfg["num_classes"],
+        rank=model_cfg.get("lora_rank", 8),
+        alpha=model_cfg.get("lora_alpha", 16.0),
+        checkpoint=model_cfg.get("checkpoint"),
+        hf_cache_dir=model_cfg.get("hf_cache_dir", "checkpoints/ecgfounder"),
+    )
+    _evaluate_torch(model, "ecgfounder_lora", checkpoint, split, dataset, output_path, cfg)
 
 
 # ---------------------------------------------------------------------------
@@ -207,9 +361,13 @@ def main() -> None:
     try:
         dataset = PTBXLDataset(
             data_dir=data_dir,
+            mode=cfg["data"].get("mode", "binary"),
             positive_classes=cfg["data"].get("positive_classes", ["MI", "STTC", "CD", "HYP"]),
             sampling_rate=cfg["data"]["sampling_rate"],
             min_confidence=cfg["data"].get("min_confidence", 100.0),
+            normalization=cfg["data"].get("normalization", "zscore"),
+            bandpass=cfg["data"].get("bandpass", True),
+            notch=cfg["data"].get("notch", True),
         )
     except FileNotFoundError as exc:
         raise SystemExit(
@@ -217,14 +375,27 @@ def main() -> None:
             "Download it first with:  python scripts/download_data.py"
         ) from exc
 
+    _XRESNET_ARCHS = {"xresnet1d50", "xresnet1d101"}
+    _S4D_ARCHS = {"s4d"}
+    _ECGFOUNDER_ARCHS = {"ecgfounder_lora"}
+
     if architecture in BASELINE_NAMES:
         _evaluate_baseline(cfg, args.checkpoint, args.split, dataset, output_path)
+    elif architecture == "fc":
+        _evaluate_fc(cfg, args.checkpoint, args.split, dataset, output_path)
     elif architecture == "cnn_1d":
         _evaluate_cnn(cfg, args.checkpoint, args.split, dataset, output_path)
+    elif architecture in _XRESNET_ARCHS:
+        _evaluate_xresnet(cfg, args.checkpoint, args.split, dataset, output_path)
+    elif architecture in _S4D_ARCHS:
+        _evaluate_s4d(cfg, args.checkpoint, args.split, dataset, output_path)
+    elif architecture in _ECGFOUNDER_ARCHS:
+        _evaluate_ecgfounder(cfg, args.checkpoint, args.split, dataset, output_path)
     else:
+        all_archs = ["fc", "cnn_1d"] + list(_XRESNET_ARCHS) + list(_S4D_ARCHS) + list(_ECGFOUNDER_ARCHS) + BASELINE_NAMES
         raise SystemExit(
             f"Unknown architecture: '{architecture}'. "
-            f"Choose from: cnn_1d, {', '.join(BASELINE_NAMES)}"
+            f"Choose from: {', '.join(sorted(all_archs))}"
         )
 
 

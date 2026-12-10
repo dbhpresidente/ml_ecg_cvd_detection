@@ -5,9 +5,10 @@ pandas>=2.1
 scikit-learn>=1.4
 scipy>=1.12
 
-# Deep Learning (uncomment preferred framework)
-# torch>=2.2
-# tensorflow>=2.15
+# Deep Learning
+# CPU-only install (default):  pip install torch>=2.2
+# GPU install: visit https://pytorch.org/get-started/locally/ for the platform-specific command.
+torch>=2.2
 
 # ECG / Signal Processing
 wfdb>=4.1

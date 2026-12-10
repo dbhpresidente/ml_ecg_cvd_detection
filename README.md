@@ -16,7 +16,8 @@ pip install -r requirements.txt
 ## Data
 
 This project uses [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) (Wagner et al., 2020) —
-21,837 12-lead ECGs from 18,885 patients, annotated with 71 diagnostic SCP codes grouped into
+21,837 12-lead ECGs from 18,885 patients (21,799 records with valid waveform files are used in
+the benchmark split), annotated with 71 diagnostic SCP codes grouped into
 5 superclasses: **NORM, MI, STTC, CD, HYP**.
 
 ### Download

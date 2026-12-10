@@ -1,0 +1,46 @@
+# fc_v1.yaml — Fully-connected baseline (no convolutions)
+#
+# Reference lower bound: AdaptiveAvgPool1d(200) → flatten → FC stack.
+# Captures global per-lead amplitude statistics but no local waveform shape.
+# Expected test AUC: 0.80–0.88 (better than classical ML, worse than CNN).
+
+experiment:
+  name: fc_v1
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: fc
+  num_classes: 5
+  pool_size: 200        # adaptive avg pool: 5000 → 200 temporal steps
+  hidden: [512, 256]    # FC hidden layer sizes
+  dropout: 0.4
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 50
+  batch_size: 64        # larger batch OK — FC is cheap
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/
