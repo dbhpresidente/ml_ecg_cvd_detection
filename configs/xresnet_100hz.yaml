@@ -1,0 +1,53 @@
+# xresnet_100hz.yaml — XResNet1D-50 at 100 Hz (PTB-XL low-res)
+#
+# Base   : xresnet_v12 (best config: AUC 0.9157 @ 500 Hz)
+# Change : sampling_rate 500 → 100
+#   - Input: (B, 12, 1000) instead of (B, 12, 5000)
+#   - k=5 @ 100 Hz → 50 ms  = full QRS  ✓  (vs 10 ms sub-QRS @ 500 Hz)
+#   - Published benchmark for xresnet1d101: AUC 0.937 @ 100 Hz (Strodthoff 2021)
+#
+# All regularisation / schedule settings preserved from v12.
+
+experiment:
+  name: xresnet_100hz
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: false
+  normalization: zscore
+
+model:
+  architecture: xresnet1d50
+  num_classes: 5
+  kernel_size: 5
+  dropout: 0.5
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64              # shorter sequences → larger batch feasible
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+  label_smoothing: 0.1
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

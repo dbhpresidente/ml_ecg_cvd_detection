@@ -1,0 +1,52 @@
+# mlbf_v1.yaml — Multi-Lead-Branch Fusion Network (MLBF-Net) in multilabel mode
+#
+# Architecture: 12 independent CNN+BiGRU branches (one per lead) + concat fusion
+#               + multi-loss co-optimisation (branch BCE + global BCE, α=0.4).
+# Reference   : Liu et al. 2021, arXiv:2008.07263
+#
+# Input  : (B, 12, 1000)  — PTB-XL at 100 Hz (10 s × 100 Hz = 1000 samples)
+# Kernels: k=5 (QRS, ~50 ms) + k=3 (refinement)  — see 09_cnn_kernel_sizes_ecg.md
+# Note   : sampling_rate=100 matches the PTB-XL benchmark condition under which
+#          the best published results were obtained (Strodthoff et al. 2021).
+
+experiment:
+  name: mlbf_v1
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100          # 1000 samples — benchmark-validated kernel sizes
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mlbf
+  num_classes: 5
+  feat_dim: 256
+  alpha: 0.4                  # multi-loss branch weight
+  dropout: 0.4
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64              # 100 Hz → 1000 samples → larger batch feasible
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.01
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

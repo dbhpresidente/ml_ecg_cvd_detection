@@ -1,0 +1,61 @@
+# s4d_100hz.yaml — S4D (Diagonal State Space) at 100 Hz (PTB-XL low-res)
+#
+# Base   : s4d_v9 (best regularisation stack, 500 Hz)
+# Change : sampling_rate 500 → 100
+#   - Input: (B, 12, 1000) instead of (B, 12, 5000)
+#   - S4D uses a linear encoder (k=1 equivalent); Hz affects temporal resolution
+#     but not kernel-size matching — less sensitive than CNN architectures
+#   - Sequence length 5× shorter → faster training, less memory
+#
+# Regularisation preserved from v9:
+#   B/C init N(0,1/√d_state), post_norm, kernel_dropout=0.1, Mixup α=0.2,
+#   Focal loss γ=2.0, use_pos_weight=true, cosine LR + warmup
+
+experiment:
+  name: s4d_100hz
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: false
+  notch: false
+  normalization: zscore
+
+model:
+  architecture: s4d
+  num_classes: 5
+  d_model: 128
+  d_state: 8
+  n_layers: 4
+  dropout: 0.1
+  gradient_checkpointing: false
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 200
+  batch_size: 64              # shorter seq → larger batch
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 50
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: cosine
+  warmup_epochs: 10
+  cosine_min_lr_factor: 0.001
+  augment: true
+  augment_noise_std: 0.01
+  augment_noise_relative: false
+  augment_scale_per_lead: false
+  use_pos_weight: true
+  mixup_alpha: 0.2
+  focal_loss_gamma: 2.0
+  focal_loss_alpha: 0.25
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

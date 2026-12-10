@@ -1,0 +1,61 @@
+# leadwise_v1.yaml — Leadwise Clustering Multi-Branch Network
+#
+# Architecture: 6 clinical-group branches with multi-scale parallel CNN {5,9,15}
+#               + concatenation fusion + FC classifier.
+# Reference   : Zhou & Chen 2024, Med Eng Phys DOI:10.1016/j.medengphy.2024.104196
+# Results     : AUC 93.25% (PTB-XL) / 96.49% (CPSC2018)
+#
+# Input  : (B, 12, 1000)  — PTB-XL at 100 Hz
+# Kernels (@ 100 Hz):
+#   k=5  (~50 ms)  : full QRS complex
+#   k=9  (~90 ms)  : P wave / T wave body
+#   k=15 (~150 ms) : full T wave / ST segment
+#
+# Clinical groups (PTB-XL lead order: I,II,III,aVR,aVL,aVF,V1-V6):
+#   frontal_inf  : [1,2,5]   = II, III, aVF — inferior LV wall
+#   frontal_lat  : [0,4]     = I, aVL       — high lateral wall
+#   augmented    : [3]       = aVR          — reference
+#   precordial_R : [6,7]     = V1, V2       — RV/septum
+#   precordial_M : [8,9]     = V3, V4       — transition zone
+#   precordial_L : [10,11]   = V5, V6       — low lateral wall
+
+experiment:
+  name: leadwise_v1
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: leadwise
+  num_classes: 5
+  feat_dim: 126               # per-group branch dim; total = 6 × 126 = 756
+  dropout: 0.3
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.01
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

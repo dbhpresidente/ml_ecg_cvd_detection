@@ -646,3 +646,40 @@ Three fusion architectures compared:
 - Mert YE, Akdoğan E, Üvet H. "Multi-Label 12-Lead ECG Classification on the PTB-XL Dataset." arXiv:2609.12803 (2026). [UNVERIFIED — verify before citing]
 - Li et al. "ECGFounder: Towards Large-Scale Foundation Model for Electrocardiogram." NEJM AI (2025). arXiv: [2410.04133](https://arxiv.org/abs/2410.04133). HuggingFace: PKUDigitalHealth/ECGFounder
 - Wagner P, Strodthoff N, Bousseljot RD, et al. "PTB-XL+, a comprehensive electrocardiographic feature dataset." *Scientific Data* 10, 279 (2023). DOI: [10.1038/s41597-023-02153-8](https://doi.org/10.1038/s41597-023-02153-8)
+
+
+---
+
+## Per-Lead CNN Experiment — MLBF (Dec 2026)
+
+**Run:** `mlbf_v1`  |  **Params:** 3,457,217  |  **Input:** 100 Hz (1000 samples)
+
+### Validation (best checkpoint, epoch 23 / stop 38)
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9140 |
+| Macro F1  | 0.7006 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9406 | 0.8562 | 0.8545 | 0.8850 | 0.8553 | 955 |
+| MI | 0.9339 | 0.8109 | 0.6907 | 0.9458 | 0.7460 | 540 |
+| STTC | 0.9291 | 0.7145 | 0.8106 | 0.8943 | 0.7595 | 528 |
+| CD | 0.9367 | 0.7937 | 0.7697 | 0.9400 | 0.7815 | 495 |
+| HYP | 0.8298 | 0.7356 | 0.2388 | 0.9878 | 0.3606 | 268 |
+
+### Test set
+
+| Metric | Value |
+|---|---|
+| Macro AUC | 0.9095 |
+| Macro F1  | 0.6965 |
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|---|---|---|---|---|---|---|
+| NORM | 0.9419 | 0.8457 | 0.8650 | 0.8728 | 0.8552 | 963 |
+| MI | 0.9225 | 0.8151 | 0.6655 | 0.9484 | 0.7327 | 550 |
+| STTC | 0.9261 | 0.7379 | 0.7620 | 0.9139 | 0.7498 | 521 |
+| CD | 0.9269 | 0.7835 | 0.7298 | 0.9398 | 0.7557 | 496 |
+| HYP | 0.8303 | 0.6893 | 0.2710 | 0.9831 | 0.3890 | 262 |

@@ -16,6 +16,9 @@
 | [04_methods_deep_learning.md](04_methods_deep_learning.md) | Deep learning methods (CNN, RNN, Transformer, SSL, foundation models) |
 | [05_benchmark_results.md](05_benchmark_results.md) | Benchmark results on PTB-XL, PhysioNet challenges, CPSC |
 | [06_gaps_and_opportunities.md](06_gaps_and_opportunities.md) | Research gaps, open problems, clinical translation |
+| [07_experiments_log.md](07_experiments_log.md) | Experiment log |
+| [08_per_lead_multibranch_cnn.md](08_per_lead_multibranch_cnn.md) | Per-lead multi-branch CNN architectures: literature review + 4 implementation proposals |
+| [09_cnn_kernel_sizes_ecg.md](09_cnn_kernel_sizes_ecg.md) | Convolutional kernel sizes for ECG 1D CNNs: physiology table, benchmark configs, ablation studies, recommendations |
 | [references.md](references.md) | Full bibliography with DOIs (65+ verified sources; coverage updated through 2025–2026) |
 
 ---
