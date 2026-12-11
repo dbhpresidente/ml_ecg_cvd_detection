@@ -198,6 +198,56 @@ All citations are listed in alphabetical order by first author. DOIs are provide
 
 ---
 
+## Activation Functions for Time Series CNNs
+
+[AF1] Medeiros Jr. JGB, de Mitri AG, Silva DF. (2024). Semi-Periodic Activation for Time Series Classification. arXiv:2412.09889. https://arxiv.org/abs/2412.09889
+
+[AF2] Ziyin L, Hartwig T, Ueda M. (2020). Neural Networks Fail to Learn Periodic Functions and How to Fix It. NeurIPS 2020. arXiv:2006.08195. https://arxiv.org/abs/2006.08195
+
+[AF3] Jeong S, Kim HY. (2025). CFAN: Convolutional Fourier Analysis Network for ECG Classification. arXiv:2502.00497. https://arxiv.org/abs/2502.00497
+
+[AF4] Dong Y, et al. (2024). FAN: Fourier Analysis Networks. arXiv:2410.02675. https://arxiv.org/abs/2410.02675
+
+[AF5] Jeong S, Kim HY. (2024). How Does Fourier Analysis Network Work? DAL Proposal. arXiv:2512.14873. https://arxiv.org/abs/2512.14873
+
+[AF6] (Sci. Reports 2025). Hybrid CNN-BLSTM with Mish for ECG Arrhythmia. Sci. Rep. 15:34510. https://www.nature.com/articles/s41598-025-17671-1
+
+[AF7] Li G, et al. (2026). Physiology-guided beat-level arrhythmia CNN-Transformer (Mish vs ReLU). Frontiers Cardiovascular Medicine. PMC13388907.
+
+[AF8] Wang J, et al. (2024). APtrans-CNN ECG Denoising with Adaptive PReLU. Math. Biosci. Eng. 21(3):4286–4308. DOI: 10.3934/mbe.2024189
+
+[AF9] (Springer 2022). ALU: Enhanced Monotonic Activation for EEG 1D-CNN. DOI: 10.1007/978-981-19-2177-3_52
+
+[AF10] Huang Z, et al. (2024). KAN-ECG: Biosignal Anomaly Detection with KANs. medRxiv. DOI: 10.1101/2024.06.04.24308428. Code: https://github.com/NeuroSyd/KAN-ECG
+
+[AF11] Cui H, et al. (2025). Hybrid Parallel Twin-Tower CNN–KAN for Arrhythmia. Bioengineering 13(11):1271. DOI: 10.3390/bioengineering13111271
+
+[AF12] (PMC 2025). KAN-Former: Lightweight ECG Model for Wearable AF Detection. PMC13254069.
+
+[AF13] Baidillah MR, et al. (2025). Hybrid CNN-KAN for Single-Lead ECG. TELKOMNIKA 23(5):1342–1352.
+
+[AF14] Duan H, et al. (2025). TCN-DPD: 22-Activation Benchmark on TCN. arXiv:2506.12165 / IMS 2025.
+
+[AF15] Xu S, et al. (2025). Calibrated Activation Policies for LTSF. arXiv:2611.06559.
+
+[AF16] Roodschild M, et al. (2024). Zorro: Parametric Activation Family (5 variants). arXiv:2409.19239.
+
+[AF17] Fernandez A, Mali A. (2024). TeLU: x·tanh(exp(x)). arXiv:2412.20269.
+
+[AF18] Kolhar M, et al. (2025). TimesNet for ECG on PTB-XL. Biomedicines 14(6):1198. DOI: 10.3390/biomedicines14061198
+
+[AF19] Kunc V, Kléma J. (2024). Three Decades of Activations: 400 AFs Survey. arXiv:2402.09092.
+
+[AF20] Hammad MM. (2024). Deep Learning AFs: Fixed/Parametric/Adaptive/Stochastic. arXiv:2407.11090.
+
+[AF21] Dubey SR, Singh SK, Chaudhuri BB. (2022). Activation Functions Survey & Benchmark. Neurocomputing. arXiv:2109.14545.
+
+[AF22] Foumani NM, et al. (2024). Deep Learning for TSC: A Current Survey. ACM Computing Surveys. DOI: 10.1145/3649448. arXiv:2302.02515.
+
+[AF23] Móla A, et al. (2025). Rethinking Time Series with KANs: Systematic Review. ResearchSquare preprint.
+
+---
+
 ## Notes
 
 - Items marked **[UNVERIFIED]** were identified by literature search agents as potentially valid references but could not be fully confirmed with a resolvable DOI or URL. These should be independently verified via PubMed, Google Scholar, or arXiv before inclusion in a manuscript.

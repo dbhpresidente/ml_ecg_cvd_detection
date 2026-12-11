@@ -19,6 +19,7 @@
 | [07_experiments_log.md](07_experiments_log.md) | Experiment log |
 | [08_per_lead_multibranch_cnn.md](08_per_lead_multibranch_cnn.md) | Per-lead multi-branch CNN architectures: literature review + 4 implementation proposals |
 | [09_cnn_kernel_sizes_ecg.md](09_cnn_kernel_sizes_ecg.md) | Convolutional kernel sizes for ECG 1D CNNs: physiology table, benchmark configs, ablation studies, recommendations |
+| [10_activation_functions_time_series.md](10_activation_functions_time_series.md) | Activation functions in convolutional networks for time series: 18 papers compared (Snake, LeakySineLU, Mish, APReLU, KAN hybrids, FAN/CFAN), gap analysis vs PTB-XL |
 | [references.md](references.md) | Full bibliography with DOIs (65+ verified sources; coverage updated through 2025–2026) |
 
 ---
