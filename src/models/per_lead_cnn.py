@@ -34,6 +34,25 @@ import torch.nn.functional as F
 
 
 # ---------------------------------------------------------------------------
+# Custom activation functions
+# ---------------------------------------------------------------------------
+
+class LeakySineLU(nn.Module):
+    """Semi-periodic activation for time series classification.
+
+    f(x) = sin²(x) + x   if x > 0
+    f(x) = x / 2         if x ≤ 0
+
+    Combines periodic inductive bias (ideal for P-QRS-T morphology) with
+    monotonic, unbounded growth to avoid saturation. Ranks #1 on 112 UCR
+    TSC datasets for FCN and MLP architectures (arXiv:2412.09889).
+    """
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.where(x > 0, x + torch.sin(x).pow(2), x * 0.5)
+
+
+# ---------------------------------------------------------------------------
 # Lead-order constants (PTB-XL standard)
 # I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6
 # ---------------------------------------------------------------------------
@@ -62,13 +81,19 @@ class _LeadBranch(nn.Module):
     BiGRU adds sequential context after spatial downsampling.
     """
 
-    def __init__(self, feat_dim: int = 256, k1: int = 5, k2: int = 3) -> None:
+    def __init__(
+        self,
+        feat_dim: int = 256,
+        k1: int = 5,
+        k2: int = 3,
+        act_fn: type[nn.Module] = nn.ReLU,
+    ) -> None:
         super().__init__()
         self.cnn = nn.Sequential(
             nn.Conv1d(1, 32, kernel_size=k1, padding=k1 // 2, bias=False),
-            nn.BatchNorm1d(32), nn.ReLU(inplace=True),
+            nn.BatchNorm1d(32), act_fn(),
             nn.Conv1d(32, 64, kernel_size=k2, padding=k2 // 2, bias=False),
-            nn.BatchNorm1d(64), nn.ReLU(inplace=True),
+            nn.BatchNorm1d(64), act_fn(),
             nn.AdaptiveMaxPool1d(128),                                 # → (B, 64, 128)
         )
         self.bigru = nn.GRU(
@@ -160,18 +185,20 @@ class MLBFNet(nn.Module):
         feat_dim: int = 256,
         alpha: float = 0.4,
         lead_k: tuple[int, int] = (5, 3),
+        act_fn: type[nn.Module] = nn.ReLU,
     ) -> None:
         super().__init__()
         self.alpha = alpha
         self.branches = nn.ModuleList(
-            [_LeadBranch(feat_dim, k1=lead_k[0], k2=lead_k[1]) for _ in range(num_leads)]
+            [_LeadBranch(feat_dim, k1=lead_k[0], k2=lead_k[1], act_fn=act_fn)
+             for _ in range(num_leads)]
         )
         self.branch_heads = nn.ModuleList(
             [nn.Linear(feat_dim, num_classes) for _ in range(num_leads)]
         )
         self.global_head = nn.Sequential(
             nn.Linear(feat_dim * num_leads, 512),
-            nn.ReLU(inplace=True),
+            act_fn(),
             nn.Dropout(0.4),
             nn.Linear(512, num_classes),
         )

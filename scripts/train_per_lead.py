@@ -100,6 +100,10 @@ ARCH_ORDER = [
     "xresnet50_v6_cutmix",
     # Simple baseline at 500 Hz (100 Hz vs 500 Hz comparison on CNN1D)
     "cnn1d_500hz",
+    # --- ACTIVATION FUNCTION ABLATION (PTB-XL multilabel, first study) ---
+    # Base: mlbf_v1 (ReLU, test AUC 0.9092). One change: activation function.
+    "mlbf_leakysine",   # LeakySineLU: rank-1 on 112 UCR TSC datasets (arXiv:2412.09889)
+    "mlbf_mish",        # Mish: +0.18–0.28pp on MIT-BIH ECG (Sci. Reports 2025)
 ]
 
 CONFIG_MAP = {
@@ -129,6 +133,9 @@ CONFIG_MAP = {
     "leadortho_cutmix":   "configs/leadortho_cutmix.yaml",
     "xresnet50_v6_cutmix":"configs/xresnet50_v6_cutmix.yaml",
     "cnn1d_500hz":        "configs/cnn1d_500hz.yaml",
+    # Activation ablation
+    "mlbf_leakysine":    "configs/mlbf_leakysine.yaml",
+    "mlbf_mish":         "configs/mlbf_mish.yaml",
 }
 
 # ---------------------------------------------------------------------------
@@ -770,13 +777,21 @@ def _build_model(arch: str, cfg: dict):
     ks            = _kernel_sets(sampling_rate)
 
     if architecture == "mlbf":
-        from src.models.per_lead_cnn import MLBFNet
+        import torch.nn as _nn
+        from src.models.per_lead_cnn import MLBFNet, LeakySineLU
+        _ACT_MAP: dict[str, type[_nn.Module]] = {
+            "relu":      _nn.ReLU,
+            "mish":      _nn.Mish,
+            "leakysine": LeakySineLU,
+        }
+        act_fn = _ACT_MAP.get(model_cfg.get("activation", "relu"), _nn.ReLU)
         return MLBFNet(
             num_leads=n_leads,
             num_classes=n_classes,
             feat_dim=model_cfg.get("feat_dim", 256),
             alpha=model_cfg.get("alpha", 0.4),
             lead_k=ks["lead_k"],
+            act_fn=act_fn,
         )
     if architecture == "mbcnnatt":
         from src.models.per_lead_cnn import MBCNNAttNet

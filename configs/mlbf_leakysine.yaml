@@ -1,0 +1,58 @@
+# mlbf_leakysine.yaml — MLBF-Net with LeakySineLU activation @ 100 Hz
+#
+# Base   : mlbf_v1 (test AUC 0.9092, architecture identical)
+# Change : activation ReLU → LeakySineLU in all CNN branch layers and global head
+#
+# LeakySineLU: f(x) = sin²(x)+x (x>0); x/2 (x≤0)
+# Rank #1 on 112 UCR TSC datasets for FCN+MLP (arXiv:2412.09889).
+# Motivation: periodic inductive bias matches P-QRS-T morphology; unbounded
+# monotonic tail prevents saturation. First test on PTB-XL multilabel.
+#
+# Hypothesis: periodic activations capture P-QRS-T waveform structure more
+# effectively than ReLU's piecewise-linear approximation.
+# Expected: +0.002–0.005 over mlbf_v1 baseline → ~0.911–0.914
+#
+# GCP T4: batch_size=64 (same as mlbf_v1; no memory impact from AF change)
+
+experiment:
+  name: mlbf_leakysine
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mlbf
+  num_classes: 5
+  feat_dim: 256
+  alpha: 0.4
+  dropout: 0.4
+  activation: leakysine
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.01
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

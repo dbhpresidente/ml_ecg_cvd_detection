@@ -1,0 +1,58 @@
+# mlbf_mish.yaml — MLBF-Net with Mish activation @ 100 Hz
+#
+# Base   : mlbf_v1 (test AUC 0.9092, architecture identical)
+# Change : activation ReLU → Mish (nn.Mish) in all CNN branch layers and global head
+#
+# Mish: f(x) = x * tanh(softplus(x))
+# Smooth, non-monotonic, unbounded above. Available natively in PyTorch.
+# Two independent ECG papers (Sci. Reports 2025, Frontiers 2026) show +0.18–0.28pp
+# accuracy on MIT-BIH arrhythmia with CNN-LSTM and CNN-Transformer architectures.
+# Key advantage: does not suppress negative-amplitude ECG features (Q-wave, isoelectric
+# segments) that are discarded by ReLU's hard zero threshold.
+#
+# Expected: +0.001–0.003 over mlbf_v1 baseline → ~0.910–0.912
+#
+# GCP T4: batch_size=64 (same as mlbf_v1)
+
+experiment:
+  name: mlbf_mish
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mlbf
+  num_classes: 5
+  feat_dim: 256
+  alpha: 0.4
+  dropout: 0.4
+  activation: mish
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.01
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/
