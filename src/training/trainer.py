@@ -108,6 +108,8 @@ class TrainerConfig:
     use_pos_weight: bool = False
     label_smoothing: float = 0.0
     mixup_alpha: float = 0.0
+    cutmix_alpha: float = 0.0
+    cutmix_prob: float = 0.5
     focal_loss_gamma: float = 0.0
     focal_loss_alpha: float = 0.25
     cosine_min_lr_factor: float = 0.01
@@ -216,6 +218,45 @@ def _augment_signal(
         x = x + torch.randn_like(x) * noise_std
 
     return x
+
+
+# ---------------------------------------------------------------------------
+# CutMix augmentation (batch-level)
+# ---------------------------------------------------------------------------
+
+def _apply_cutmix_ecg(
+    signals: "torch.Tensor",
+    labels: "torch.Tensor",
+    alpha: float = 0.4,
+) -> "tuple[torch.Tensor, torch.Tensor]":
+    """Batch-level CutMix for 1-D ECG signals (multilabel).
+
+    Swaps a contiguous time segment of length ``(1-λ)*T`` between each sample
+    and a randomly permuted partner.  Labels are mixed linearly: ``λ·y + (1-λ)·y'``.
+
+    Args:
+        signals: Float32 tensor of shape (B, C, T).
+        labels:  Float32 multilabel tensor of shape (B, num_classes).
+        alpha:   Beta distribution concentration parameter.
+
+    Returns:
+        (signals_mixed, labels_mixed) with the same shapes.
+    """
+    B, _, T = signals.shape
+    lam = float(np.random.beta(alpha, alpha))
+    lam = max(0.1, min(0.9, lam))          # keep at least 10 % of original signal
+
+    perm       = torch.randperm(B, device=signals.device)
+    cut_len    = int(T * (1.0 - lam))
+    max_start  = max(1, T - cut_len)
+    cut_start  = int(torch.randint(0, max_start, (1,)).item())
+
+    signals_mixed = signals.clone()
+    signals_mixed[:, :, cut_start:cut_start + cut_len] = \
+        signals[perm, :, cut_start:cut_start + cut_len]
+
+    labels_mixed = lam * labels + (1.0 - lam) * labels[perm].float()
+    return signals_mixed, labels_mixed
 
 
 # ---------------------------------------------------------------------------
@@ -626,9 +667,20 @@ class Trainer:
         cfg = self.config
         amp_enabled = self._scaler is not None
 
+        cutmix_alpha = getattr(cfg, "cutmix_alpha", 0.0)
+        cutmix_prob  = getattr(cfg, "cutmix_prob",  0.5)
+
         for signals, labels in loader:
             signals = signals.to(self.device, non_blocking=True)
             labels  = labels.to(self.device, non_blocking=True)
+
+            # Batch-level CutMix: swap a random time segment between two permuted examples.
+            # Only applied when cutmix_alpha > 0, with probability cutmix_prob,
+            # and only for float32 multilabel targets (not binary int64).
+            if (cutmix_alpha > 0.0
+                    and labels.dtype == torch.float32
+                    and torch.rand(1).item() < cutmix_prob):
+                signals, labels = _apply_cutmix_ecg(signals, labels, cutmix_alpha)
 
             optimizer.zero_grad()
 

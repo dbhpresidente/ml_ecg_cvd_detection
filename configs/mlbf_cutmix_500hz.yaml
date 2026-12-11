@@ -1,0 +1,57 @@
+# mlbf_cutmix_500hz.yaml — MLBF-Net + CutMix @ 500 Hz
+#
+# Combines: mlbf_500hz (physiological kernel scaling) + CutMix augmentation
+# Base kernels at 500 Hz: (25,75) instead of (5,15) @ 100 Hz
+#
+# Hypothesis: 500 Hz captures finer morphological detail (J-wave, Epsilon wave);
+# CutMix on 5000-sample sequences provides strong regularization and improves
+# minority-class generalization. Best combination for HYP class.
+# Expected: 0.902–0.906 (better than mlbf_500hz baseline of ~0.900)
+#
+# GCP T4: batch_size=64  (MLBF 500Hz ~3M params + 5000-sample sequences)
+
+experiment:
+  name: mlbf_cutmix_500hz
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mlbf
+  num_classes: 5
+  feat_dim: 256
+  alpha: 0.4
+  dropout: 0.4
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+  cutmix_alpha: 0.4
+  cutmix_prob: 0.5
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

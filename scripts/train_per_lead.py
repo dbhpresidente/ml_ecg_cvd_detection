@@ -93,6 +93,13 @@ ARCH_ORDER = [
     "dualbranch_gate_500hz",
     # Capacity scaling
     "mrm_featdim512",
+    # --- SLIGHT-VARIATION RETRAINS (best models + one change) ---
+    # CutMix on existing top-performers
+    "mlbf_cutmix_500hz",
+    "leadortho_cutmix",
+    "xresnet50_v6_cutmix",
+    # Simple baseline at 500 Hz (100 Hz vs 500 Hz comparison on CNN1D)
+    "cnn1d_500hz",
 ]
 
 CONFIG_MAP = {
@@ -117,6 +124,24 @@ CONFIG_MAP = {
     "dualbranch_gate":    "configs/dualbranch_gate.yaml",
     "dualbranch_gate_500hz": "configs/dualbranch_gate_500hz.yaml",
     "mrm_featdim512":     "configs/mrm_featdim512.yaml",
+    # Slight-variation retrains
+    "mlbf_cutmix_500hz":  "configs/mlbf_cutmix_500hz.yaml",
+    "leadortho_cutmix":   "configs/leadortho_cutmix.yaml",
+    "xresnet50_v6_cutmix":"configs/xresnet50_v6_cutmix.yaml",
+    "cnn1d_500hz":        "configs/cnn1d_500hz.yaml",
+}
+
+# ---------------------------------------------------------------------------
+# External runs — trained via dedicated scripts (train_ecgfounder.py, train.py).
+# Not part of ARCH_ORDER (not trained by this script), but included in ensemble eval.
+# Key = short arch label used in ensemble reports.
+# Value = run_name inside outputs/ (must match experiment.name in their config).
+# ---------------------------------------------------------------------------
+EXTERNAL_RUNS: dict[str, str] = {
+    "ecgfounder_v2":      "ecgfounder_lora_v2",
+    "ecgfounder_cutmix":  "ecgfounder_cutmix",
+    "ecgfounder_rank32":  "ecgfounder_lora_rank32",
+    "xresnet1d50_v6":     "xresnet1d50_v6",
 }
 
 EXPERIMENTS_LOG = Path("docs/research/07_experiments_log.md")
@@ -950,10 +975,8 @@ def train_one(
     elif architecture == "mlbf":
         from src.models.per_lead_cnn import MLBFTrainer
         trainer_cls = MLBFTrainer
-    elif cutmix_alpha > 0.0:
-        from src.models.per_lead_cnn import CutMixTrainer
-        trainer_cls = CutMixTrainer
     else:
+        # Base Trainer handles cutmix_alpha natively via TrainerConfig
         trainer_cls = Trainer
 
     trainer_cfg = TrainerConfig.from_dict({
@@ -962,11 +985,7 @@ def train_one(
         "device": "auto",
         **({"resume_from": resume} if resume is not None else {}),
     })
-    if cutmix_alpha > 0.0:
-        cutmix_prob = cfg.get("training", {}).get("cutmix_prob", 0.5)
-        trainer = trainer_cls(model, trainer_cfg, cutmix_alpha=cutmix_alpha, cutmix_prob=cutmix_prob)
-    else:
-        trainer = trainer_cls(model, trainer_cfg)
+    trainer = trainer_cls(model, trainer_cfg)
 
     # --- Load splits ---
     logger.info("Loading train split...")
@@ -1078,10 +1097,14 @@ def train_one(
 def eval_all_ensembles(
     archs: list[str],
     output_dir: Path = Path("outputs"),
+    include_external: bool = True,
 ) -> list[dict]:
     """Evaluate all 2- and 3-model ensemble combinations by averaging probabilities.
 
     Loads test_probs.npy / test_labels.npy from each model's output directory.
+    When include_external=True (default), also loads runs from EXTERNAL_RUNS
+    (ECGFounder, XResNet variants trained via separate scripts) for cross-paradigm
+    ensemble analysis.
     Returns list of result dicts sorted descending by macro AUC.
     """
     from sklearn.metrics import roc_auc_score
@@ -1092,25 +1115,34 @@ def eval_all_ensembles(
 
     # Collect available probabilities
     available: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+
+    def _try_load(arch_label: str, run_name: str) -> None:
+        probs_path  = output_dir / run_name / "test_probs.npy"
+        labels_path = output_dir / run_name / "test_labels.npy"
+        if probs_path.exists() and labels_path.exists():
+            probs  = np.load(probs_path)   # (N, 5)
+            labels = np.load(labels_path)  # (N, 5)
+            available[arch_label] = (probs, labels)
+            logger.info("Loaded probs for %s  shape=%s", arch_label, probs.shape)
+        else:
+            logger.warning(
+                "Missing test_probs.npy for %s (expected at %s) — skipping from ensembles.",
+                arch_label, probs_path,
+            )
+
     for arch in archs:
         cfg_path = Path(CONFIG_MAP[arch])
         if not cfg_path.exists():
             logger.warning("Config not found for %s, skipping.", arch)
             continue
         cfg = _load_yaml(cfg_path)
-        run_name    = cfg["experiment"]["name"]
-        probs_path  = output_dir / run_name / "test_probs.npy"
-        labels_path = output_dir / run_name / "test_labels.npy"
-        if probs_path.exists() and labels_path.exists():
-            probs  = np.load(probs_path)   # (N, 5)
-            labels = np.load(labels_path)  # (N, 5)
-            available[arch] = (probs, labels)
-            logger.info("Loaded probs for %s  shape=%s", arch, probs.shape)
-        else:
-            logger.warning(
-                "Missing test_probs.npy for %s (expected at %s) — skipping from ensembles.",
-                arch, probs_path,
-            )
+        run_name = cfg["experiment"]["name"]
+        _try_load(arch, run_name)
+
+    # Also load external runs (ECGFounder, XResNet, etc.) for cross-paradigm ensembles
+    if include_external:
+        for arch_label, run_name in EXTERNAL_RUNS.items():
+            _try_load(arch_label, run_name)
 
     if len(available) < 2:
         logger.error("Need at least 2 models with saved probs for ensemble eval. Aborting.")

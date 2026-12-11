@@ -1280,3 +1280,102 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 
 **Causas del gap:** (1) `min_confidence=0.0` incluye labels débilmente anotadas (+2 pp si se filtra a 100); (2) 100Hz vs 500Hz; (3) detalles de implementación no documentados en los papers. Los resultados son **consistentes y esperables** para el protocolo utilizado.
 
+
+
+---
+
+## 6. GCP Experiment Battery — V100 (Dic 2026)
+
+Todos los experimentos anteriores se ejecutaron en GTX 1070 (8 GB VRAM) en local. A partir de aquí, el entrenamiento se migra a GCP con V100 (16 GB VRAM, Spot ~$0.74/hr) para correr la batería completa de forma secuencial.
+
+### 6.1 Nuevas arquitecturas
+
+#### MRM-Net (`mrm`)
+Basado en arXiv:2406.16928. 4 ramas CNN paralelas con kernels {3, 13, 23, 33} ms a 100Hz ({15, 65, 115, 165} a 500Hz). Los features de cada escala se promedian con pesos aprendidos (softmax sobre `scale_weights`). Captura morfología multi-resolución: QRS (~30ms), onda T (~130ms), segmento ST (~230ms), onda P (~330ms).
+
+- Params: ~2.5M (feat_dim=256), ~9.5M (feat_dim=512)
+- Referencia reporta: AUC=0.9277 en PTB-XL
+
+#### LeadOrthoNet (`leadortho`)
+Inspirado en DLTM-ECG (arXiv:2211.12777). 12 CNNs independientes (una por derivación) → atención temporal intra-derivación → atención cross-lead (soft attention sobre la matriz de embeddings 12×feat_dim). El nombre "ortho" refleja que cada derivación se trata como una proyección ortogonal del dipolo cardíaco.
+
+- Params: ~1.6M (feat_dim=256)
+- Hipótesis: capturar relaciones entre derivaciones que encodifican geometría 3D del vector cardíaco
+
+### 6.2 CutMix para ECG
+
+Implementado en `src/training/trainer.py` → `_apply_cutmix_ecg()`. Se activa vía `cutmix_alpha > 0` en `TrainerConfig` — propagado automáticamente a todos los scripts de entrenamiento. Para cada batch, con probabilidad `cutmix_prob=0.5`:
+1. Se elige `λ ~ Beta(α, α)`, clipeado a [0.1, 0.9]
+2. Se intercambia el segmento temporal `[cut_start, cut_start + (1−λ)·T]` entre muestra y su par permutado
+3. Labels mezclados: `λ·y + (1−λ)·y'`
+
+Referencia: arXiv:2309.09970 reporta +1.7 pp en HYP (clase más escasa en PTB-XL).
+
+### 6.3 Batería completa GCP
+
+#### Fase A — Nuevas arquitecturas (25 experimentos via `train_per_lead.py`)
+
+| # | Experimento | Arch | Hz | Params | Novedad |
+|---|---|---|---|---|---|
+| 1 | `dualbranch_500hz` | DualBranch | 500 | 5.0M | Resume desde ep.3 |
+| 2 | `mrm_100hz` | MRM-Net | 100 | 2.5M | Multi-resolución |
+| 3 | `mrm_500hz` | MRM-Net | 500 | 2.5M | Kernels ×5 |
+| 4 | `leadortho_100hz` | LeadOrthoNet | 100 | 1.6M | Atención cross-lead |
+| 5 | `leadortho_500hz` | LeadOrthoNet | 500 | 1.6M | Atención cross-lead |
+| 6 | `mlbf_cutmix` | MLBF | 100 | 3.0M | +CutMix α=0.4 |
+| 7 | `mrm_cutmix` | MRM-Net | 100 | 2.5M | +CutMix α=0.4 |
+| 8 | `dualbranch_gate` | DualBranch | 100 | 5.0M | fusion=gate vs concat |
+| 9 | `dualbranch_gate_500hz` | DualBranch | 500 | 5.0M | gate + 500Hz |
+| 10 | `mrm_featdim512` | MRM-Net | 100 | 9.5M | feat_dim 256→512 |
+| 11 | `mlbf_cutmix_500hz` | MLBF | 500 | 3.0M | CutMix + 500Hz |
+| 12 | `leadortho_cutmix` | LeadOrthoNet | 100 | 1.6M | +CutMix |
+| 13 | `xresnet50_v6_cutmix` | XResNet1D-50 | 500 | 4.6M | Mejor CNN global + CutMix |
+| 14 | `cnn1d_500hz` | CNN1D | 500 | ~8M | Baseline 100Hz vs 500Hz |
+
+#### Fase B — Variaciones ECGFounder (via `train_ecgfounder.py`)
+
+| # | Experimento | LoRA rank | Hz | Novedad |
+|---|---|---|---|---|
+| 15 | `ecgfounder_cutmix` | 16 | 500 | Base v2 + CutMix α=0.4 |
+| 16 | `ecgfounder_lora_rank32` | 32 | 500 | rank 16→32, ~1.1M params LoRA |
+
+### 6.4 Cross-paradigm ensemble
+
+`eval_all_ensembles()` ahora acepta `include_external=True` (default), que carga automáticamente los runs de ECGFounder y XResNet desde `EXTERNAL_RUNS` para ensembles cross-paradigm (per-lead + foundation model + CNN global).
+
+```python
+EXTERNAL_RUNS = {
+    "ecgfounder_v2":     "ecgfounder_lora_v2",
+    "ecgfounder_cutmix": "ecgfounder_cutmix",
+    "ecgfounder_rank32": "ecgfounder_lora_rank32",
+    "xresnet1d50_v6":    "xresnet1d50_v6",
+}
+```
+
+### 6.5 Estimación de costo V100 Spot
+
+| Grupo | Experimentos | Horas est. | Costo est. |
+|---|---|---|---|
+| Nuevas arquitecturas 100Hz | 7 | ~38h | ~$28 |
+| Nuevas arquitecturas 500Hz | 5 | ~64h | ~$47 |
+| Retrains ligeros | 4 | ~27h | ~$20 |
+| ECGFounder variantes | 2 | ~15h | ~$11 |
+| **TOTAL (con 20% buffer)** | **18** | **~173h** | **~$115** |
+
+### 6.6 Comandos de entrenamiento GCP
+
+```bash
+# Fase A — per-lead battery (sequential, skip completed)
+python scripts/train_per_lead.py --skip-existing
+
+# Fase B — ECGFounder variants
+python -m scripts.train_ecgfounder --config configs/ecgfounder_cutmix.yaml
+python -m scripts.train_ecgfounder --config configs/ecgfounder_lora_rank32.yaml
+
+# Cross-paradigm ensemble (after all models trained)
+python scripts/train_per_lead.py --eval-ensemble
+
+# Package artifacts for local download
+bash scripts/export_gcp_artifacts.sh --bucket gs://<BUCKET>/artifacts
+```
+

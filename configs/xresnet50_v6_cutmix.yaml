@@ -1,0 +1,50 @@
+# xresnet50_v6_cutmix.yaml — XResNet1D-50 (v6 recipe) + CutMix @ 500 Hz
+#
+# Base   : xresnet_v6 (test AUC 0.9220 — best global CNN)
+# Change : adds CutMix batch augmentation (alpha=0.4, prob=0.5)
+#
+# Hypothesis: XResNet1D-50 is a high-capacity global model; CutMix provides
+# implicit regularization that reduces overfit on HYP and improves calibration
+# on CD. Known to give +1–2% on PTB-XL (arXiv:2309.09970).
+# Expected: test AUC 0.924–0.927 (target: beat per-lead ensembles)
+#
+# GCP V100: batch_size=64  (global CNN + 5000-sample sequences)
+
+experiment:
+  name: xresnet50_v6_cutmix
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+
+model:
+  architecture: xresnet1d50
+  num_classes: 5
+  kernel_size: 5
+  dropout: 0.5
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 50
+  batch_size: 32
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  use_pos_weight: false
+  cutmix_alpha: 0.4
+  cutmix_prob: 0.5
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

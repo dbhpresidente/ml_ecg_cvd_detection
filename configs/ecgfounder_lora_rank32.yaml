@@ -1,0 +1,57 @@
+# ecgfounder_lora_rank32.yaml — ECGFounder LoRA rank=32 @ 500 Hz
+#
+# Base   : ecgfounder_lora_v2 (rank=16, val ~0.918)
+# Change : lora_rank 16 → 32, lora_alpha 32 → 64
+#   - scale = alpha/rank = 2.0  (preserved)
+#   - Trainable LoRA params: ~1.1M (vs ~550K in v2)
+#   - Hypothesis: rank-16 may still bottleneck SE module expressiveness;
+#     rank-32 adds capacity without full fine-tuning cost
+#   - Expected: marginal gain (+0.001–0.003) with higher compute cost
+#
+# GCP T4: batch_size=32  (more LoRA params, similar memory footprint to rank=16)
+# GCP V100: batch_size=64
+
+experiment:
+  name: ecgfounder_lora_rank32
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: false
+  notch: false
+  normalization: zscore
+
+model:
+  architecture: ecgfounder_lora
+  num_classes: 5
+  lora_rank: 32
+  lora_alpha: 64.0
+  checkpoint: null
+  hf_cache_dir: checkpoints/ecgfounder
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 30
+  batch_size: 32
+  learning_rate: 5.0e-4
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.1
+  lr_onecycle_div_factor: 10.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/
