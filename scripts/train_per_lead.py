@@ -244,6 +244,292 @@ def classification_report_multilabel(
     }
 
 
+# ---------------------------------------------------------------------------
+# Comprehensive experiment card — structured record for multi-arista analysis
+# ---------------------------------------------------------------------------
+
+EXPERIMENTS_CSV = Path("outputs/experiments_summary.csv")
+
+# CSV columns (order matters — appended row-by-row)
+_CSV_COLS = [
+    "run_name", "arch", "architecture_class", "timestamp",
+    "sampling_rate", "n_leads", "n_classes", "train_size", "val_size", "test_size",
+    "n_params",
+    "feat_dim", "dropout", "fusion",
+    "batch_size", "learning_rate", "weight_decay", "epochs_max",
+    "best_epoch", "stop_epoch", "early_stopping_patience",
+    "scheduler", "lr_pct_start", "lr_div_factor",
+    "augment", "augment_noise_std", "augment_noise_relative", "augment_scale_per_lead",
+    "cutmix_alpha", "cutmix_prob",
+    "bandpass", "notch", "normalization",
+    "seed", "use_amp",
+    # Validation metrics
+    "val_macro_auc", "val_macro_f1", "val_macro_prec", "val_macro_rec", "val_macro_spec",
+    "val_NORM_auc", "val_MI_auc", "val_STTC_auc", "val_CD_auc", "val_HYP_auc",
+    # Test metrics
+    "test_macro_auc", "test_macro_f1", "test_macro_prec", "test_macro_rec", "test_macro_spec",
+    "test_NORM_auc", "test_MI_auc", "test_STTC_auc", "test_CD_auc", "test_HYP_auc",
+    "test_NORM_f1", "test_MI_f1", "test_STTC_f1", "test_CD_f1", "test_HYP_f1",
+    "test_NORM_prec", "test_MI_prec", "test_STTC_prec", "test_CD_prec", "test_HYP_prec",
+    "test_NORM_rec", "test_MI_rec", "test_STTC_rec", "test_CD_rec", "test_HYP_rec",
+    "test_NORM_spec", "test_MI_spec", "test_STTC_spec", "test_CD_spec", "test_HYP_spec",
+    "test_NORM_tp", "test_NORM_fp", "test_NORM_tn", "test_NORM_fn",
+    "test_MI_tp", "test_MI_fp", "test_MI_tn", "test_MI_fn",
+    "test_STTC_tp", "test_STTC_fp", "test_STTC_tn", "test_STTC_fn",
+    "test_CD_tp", "test_CD_fp", "test_CD_tn", "test_CD_fn",
+    "test_HYP_tp", "test_HYP_fp", "test_HYP_tn", "test_HYP_fn",
+    # Paths
+    "checkpoint_best", "checkpoint_last", "test_probs_path", "log_path",
+    # Git
+    "git_commit",
+]
+
+
+def _get_git_commit() -> str:
+    """Return current HEAD short hash, or 'unknown'."""
+    try:
+        import subprocess
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=5,
+        )
+        return result.stdout.strip() if result.returncode == 0 else "unknown"
+    except Exception:
+        return "unknown"
+
+
+def _save_experiment_card(
+    arch: str,
+    cfg: dict,
+    model,
+    val_report: dict,
+    test_report: dict,
+    best_epoch: int,
+    stop_epoch: int,
+    train_size: int,
+    val_size: int,
+    test_size: int,
+    run_dir: Path,
+    checkpoint_dir: Path,
+    training_start: "datetime | None" = None,
+    training_end: "datetime | None" = None,
+) -> None:
+    """Save a comprehensive experiment card (JSON + CSV row).
+
+    JSON: full structured record with all config, metrics, file paths.
+    CSV : one-row summary appended to outputs/experiments_summary.csv.
+
+    Both formats are designed for easy cross-experiment comparison:
+    - JSON: deep analysis per experiment (architecture params, per-class confusion matrix)
+    - CSV: pandas/Excel pivot for multi-experiment sweeps
+    """
+    import csv, platform
+
+    run_name       = cfg["experiment"]["name"]
+    seed           = cfg["experiment"].get("seed", 42)
+    model_cfg      = cfg.get("model", {})
+    data_cfg       = cfg.get("data", {})
+    train_cfg      = cfg.get("training", {})
+    sampling_rate  = data_cfg.get("sampling_rate", 100)
+    architecture   = model_cfg.get("architecture", "unknown")
+    n_params       = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    git_commit     = _get_git_commit()
+    timestamp      = (training_end or datetime.now()).strftime("%Y-%m-%d %H:%M:%S")
+
+    duration_s: float | None = None
+    if training_start and training_end:
+        duration_s = (training_end - training_start).total_seconds()
+
+    # ---- Build comprehensive JSON card ----
+    card = {
+        "schema_version":    "1.0",
+        "run_name":          run_name,
+        "arch_key":          arch,
+        "timestamp":         timestamp,
+        "git_commit":        git_commit,
+        "duration_seconds":  duration_s,
+
+        "data": {
+            "raw_dir":         data_cfg.get("raw_dir", ""),
+            "sampling_rate":   sampling_rate,
+            "n_leads":         data_cfg.get("leads", 12),
+            "positive_classes": data_cfg.get("positive_classes", SUPERCLASSES),
+            "min_confidence":  data_cfg.get("min_confidence", 0.0),
+            "bandpass":        data_cfg.get("bandpass", True),
+            "notch":           data_cfg.get("notch", True),
+            "normalization":   data_cfg.get("normalization", "zscore"),
+            "split_strategy":  "PTB-XL strat_fold (folds 1-8 train / 9 val / 10 test)",
+            "train_size":      train_size,
+            "val_size":        val_size,
+            "test_size":       test_size,
+        },
+
+        "model": {
+            "architecture_key":   architecture,
+            "architecture_class": model.__class__.__name__,
+            "n_params":           n_params,
+            "feat_dim":           model_cfg.get("feat_dim", None),
+            "dropout":            model_cfg.get("dropout", None),
+            "num_classes":        model_cfg.get("num_classes", 5),
+            # Architecture-specific extras
+            "mrm_kernels":        model_cfg.get("mrm_kernels", None),
+            "temporal_len":       model_cfg.get("temporal_len", None),
+            "fusion":             model_cfg.get("fusion", None),
+            "alpha":              model_cfg.get("alpha", None),
+            "d_model":            model_cfg.get("d_model", None),
+            "d_state":            model_cfg.get("d_state", None),
+            "n_layers":           model_cfg.get("n_layers", None),
+        },
+
+        "training": {
+            "seed":                       seed,
+            "epochs_max":                 train_cfg.get("epochs", 100),
+            "best_epoch":                 best_epoch,
+            "stop_epoch":                 stop_epoch,
+            "batch_size":                 train_cfg.get("batch_size", 32),
+            "learning_rate":              train_cfg.get("learning_rate", 1e-3),
+            "weight_decay":               train_cfg.get("weight_decay", 1e-4),
+            "optimizer":                  "AdamW",
+            "scheduler":                  train_cfg.get("scheduler_name", "plateau"),
+            "lr_onecycle_pct_start":      train_cfg.get("lr_onecycle_pct_start", 0.3),
+            "lr_onecycle_div_factor":     train_cfg.get("lr_onecycle_div_factor", 25.0),
+            "early_stopping_patience":    train_cfg.get("early_stopping_patience", 15),
+            "use_amp":                    train_cfg.get("use_amp", True),
+            "gradient_clip_val":          train_cfg.get("gradient_clip_val", 1.0),
+            "augment":                    train_cfg.get("augment", False),
+            "augment_noise_std":          train_cfg.get("augment_noise_std", 0.01),
+            "augment_noise_relative":     train_cfg.get("augment_noise_relative", False),
+            "augment_scale_per_lead":     train_cfg.get("augment_scale_per_lead", False),
+            "cutmix_alpha":               train_cfg.get("cutmix_alpha", 0.0),
+            "cutmix_prob":                train_cfg.get("cutmix_prob", 0.0),
+            "use_pos_weight":             train_cfg.get("use_pos_weight", False),
+            "label_smoothing":            train_cfg.get("label_smoothing", 0.0),
+            "mixup_alpha":                train_cfg.get("mixup_alpha", 0.0),
+        },
+
+        "metrics": {
+            "validation": {
+                "macro_auc":         val_report["macro_auc"],
+                "macro_f1":          val_report["macro_f1"],
+                "macro_precision":   val_report["macro_precision"],
+                "macro_recall":      val_report["macro_recall"],
+                "macro_specificity": val_report["macro_specificity"],
+                "per_class":         val_report["per_class"],
+            },
+            "test": {
+                "macro_auc":         test_report["macro_auc"],
+                "macro_f1":          test_report["macro_f1"],
+                "macro_precision":   test_report["macro_precision"],
+                "macro_recall":      test_report["macro_recall"],
+                "macro_specificity": test_report["macro_specificity"],
+                "per_class":         test_report["per_class"],
+            },
+        },
+
+        "files": {
+            "checkpoint_best": str(checkpoint_dir / "best.pt"),
+            "checkpoint_last": str(checkpoint_dir / "last.pt"),
+            "test_probs":      str(run_dir / "test_probs.npy"),
+            "test_labels":     str(run_dir / "test_labels.npy"),
+            "train_log":       str(run_dir / "train.log"),
+            "val_report_json": str(run_dir / "classification_report_val.json"),
+            "test_report_json":str(run_dir / "classification_report_test.json"),
+            "history_json":    str(run_dir / "history.json"),
+            "experiment_card": str(run_dir / "experiment_card.json"),
+        },
+
+        "environment": {
+            "platform": platform.platform(),
+            "python":   platform.python_version(),
+        },
+    }
+
+    # Save JSON card
+    _save_json(card, run_dir / "experiment_card.json")
+
+    # ---- Build CSV row ----
+    def _pc(split_report, cls, metric):
+        return split_report["per_class"].get(cls, {}).get(metric, float("nan"))
+
+    row = {
+        "run_name":          run_name,
+        "arch":              arch,
+        "architecture_class": model.__class__.__name__,
+        "timestamp":         timestamp,
+        "sampling_rate":     sampling_rate,
+        "n_leads":           data_cfg.get("leads", 12),
+        "n_classes":         model_cfg.get("num_classes", 5),
+        "train_size":        train_size,
+        "val_size":          val_size,
+        "test_size":         test_size,
+        "n_params":          n_params,
+        "feat_dim":          model_cfg.get("feat_dim", ""),
+        "dropout":           model_cfg.get("dropout", ""),
+        "fusion":            model_cfg.get("fusion", ""),
+        "batch_size":        train_cfg.get("batch_size", ""),
+        "learning_rate":     train_cfg.get("learning_rate", ""),
+        "weight_decay":      train_cfg.get("weight_decay", ""),
+        "epochs_max":        train_cfg.get("epochs", ""),
+        "best_epoch":        best_epoch,
+        "stop_epoch":        stop_epoch,
+        "early_stopping_patience": train_cfg.get("early_stopping_patience", ""),
+        "scheduler":         train_cfg.get("scheduler_name", ""),
+        "lr_pct_start":      train_cfg.get("lr_onecycle_pct_start", ""),
+        "lr_div_factor":     train_cfg.get("lr_onecycle_div_factor", ""),
+        "augment":           train_cfg.get("augment", ""),
+        "augment_noise_std": train_cfg.get("augment_noise_std", ""),
+        "augment_noise_relative": train_cfg.get("augment_noise_relative", ""),
+        "augment_scale_per_lead": train_cfg.get("augment_scale_per_lead", ""),
+        "cutmix_alpha":      train_cfg.get("cutmix_alpha", 0.0),
+        "cutmix_prob":       train_cfg.get("cutmix_prob", 0.0),
+        "bandpass":          data_cfg.get("bandpass", ""),
+        "notch":             data_cfg.get("notch", ""),
+        "normalization":     data_cfg.get("normalization", ""),
+        "seed":              seed,
+        "use_amp":           train_cfg.get("use_amp", ""),
+        # Validation
+        "val_macro_auc":     val_report["macro_auc"],
+        "val_macro_f1":      val_report["macro_f1"],
+        "val_macro_prec":    val_report["macro_precision"],
+        "val_macro_rec":     val_report["macro_recall"],
+        "val_macro_spec":    val_report["macro_specificity"],
+        **{f"val_{c}_auc": _pc(val_report, c, "auc") for c in SUPERCLASSES},
+        # Test
+        "test_macro_auc":    test_report["macro_auc"],
+        "test_macro_f1":     test_report["macro_f1"],
+        "test_macro_prec":   test_report["macro_precision"],
+        "test_macro_rec":    test_report["macro_recall"],
+        "test_macro_spec":   test_report["macro_specificity"],
+        **{f"test_{c}_auc":  _pc(test_report, c, "auc")  for c in SUPERCLASSES},
+        **{f"test_{c}_f1":   _pc(test_report, c, "f1")   for c in SUPERCLASSES},
+        **{f"test_{c}_prec": _pc(test_report, c, "precision") for c in SUPERCLASSES},
+        **{f"test_{c}_rec":  _pc(test_report, c, "recall")    for c in SUPERCLASSES},
+        **{f"test_{c}_spec": _pc(test_report, c, "specificity") for c in SUPERCLASSES},
+        **{f"test_{c}_tp":   _pc(test_report, c, "tp") for c in SUPERCLASSES},
+        **{f"test_{c}_fp":   _pc(test_report, c, "fp") for c in SUPERCLASSES},
+        **{f"test_{c}_tn":   _pc(test_report, c, "tn") for c in SUPERCLASSES},
+        **{f"test_{c}_fn":   _pc(test_report, c, "fn") for c in SUPERCLASSES},
+        # Paths
+        "checkpoint_best":  str(checkpoint_dir / "best.pt"),
+        "checkpoint_last":  str(checkpoint_dir / "last.pt"),
+        "test_probs_path":  str(run_dir / "test_probs.npy"),
+        "log_path":         str(run_dir / "train.log"),
+        "git_commit":       git_commit,
+    }
+
+    # Append to CSV (write header if file doesn't exist)
+    EXPERIMENTS_CSV.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not EXPERIMENTS_CSV.exists()
+    with open(EXPERIMENTS_CSV, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=_CSV_COLS, extrasaction="ignore")
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
+
+    logger.info("Experiment card saved: %s", run_dir / "experiment_card.json")
+    logger.info("Appended row to: %s", EXPERIMENTS_CSV)
+
+
 def print_classification_report(report: dict, arch: str, split: str) -> None:
     sep = "=" * 72
     print(f"\n{sep}")
@@ -690,7 +976,9 @@ def train_one(
     X_val, y_val = dataset.get_split("val")
 
     # --- Training ---
+    training_start = datetime.now()
     history = trainer.fit(X_train, y_train, X_val, y_val)
+    training_end = datetime.now()
     _save_json({"history": history}, run_dir / "history.json")
 
     best_epoch = max(history, key=lambda h: h.get("val_macro_auc", 0))["epoch"]
@@ -748,7 +1036,7 @@ def train_one(
         "per_class_auc": {c: test_report["per_class"][c]["auc"] for c in SUPERCLASSES},
     }, run_dir / "metrics_test.json")
 
-    # --- Append to experiments log ---
+    # --- Append to experiments log (markdown) ---
     _append_to_experiments_log(
         arch=arch,
         run_name=run_name,
@@ -758,6 +1046,24 @@ def train_one(
         best_epoch=best_epoch,
         stop_epoch=stop_epoch,
         sampling_rate=sampling_rate,
+    )
+
+    # --- Save comprehensive experiment card (JSON + CSV row) ---
+    _save_experiment_card(
+        arch=arch,
+        cfg=cfg,
+        model=model,
+        val_report=val_report,
+        test_report=test_report,
+        best_epoch=best_epoch,
+        stop_epoch=stop_epoch,
+        train_size=len(X_train),
+        val_size=len(X_val),
+        test_size=len(X_test),
+        run_dir=run_dir,
+        checkpoint_dir=checkpoint_dir,
+        training_start=training_start,
+        training_end=training_end,
     )
 
     logger.info("Finished %s. Test macro AUC = %.4f", arch.upper(), test_report["macro_auc"])
