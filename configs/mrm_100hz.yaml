@@ -1,0 +1,54 @@
+# mrm_100hz.yaml — Multi-Resolution Mutual Learning Network @ 100 Hz
+#
+# Architecture: 4 parallel CNN streams with kernels {3,13,23,33} + learned weighted average.
+# Reference   : arXiv:2406.16928 (Liu et al., Jun 2024). Reports AUC 0.9277 on PTB-XL superdiag.
+#
+# Kernels at 100 Hz: 3→30ms (QRS peak), 13→130ms (QRS+ST onset),
+#                    23→230ms (T wave), 33→330ms (full beat coverage)
+# Note: No recurrence (pure CNN) — fast training, GCP T4 batch=128 feasible.
+#
+# GCP T4 (16 GB): batch_size=128, ~8-12 min/epoch → 100 epochs ≈ 15-20h
+# Local GTX 1070: batch_size=64
+
+experiment:
+  name: mrm_100hz
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mrm
+  num_classes: 5
+  feat_dim: 256
+  dropout: 0.3
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 128             # T4: 128 | local 1070: use 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

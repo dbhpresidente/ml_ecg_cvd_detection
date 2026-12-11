@@ -1,0 +1,53 @@
+# mrm_featdim512.yaml — MRM-Net with feat_dim=512 @ 100 Hz
+#
+# Base   : mrm_100hz (feat_dim=256)
+# Change : feat_dim 256 → 512 (doubles capacity in each CNN branch and classifier)
+# Purpose: test if MRM-Net benefits from more capacity on T4/L4 (16-24 GB VRAM)
+#   Local 1070 (8 GB): batch_size=64 may OOM → not feasible locally
+#   GCP T4 (16 GB): batch_size=64, ~15-20 min/epoch
+#   GCP L4 (24 GB): batch_size=128
+#
+# Expected: marginal improvement (+0.001 to +0.004) over mrm_100hz (diminishing returns)
+
+experiment:
+  name: mrm_featdim512
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 100
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mrm
+  num_classes: 5
+  feat_dim: 512               # doubled from 256 — requires GCP T4/L4
+  dropout: 0.3
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64              # T4: 64 | L4: 128 (larger model needs smaller batch)
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

@@ -13,6 +13,10 @@ LeadwiseClusterNet: 6 clinical-group branches with multi-scale CNN {5,9,15} + co
                    Ref: Zhou & Chen 2024, Med Eng Phys DOI:10.1016/j.medengphy.2024.104196
 DualBranchNet    : per-lead MARN stream (k={3,5,7}) + joint stream, 3 fusion modes.
                    Ref: 2025, Applied Soft Computing DOI:10.1016/j.asoc.2025.113638
+MRMNet           : 4 parallel CNN streams {3,13,23,33} + learned weighted averaging.
+                   Ref: arXiv:2406.16928 (Liu et al., Jun 2024). PTB-XL AUC 0.9277.
+LeadOrthoNet     : per-lead CNN + intra-lead temporal attention + cross-lead attention.
+                   Ref: DLTM-ECG arXiv:2211.12777 + K-MERL arXiv:2502.17900 (2024-25).
 
 Kernel sizes at 100 Hz (1000 samples per 10 s record):
   k=3  → ~30 ms  : QRS peak
@@ -535,3 +539,256 @@ try:
 
 except ImportError:
     MLBFTrainer = None  # type: ignore
+
+
+# ---------------------------------------------------------------------------
+# Architecture E — MRM-Net (Multi-Resolution Mutual Learning)
+# ---------------------------------------------------------------------------
+
+class MRMNet(nn.Module):
+    """Multi-Resolution Mutual Learning Network (MRM-Net).
+
+    Ref: arXiv:2406.16928 (Liu et al., Jun 2024).
+    Reports AUC 0.9277 on PTB-XL 5-class superdiagnóstico — without pretrain.
+
+    Four parallel CNN streams process all 12 leads jointly, each at a different
+    temporal resolution (kernel size).  A learned scalar weight vector (softmax)
+    selects the optimal resolution blend per batch.  No recurrence — fast on GPU.
+
+    Kernels at 100 Hz: (3, 13, 23, 33) → 30 / 130 / 230 / 330 ms
+    Kernels at 500 Hz: (15, 65, 115, 165) — same physiological coverage (×5)
+    """
+
+    def __init__(
+        self,
+        num_leads: int = 12,
+        num_classes: int = 5,
+        feat_dim: int = 256,
+        kernels: tuple = (3, 13, 23, 33),
+        dropout: float = 0.3,
+    ) -> None:
+        super().__init__()
+        self.branches = nn.ModuleList([
+            nn.Sequential(
+                nn.Conv1d(num_leads, feat_dim // 2, k, padding=k // 2, bias=False),
+                nn.BatchNorm1d(feat_dim // 2),
+                nn.ReLU(inplace=True),
+                nn.Conv1d(feat_dim // 2, feat_dim, k, padding=k // 2, bias=False),
+                nn.BatchNorm1d(feat_dim),
+                nn.ReLU(inplace=True),
+                nn.AdaptiveAvgPool1d(1),
+                nn.Flatten(),
+            )
+            for k in kernels
+        ])
+        # Learned scalar weights — softmax ensures they sum to 1
+        self.scale_weights = nn.Parameter(torch.ones(len(kernels)) / len(kernels))
+        self.dropout = nn.Dropout(dropout)
+        self.classifier = nn.Sequential(
+            nn.Linear(feat_dim, 128),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(128, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # x: (B, 12, T)
+        branch_feats = [b(x) for b in self.branches]           # list of (B, feat_dim)
+        weights = torch.softmax(self.scale_weights, dim=0)      # (n_scales,)
+        stacked = torch.stack(branch_feats, dim=1)              # (B, n_scales, feat_dim)
+        fused = (stacked * weights[None, :, None]).sum(dim=1)   # (B, feat_dim)
+        return self.classifier(self.dropout(fused))
+
+    def count_parameters(self) -> int:
+        return sum(p.numel() for p in self.parameters() if p.requires_grad)
+
+
+# ---------------------------------------------------------------------------
+# Architecture F — LeadOrthoNet (Lead-Orthogonal Attention)
+# ---------------------------------------------------------------------------
+
+class LeadOrthoNet(nn.Module):
+    """Lead-Orthogonal Attention Network.
+
+    Separates temporal processing (intra-lead) from spatial fusion (cross-lead),
+    matching how cardiologists read ECGs: first interpret each lead independently,
+    then integrate across lead groups.
+
+    1. Per-lead CNN : 12 independent 3-layer CNN streams → feature maps (B, feat_dim, T')
+    2. Intra-lead   : temporal soft-attention per lead → lead embedding (B, feat_dim)
+    3. Cross-lead   : soft attention over 12 embeddings → fused (B, feat_dim)
+
+    Ref: DLTM-ECG arXiv:2211.12777 (intra+cross-lead attention, 2022);
+         K-MERL arXiv:2502.17900 (lead-specific tokenization, Feb 2025).
+    """
+
+    def __init__(
+        self,
+        num_leads: int = 12,
+        num_classes: int = 5,
+        feat_dim: int = 256,
+        lead_k: tuple = (5, 3),
+        temporal_len: int = 64,
+        dropout: float = 0.3,
+    ) -> None:
+        super().__init__()
+        self.num_leads = num_leads
+        k1, k2 = lead_k
+
+        # Independent per-lead CNN (no cross-lead information at this stage)
+        self.lead_cnns = nn.ModuleList([
+            nn.Sequential(
+                nn.Conv1d(1, feat_dim // 4, k1, padding=k1 // 2, bias=False),
+                nn.BatchNorm1d(feat_dim // 4),
+                nn.ReLU(inplace=True),
+                nn.Conv1d(feat_dim // 4, feat_dim // 2, k2, padding=k2 // 2, bias=False),
+                nn.BatchNorm1d(feat_dim // 2),
+                nn.ReLU(inplace=True),
+                nn.Conv1d(feat_dim // 2, feat_dim, k2, padding=k2 // 2, bias=False),
+                nn.BatchNorm1d(feat_dim),
+                nn.ReLU(inplace=True),
+                nn.AdaptiveAvgPool1d(temporal_len),   # → (B, feat_dim, temporal_len)
+            )
+            for _ in range(num_leads)
+        ])
+
+        # Intra-lead temporal attention: score each time step within a lead
+        self.temporal_attn = nn.Sequential(
+            nn.Linear(feat_dim, feat_dim // 4),
+            nn.Tanh(),
+            nn.Linear(feat_dim // 4, 1),
+        )
+
+        # Cross-lead attention: soft attention over 12 lead embeddings
+        self.cross_lead_attn = _LeadAttentionFusion(feat_dim)
+
+        self.dropout = nn.Dropout(dropout)
+        self.classifier = nn.Sequential(
+            nn.Linear(feat_dim, 128),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(128, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # x: (B, 12, T)
+        lead_embs = []
+        for i, cnn in enumerate(self.lead_cnns):
+            h = cnn(x[:, i:i+1, :])              # (B, feat_dim, temporal_len)
+            h = h.permute(0, 2, 1)               # (B, temporal_len, feat_dim)
+            # Soft attention over time steps
+            scores = self.temporal_attn(h)        # (B, temporal_len, 1)
+            attn   = torch.softmax(scores, dim=1) # (B, temporal_len, 1)
+            emb    = (h * attn).sum(dim=1)        # (B, feat_dim)
+            lead_embs.append(emb)
+
+        lead_stack = torch.stack(lead_embs, dim=1)      # (B, 12, feat_dim)
+        fused, _ = self.cross_lead_attn(lead_stack)     # (B, feat_dim)
+        return self.classifier(self.dropout(fused))
+
+    def count_parameters(self) -> int:
+        return sum(p.numel() for p in self.parameters() if p.requires_grad)
+
+
+# ---------------------------------------------------------------------------
+# CutMix trainer (batch-level augmentation for per-lead models)
+# ---------------------------------------------------------------------------
+
+try:
+    from src.training.trainer import Trainer, TrainerConfig
+
+    class CutMixTrainer(Trainer):
+        """Trainer that applies CutMix augmentation at the batch level.
+
+        CutMix (arXiv:2309.09970 ECG variant): cuts a random contiguous time
+        segment from one sample and pastes it over another. Labels are mixed
+        proportionally to the fraction of original signal preserved.
+
+        Best documented augmentation for PTB-XL (+1.7% at class level vs baseline).
+        Particularly effective for HYP class.
+
+        Args:
+            cutmix_alpha: Beta-distribution parameter. 0.4 is recommended.
+            cutmix_prob: Probability of applying CutMix to a batch (0.5 = half batches).
+        """
+
+        def __init__(self, model, config, cutmix_alpha: float = 0.4, cutmix_prob: float = 0.5):
+            super().__init__(model, config)
+            self.cutmix_alpha = cutmix_alpha
+            self.cutmix_prob = cutmix_prob
+
+        @staticmethod
+        def _apply_cutmix(
+            signals: "torch.Tensor",
+            labels: "torch.Tensor",
+            alpha: float = 0.4,
+        ) -> tuple["torch.Tensor", "torch.Tensor"]:
+            """Apply one CutMix pass to a batch.
+
+            Args:
+                signals : (B, L, T) float32
+                labels  : (B, C) float32
+                alpha   : Beta distribution concentration parameter
+
+            Returns:
+                signals_mixed, labels_mixed  — same shapes as inputs
+            """
+            import torch, numpy as np
+            B, L, T = signals.shape
+            lam = float(np.random.beta(alpha, alpha))
+            # Clamp so the cut is non-trivial (between 10% and 90% of signal)
+            lam = max(0.1, min(0.9, lam))
+
+            perm = torch.randperm(B, device=signals.device)
+            cut_len = int(T * (1.0 - lam))
+            cut_start = torch.randint(0, max(1, T - cut_len), (1,)).item()
+
+            signals_mixed = signals.clone()
+            signals_mixed[:, :, cut_start:cut_start + cut_len] = (
+                signals[perm, :, cut_start:cut_start + cut_len]
+            )
+            labels_mixed = lam * labels + (1.0 - lam) * labels[perm].float()
+            return signals_mixed, labels_mixed
+
+        def _train_epoch(self, loader, criterion, optimizer, batch_scheduler=None):
+            import torch
+            self.model.train()
+            total_loss = 0.0
+            cfg = self.config
+            amp_enabled = self._scaler is not None
+
+            for signals, labels in loader:
+                signals = signals.to(self.device, non_blocking=True)
+                labels  = labels.to(self.device, non_blocking=True)
+
+                # Apply CutMix with probability cutmix_prob
+                if self.training and torch.rand(1).item() < self.cutmix_prob:
+                    signals, labels = self._apply_cutmix(signals, labels, self.cutmix_alpha)
+
+                optimizer.zero_grad()
+
+                if amp_enabled:
+                    with torch.autocast(device_type="cuda", dtype=torch.float16):
+                        logits = self.model(signals)
+                        loss = criterion(logits, labels)
+                    self._scaler.scale(loss).backward()
+                    if cfg.gradient_clip_val > 0:
+                        self._scaler.unscale_(optimizer)
+                        torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.gradient_clip_val)
+                    self._scaler.step(optimizer)
+                    self._scaler.update()
+                else:
+                    logits = self.model(signals)
+                    loss = criterion(logits, labels)
+                    loss.backward()
+                    if cfg.gradient_clip_val > 0:
+                        torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.gradient_clip_val)
+                    optimizer.step()
+
+                if batch_scheduler is not None:
+                    batch_scheduler.step()
+
+                total_loss += loss.item() * len(labels)
+
+            return total_loss / len(loader.dataset)
+
+except ImportError:
+    CutMixTrainer = None  # type: ignore

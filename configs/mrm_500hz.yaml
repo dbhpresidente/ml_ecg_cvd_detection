@@ -1,0 +1,53 @@
+# mrm_500hz.yaml — MRM-Net @ 500 Hz (physiologically-scaled kernels ×5)
+#
+# Base   : mrm_100hz
+# Change : sampling_rate 100→500, kernels {3,13,23,33}→{15,65,115,165}
+#   - Receptive fields preserved: 30/130/230/330 ms at both rates
+#   - Input: (B, 12, 5000) instead of (B, 12, 1000)
+#   - batch_size reduced: 5000-sample signals use more GPU memory
+#
+# GCP T4 (16 GB): batch_size=64, ~25-35 min/epoch
+# GCP L4 (24 GB): batch_size=128
+
+experiment:
+  name: mrm_500hz
+  seed: 42
+
+data:
+  raw_dir: data/raw/ptb-xl
+  mode: multilabel
+  sampling_rate: 500
+  leads: 12
+  min_confidence: 0.0
+  bandpass: true
+  notch: true
+  normalization: zscore
+
+model:
+  architecture: mrm
+  num_classes: 5
+  feat_dim: 256
+  dropout: 0.3
+
+training:
+  mode: multilabel
+  num_classes: 5
+  epochs: 100
+  batch_size: 64              # T4: 64 | L4: 128
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  early_stopping_patience: 15
+  use_amp: true
+  gradient_clip_val: 1.0
+  scheduler_name: onecycle
+  lr_onecycle_pct_start: 0.3
+  lr_onecycle_div_factor: 25.0
+  augment: true
+  augment_noise_std: 0.05
+  augment_noise_relative: true
+  augment_scale_per_lead: true
+  use_pos_weight: false
+
+logging:
+  output_dir: outputs/
+  checkpoint_dir: checkpoints/

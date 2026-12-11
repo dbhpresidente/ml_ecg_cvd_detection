@@ -78,20 +78,45 @@ ARCH_ORDER = [
     "mbcnnatt_500hz",
     "leadwise_500hz",
     "dualbranch_500hz",
+    # --- NEW EXPERIMENTS (GCP batch) ---
+    # MRM-Net: 4-scale weighted averaging (arXiv:2406.16928, AUC 0.9277)
+    "mrm_100hz",
+    "mrm_500hz",
+    # LeadOrthoNet: intra-lead temporal + cross-lead attention
+    "leadortho_100hz",
+    "leadortho_500hz",
+    # Augmentation variants: CutMix (+1.7% documented on PTB-XL)
+    "mlbf_cutmix",
+    "mrm_cutmix",
+    # Architecture ablations
+    "dualbranch_gate",
+    "dualbranch_gate_500hz",
+    # Capacity scaling
+    "mrm_featdim512",
 ]
 
 CONFIG_MAP = {
-    "cnn1d_100hz":     "configs/cnn1d_100hz.yaml",
-    "xresnet_100hz":   "configs/xresnet_100hz.yaml",
-    "s4d_100hz":       "configs/s4d_100hz.yaml",
-    "mlbf":            "configs/mlbf_v1.yaml",
-    "mbcnnatt":        "configs/mbcnnatt_v1.yaml",
-    "leadwise":        "configs/leadwise_v1.yaml",
-    "dualbranch":      "configs/dualbranch_v1.yaml",
-    "mlbf_500hz":      "configs/mlbf_500hz.yaml",
-    "mbcnnatt_500hz":  "configs/mbcnnatt_500hz.yaml",
-    "leadwise_500hz":  "configs/leadwise_500hz.yaml",
-    "dualbranch_500hz":"configs/dualbranch_500hz.yaml",
+    "cnn1d_100hz":        "configs/cnn1d_100hz.yaml",
+    "xresnet_100hz":      "configs/xresnet_100hz.yaml",
+    "s4d_100hz":          "configs/s4d_100hz.yaml",
+    "mlbf":               "configs/mlbf_v1.yaml",
+    "mbcnnatt":           "configs/mbcnnatt_v1.yaml",
+    "leadwise":           "configs/leadwise_v1.yaml",
+    "dualbranch":         "configs/dualbranch_v1.yaml",
+    "mlbf_500hz":         "configs/mlbf_500hz.yaml",
+    "mbcnnatt_500hz":     "configs/mbcnnatt_500hz.yaml",
+    "leadwise_500hz":     "configs/leadwise_500hz.yaml",
+    "dualbranch_500hz":   "configs/dualbranch_500hz.yaml",
+    # New experiments
+    "mrm_100hz":          "configs/mrm_100hz.yaml",
+    "mrm_500hz":          "configs/mrm_500hz.yaml",
+    "leadortho_100hz":    "configs/leadortho_100hz.yaml",
+    "leadortho_500hz":    "configs/leadortho_500hz.yaml",
+    "mlbf_cutmix":        "configs/mlbf_cutmix.yaml",
+    "mrm_cutmix":         "configs/mrm_cutmix.yaml",
+    "dualbranch_gate":    "configs/dualbranch_gate.yaml",
+    "dualbranch_gate_500hz": "configs/dualbranch_gate_500hz.yaml",
+    "mrm_featdim512":     "configs/mrm_featdim512.yaml",
 }
 
 EXPERIMENTS_LOG = Path("docs/research/07_experiments_log.md")
@@ -402,19 +427,24 @@ def _kernel_sets(sampling_rate: int) -> dict:
     """
     if sampling_rate == 500:
         return {
-            "lead_k":       (25, 15),
-            "marn_kernels": (15, 25, 35),
+            "lead_k":        (25, 15),
+            "marn_kernels":  (15, 25, 35),
             "group_kernels": (25, 45, 75),
-            "stem_k":       25,
+            "stem_k":        25,
             "joint_kernels": (35, 25, 15),
+            # MRM-Net kernels (arXiv:2406.16928) scaled ×5 for 500 Hz
+            # 100Hz {3,13,23,33} → 500Hz {15,65,115,165} (all odd)
+            "mrm_kernels":   (15, 65, 115, 165),
         }
     # default: 100 Hz
     return {
-        "lead_k":       (5, 3),
-        "marn_kernels": (3, 5, 7),
+        "lead_k":        (5, 3),
+        "marn_kernels":  (3, 5, 7),
         "group_kernels": (5, 9, 15),
-        "stem_k":       5,
+        "stem_k":        5,
         "joint_kernels": (7, 5, 3),
+        # MRM-Net kernels: 30 / 130 / 230 / 330 ms at 100 Hz
+        "mrm_kernels":   (3, 13, 23, 33),
     }
 
 
@@ -462,6 +492,25 @@ def _build_model(arch: str, cfg: dict):
             stem_k=ks["stem_k"],
             marn_kernels=ks["marn_kernels"],
             joint_kernels=ks["joint_kernels"],
+        )
+    if architecture == "mrm":
+        from src.models.per_lead_cnn import MRMNet
+        return MRMNet(
+            num_leads=n_leads,
+            num_classes=n_classes,
+            feat_dim=model_cfg.get("feat_dim", 256),
+            kernels=tuple(model_cfg.get("mrm_kernels", ks["mrm_kernels"])),
+            dropout=model_cfg.get("dropout", 0.3),
+        )
+    if architecture == "leadortho":
+        from src.models.per_lead_cnn import LeadOrthoNet
+        return LeadOrthoNet(
+            num_leads=n_leads,
+            num_classes=n_classes,
+            feat_dim=model_cfg.get("feat_dim", 256),
+            lead_k=ks["lead_k"],
+            temporal_len=model_cfg.get("temporal_len", 64),
+            dropout=model_cfg.get("dropout", 0.3),
         )
     if architecture == "cnn_1d":
         from src.models.cnn1d import CNN1D
@@ -563,10 +612,61 @@ def train_one(
     logger.info("%s: %s parameters", arch.upper(), f"{n_params:,}")
 
     # --- Trainer ---
-    architecture = cfg["model"]["architecture"]
-    if architecture == "mlbf":
+    architecture  = cfg["model"]["architecture"]
+    cutmix_alpha  = cfg.get("training", {}).get("cutmix_alpha", 0.0)
+    if architecture == "mlbf" and cutmix_alpha > 0.0:
+        # MLBFNet + CutMix: use a combined subclass that applies CutMix before multi-loss
+        from src.models.per_lead_cnn import MLBFTrainer, CutMixTrainer
+
+        class _MLBFCutMixTrainer(CutMixTrainer):
+            """CutMix + MLBF multi-loss combined trainer."""
+            def _train_epoch(self, loader, criterion, optimizer, batch_scheduler=None):
+                import torch
+                self.model.train()
+                total_loss = 0.0
+                cfg_ = self.config
+                amp_enabled = self._scaler is not None
+                for signals, labels in loader:
+                    signals = signals.to(self.device, non_blocking=True)
+                    labels  = labels.to(self.device, non_blocking=True)
+                    if torch.rand(1).item() < self.cutmix_prob:
+                        signals, labels = self._apply_cutmix(signals, labels, self.cutmix_alpha)
+                    optimizer.zero_grad()
+                    if amp_enabled:
+                        with torch.autocast(device_type="cuda", dtype=torch.float16):
+                            global_logits, branch_logits = self.model.forward_full(signals)
+                            loss = criterion(global_logits, labels)
+                            alpha = getattr(self.model, "alpha", 0.4)
+                            for bl in branch_logits:
+                                loss = loss + alpha * criterion(bl, labels)
+                        self._scaler.scale(loss).backward()
+                        if cfg_.gradient_clip_val > 0:
+                            self._scaler.unscale_(optimizer)
+                            torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg_.gradient_clip_val)
+                        self._scaler.step(optimizer)
+                        self._scaler.update()
+                    else:
+                        global_logits, branch_logits = self.model.forward_full(signals)
+                        loss = criterion(global_logits, labels)
+                        alpha = getattr(self.model, "alpha", 0.4)
+                        for bl in branch_logits:
+                            loss = loss + alpha * criterion(bl, labels)
+                        loss.backward()
+                        if cfg_.gradient_clip_val > 0:
+                            torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg_.gradient_clip_val)
+                        optimizer.step()
+                    if batch_scheduler is not None:
+                        batch_scheduler.step()
+                    total_loss += loss.item() * len(labels)
+                return total_loss / len(loader.dataset)
+
+        trainer_cls = _MLBFCutMixTrainer
+    elif architecture == "mlbf":
         from src.models.per_lead_cnn import MLBFTrainer
         trainer_cls = MLBFTrainer
+    elif cutmix_alpha > 0.0:
+        from src.models.per_lead_cnn import CutMixTrainer
+        trainer_cls = CutMixTrainer
     else:
         trainer_cls = Trainer
 
@@ -576,7 +676,11 @@ def train_one(
         "device": "auto",
         **({"resume_from": resume} if resume is not None else {}),
     })
-    trainer = trainer_cls(model, trainer_cfg)
+    if cutmix_alpha > 0.0:
+        cutmix_prob = cfg.get("training", {}).get("cutmix_prob", 0.5)
+        trainer = trainer_cls(model, trainer_cfg, cutmix_alpha=cutmix_alpha, cutmix_prob=cutmix_prob)
+    else:
+        trainer = trainer_cls(model, trainer_cfg)
 
     # --- Load splits ---
     logger.info("Loading train split...")
