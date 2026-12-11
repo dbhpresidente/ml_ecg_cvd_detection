@@ -1277,7 +1277,41 @@ def parse_args() -> argparse.Namespace:
             "Skips all training. Useful after all models are already trained."
         ),
     )
+    parser.add_argument(
+        "--gcs-bucket", type=str, default=None,
+        help=(
+            "GCS bucket name (e.g. 'my-bucket') to sync outputs after each model "
+            "completes. Uploads outputs/<run>/ and checkpoints/<run>/ immediately "
+            "after training, so results are safe even if the VM is preempted."
+        ),
+    )
     return parser.parse_args()
+
+
+def _gcs_sync_run(run_name: str, gcs_bucket: str, output_dir: Path, checkpoint_dir: Path) -> None:
+    """Upload outputs/<run> and checkpoints/<run> to GCS after a model completes.
+
+    Uses `gcloud storage rsync` (modern gsutil replacement). Silently skips if
+    gcloud is not available or the upload fails — training results are already
+    saved locally.
+    """
+    import subprocess
+    targets = [
+        (output_dir / run_name, f"gs://{gcs_bucket}/outputs/{run_name}"),
+        (checkpoint_dir / run_name, f"gs://{gcs_bucket}/checkpoints/{run_name}"),
+    ]
+    for local, remote in targets:
+        if not local.exists():
+            continue
+        cmd = ["gcloud", "storage", "rsync", "-r", str(local), remote]
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            if result.returncode == 0:
+                logger.info("GCS upload OK: %s -> %s", local, remote)
+            else:
+                logger.warning("GCS upload failed for %s: %s", local, result.stderr.strip())
+        except Exception as exc:
+            logger.warning("GCS upload skipped for %s: %s", local, exc)
 
 
 def main() -> None:
@@ -1311,6 +1345,18 @@ def main() -> None:
                 skip_if_exists=args.skip_existing,
             )
             results[arch] = report
+            if args.gcs_bucket:
+                try:
+                    import yaml
+                    cfg_path = Path(CONFIG_MAP[arch])
+                    with open(cfg_path) as f:
+                        cfg_data = yaml.safe_load(f)
+                    run_name = cfg_data.get("experiment", {}).get("name", cfg_path.stem)
+                    ckpt_root = Path(cfg_data.get("logging", {}).get("checkpoint_dir", "checkpoints"))
+                except Exception:
+                    run_name = cfg_path.stem
+                    ckpt_root = Path("checkpoints")
+                _gcs_sync_run(run_name, args.gcs_bucket, output_dir, ckpt_root)
         except Exception as exc:
             logger.error("Training failed for %s: %s", arch, exc, exc_info=True)
             results[arch] = {"error": str(exc)}
