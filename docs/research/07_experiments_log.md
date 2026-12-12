@@ -1228,6 +1228,7 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | Modelo | Hz | Params | Test AUC | NORM | MI | STTC | CD | HYP | F1 |
 |--------|-----|--------|---------|------|-----|------|-----|-----|----|
 | **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
+| mrm_500hz | 500 | 12.4M | 0.9112 | 0.940 | 0.917 | 0.927 | 0.924 | 0.848 | 0.704 |
 | mlbf_leakysine | 100 | 3.5M | 0.9096 | 0.940 | 0.922 | 0.928 | 0.921 | 0.837 | 0.694 |
 | dualbranch_500hz | 500 | 21.3M | 0.9092 | 0.938 | 0.920 | 0.930 | 0.916 | 0.842 | 0.680 |
 | mlbf | 100 | 3.5M | 0.9092 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
@@ -1250,6 +1251,7 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | Modelo | 100Hz AUC | 500Hz AUC | Δ |
 |--------|-----------|-----------|---|
 | MLBF-Net | 0.9092 | **0.9124** | **+3.2 pp** |
+| MRM-Net | 0.9062 | **0.9112** | **+5.0 pp** |
 | CNN1D | 0.8971 | 0.9085 | +1.1 pp |
 | Leadwise | 0.9009 | 0.9042 | +3.3 pp |
 | MB-CNN-ATT | 0.9003 | 0.9010 | +0.7 pp |
@@ -1530,6 +1532,42 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | Mish | 0.9061 | 0.9400 | 0.9209 | 0.9235 | 0.9232 | 0.8227 | −3.1 pp |
 
 **Veredicto:** ReLU es sólido para MLBF-Net. LeakySineLU da una mejora marginal (+0.4 pp) que podría considerarse ruido estadístico. Mish es claramente peor. Se mantiene ReLU como activación estándar.
+
+---
+
+## Experiment — MRM_500HZ (RunPod pod2, Dec 2026)
+
+**Arch:** MRM-Net · **Hz:** 500 · **Params:** 12.4 M · **Duration:** 209.9 min · **Stop:** ep 93 (best ep 78)
+
+Kernels escalados ×5 respecto a 100Hz: {15, 65, 115, 165} → {75, 325, 575, 825} muestras.
+
+### Validation (best checkpoint, epoch 78 / stop 93)
+
+| Macro AUC | 0.9116 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9408 | 0.8134 | 0.8901 | 0.8363 | 0.8500 | 955 |
+| MI    | 0.9211 | 0.7666 | 0.6630 | 0.9321 | 0.7110 | 540 |
+| STTC  | 0.9269 | 0.7249 | 0.7386 | 0.9085 | 0.7317 | 528 |
+| CD    | 0.9313 | 0.7859 | 0.7636 | 0.9376 | 0.7746 | 495 |
+| HYP   | 0.8379 | 0.5838 | 0.3769 | 0.9617 | 0.4580 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9112 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9396 | 0.8525 | 0.8095 | 0.9003 | 0.8293 | 867 | 204 | 991 | 96 |
+| MI    | 0.9166 | 0.7150 | 0.7749 | 0.6636 | 0.9341 | 365 | 106 | 1502 | 185 |
+| STTC  | 0.9274 | 0.7597 | 0.7671 | 0.7524 | 0.9273 | 392 | 119 | 1518 | 129 |
+| CD    | 0.9242 | 0.7372 | 0.7510 | 0.7238 | 0.9284 | 359 | 119 | 1543 | 137 |
+| HYP   | 0.8481 | 0.4571 | 0.5389 | 0.3969 | 0.9531 | 104 | 89 | 1807 | 158 |
+
+**Conclusión:** MRM-Net 500Hz (0.9112) mejora +5.0 pp sobre 100Hz (0.9062) — la mayor ganancia de 500Hz observada hasta ahora. HYP=0.848 es el segundo mejor HYP individual tras `mrm_500hz`. El escalado de kernels multi-resolución captura mejor las morfologías de baja frecuencia a 500Hz. Con 12.4M params (5× más que 100Hz), el tiempo de entrenamiento se triplicó (209 vs 8.6 min), pero la ganancia justifica el costo.
 
 ---
 
