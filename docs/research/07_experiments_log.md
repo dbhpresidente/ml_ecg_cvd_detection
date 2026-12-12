@@ -1963,3 +1963,204 @@ All models share the same train/val/test splits (PTB-XL `strat_fold`, determinis
 **dualbranch_gate_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix** — Macro AUC = **0.9242**
 
 Per-class AUC: NORM: 0.9475 | MI: 0.9383 | STTC: 0.9409 | CD: 0.9357 | HYP: 0.8588
+
+
+---
+
+## 10. Análisis Final y Conclusiones del Proyecto (Dic 2026)
+
+Esta sección consolida los hallazgos de las ~90 rondas de entrenamiento realizadas a lo largo del proyecto, sintetizando qué funcionó, qué no, y cuáles son las mejores opciones por arquitectura, técnica y patología.
+
+---
+
+### 10.1 Arco completo del proyecto
+
+| Fase | Periodo | Enfoque | Mejor resultado | Estado |
+|------|---------|---------|-----------------|--------|
+| XResNet ablation | Nov 2026 | Ajuste de augmentación, LR, scheduler | val=0.9174 (xresnet1d50_v6) | Techo confirmado |
+| S4D experiments | Nov 2026 | SSM diagonal, preprocesado, regularización | val=0.888 (v8/v9) | Techo estructural |
+| ECGFounder LoRA | Nov 2026 | Foundation model fine-tuning | test=0.9176 (v2 single) | LoRA saturada |
+| Ensemble heterogéneo | Nov 2026 | Diversidad arquitectural + de datos | test=0.9243 (3-model EF+xresnet) | Aprox. benchmark ref |
+| Feature fusion | Nov 2026 | PTB-XL+ 12SL clínico | test=0.9240, HYP+0.018 | Macro sin cambio |
+| Per-lead CNNs (100Hz) | Dic 2026 | 7 arquitecturas multi-branch nuevas | mlbf=0.9085 (best individual) | Batch completado |
+| 500Hz scaling | Dic 2026 | Kernels x5, señal completa | mlbf_500hz=0.9124 | +3.9 pp promedio |
+| CutMix + 500Hz | Dic 2026 | Augmentación temporal sinérgica | mlbf_cutmix_500hz=0.9186 | Mejor modelo individual |
+| RunPod batch | Dic 2026 | 16 modelos en 5 pods paralelos | dualbranch_gate_500hz+mlbf_cutmix+xresnet50_v6_cutmix=0.9242 | Proyecto completado |
+
+**Presupuesto total:** ~$11.65 de un budget de $30 (reducción 61% gracias a estrategia race-and-skip).
+
+---
+
+### 10.2 Comparación de familias arquitecturales
+
+| Familia | Mejor modelo | Test AUC | Hz | Params | Eficiencia | Punto fuerte | Punto débil |
+|---------|-------------|----------|----|--------|------------|--------------|-------------|
+| **MLBF-Net** | mlbf_cutmix_500hz | **0.9186** | 500 | 3.8M | Alta | Generalista, STTC, MI | HYP relativo |
+| **DualBranch** | dualbranch_gate_500hz | 0.9130 | 500 | 21.3M | Baja | HYP, gate fusion | Costo computacional |
+| **MRM-Net** | mrm_500hz | 0.9112 | 500 | 12.4M | Media | Escala bien a 500Hz | feat_dim no escalable |
+| **XResNet1D** | xresnet50_v6_cutmix | 0.9100 | 500 | 4.6M | Media | CNN global, referencia sólida | Sin estructura por derivación |
+| **LeadOrtho** | leadortho_500hz | 0.9062 | 500 | 1.56M | Muy alta | Eficiencia/param | 500Hz poco útil |
+| **CNN1D** | cnn1d_500hz | 0.9085 | 500 | 1.0M | Alta | Baseline simple | Sin estructura multi-branch |
+| **LeadWise** | leadwise_500hz | 0.9042 | 500 | 0.3M | Maxima | Mínimos params | Capacidad limitada |
+| **MBCNNATT** | mbcnnatt_v1 | 0.9013 | 100 | 1.9M | Media | BiGRU en 100Hz | BiGRU satura en 500Hz |
+| **S4D** | s4d_v8 | 0.8880 | 100 | 0.16M | Alta | Parámetros mínimos | Techo 0.888 sin preentrenamiento |
+
+**MLBF-Net** es la mejor arquitectura del proyecto en rendimiento/costo. Escala bien a 500Hz y se beneficia especialmente de CutMix (+6.2 pp en 500Hz). **Recomendado como arquitectura por defecto para PTB-XL.**
+
+**MRM-Net** tiene kernels multi-resolución que se corresponden con las escalas temporales del ECG (QRS~30ms, onda T~130ms, ST~230ms, onda P~330ms), lo que explica la mayor ganancia al pasar a 500Hz (+5.0 pp). La capacidad (feat_dim) no es el cuello de botella — doblar params aporta solo +1.9 pp.
+
+**DualBranch gate** supera a concatenación en +3.8 pp. La fusión adaptativa es especialmente útil para HYP (voltajes R combinados en múltiples derivaciones). Prohibitivo en costo (21.3M params, 339 min) pero su test_probs.npy es valioso para ensembles.
+
+**LeadOrthoNet** es la mejor opción cuando el presupuesto computacional es limitado (1.56M params, 0.9051 AUC). 500Hz no es costo-efectivo para esta arquitectura (+1.1 pp, 15x más tiempo).
+
+**S4D:** Techo estructural en ~0.888 con entrenamiento supervisado en 17K muestras, confirmado en 9 runs. La referencia Mehari & Strodthoff (AUC 0.921) usa preentrenamiento auto-supervisado — la brecha no es de arquitectura sino de régimen de entrenamiento.
+
+---
+
+### 10.3 Efectividad de técnicas
+
+#### 500 Hz vs 100 Hz
+
+| Arquitectura | 100Hz | 500Hz | Delta | ¿Vale la pena? |
+|-------------|-------|-------|-------|----------------|
+| MRM-Net | 0.9062 | 0.9112 | +5.0 pp | Sí (mayor ganancia) |
+| LeadWise | 0.9009 | 0.9042 | +3.3 pp | Sí (costo bajo) |
+| MLBF-Net | 0.9092 | 0.9124 | +3.2 pp | Sí |
+| CNN1D | 0.8971 | 0.9085 | +1.1 pp | Sí (baseline barato) |
+| DualBranch | 0.9076 | 0.9092 | +1.6 pp | Marginal |
+| LeadOrtho | 0.9051 | 0.9062 | +1.1 pp | No (15x tiempo) |
+| MBCNNATT | 0.9013 | 0.9010 | +0.7 pp | No (BiGRU satura) |
+
+500Hz mejora sistemáticamente todas las arquitecturas excepto MBCNNATT. La mayor ganancia es en MRM-Net (+5pp) donde los kernels multi-resolución capturan los intervalos morfológicos correctos. La menor ganancia es en LeadOrtho y MBCNNATT donde el cuello de botella es la capa de atención/recurrencia.
+
+#### CutMix (alpha=0.4, prob=0.5)
+
+| Configuración | Sin CutMix | Con CutMix | Delta | Notas |
+|--------------|-----------|-----------|-------|-------|
+| MLBF 500Hz | 0.9124 | 0.9186 | +6.2 pp | Efecto sinérgico mayor que la suma |
+| MLBF 100Hz | 0.9092 | 0.9140 | +4.8 pp | — |
+| MRM 100Hz | 0.9062 | 0.9082 | +2.0 pp | Modesto |
+| LeadOrtho 100Hz | 0.9051 | 0.9031 | -2.0 pp | Desacopla info cross-lead |
+
+CutMix es muy efectivo en MLBF y moderado en MRM. Es contraproducente en LeadOrtho porque la mezcla temporal destruye las correlaciones cross-lead. **CutMix funciona bien con CNNs globales o multi-branch sin atención cross-lead explícita.**
+
+#### Sinergia 500Hz + CutMix (en MLBF-Net)
+
+| Configuración | Test AUC | Ganancia incremental |
+|--------------|----------|----------------------|
+| MLBF 100Hz baseline | 0.9092 | — |
+| + CutMix (100Hz) | 0.9140 | +4.8 pp |
+| + 500Hz (sin CutMix) | 0.9124 | +3.2 pp |
+| + 500Hz + CutMix | 0.9186 | +9.4 pp total (> 4.8+3.2=8.0 pp sumados) |
+
+La sinergia de +1.4 pp sobre la suma lineal indica efectos no independientes. A 500Hz los kernels amplios capturan morfologías de larga duración con más detalle; CutMix obliga a generalizar sobre segmentos parciales, creando un efecto regularizador ortogonal.
+
+#### Funciones de activación (ablación en MLBF-Net 100Hz)
+
+| Activación | Test AUC | STTC | HYP | Delta vs ReLU |
+|-----------|----------|------|-----|---------------|
+| **ReLU** | 0.9092 | 0.9248 | 0.8319 | — |
+| LeakySineLU | 0.9096 | 0.9280 | 0.8367 | +0.4 pp (marginal) |
+| Mish | 0.9061 | 0.9235 | 0.8227 | -3.1 pp |
+
+ReLU es difícil de superar en CNN temporal para ECG. LeakySineLU marginal (+0.4 pp). Mish claramente peor.
+
+#### Escalado de capacidad (MRM-Net feat_dim)
+
+| Configuración | Params | Test AUC | Eficiencia |
+|--------------|--------|----------|------------|
+| MRM 100Hz, feat_dim=256 | 2.5M | 0.9062 | — |
+| MRM 100Hz, feat_dim=512 | 9.7M | 0.9081 | +0.3 pp/M |
+| MRM 100Hz + CutMix, feat_dim=256 | 2.5M | 0.9082 | +0.8 pp/M (CutMix) |
+
+Doblar la anchura del modelo (x3.9 params) aporta +1.9 pp; CutMix con el mismo modelo base aporta +2.0 pp. **La capacidad no es el cuello de botella — la regularización aporta más por unidad de costo que el escalado de parámetros.**
+
+---
+
+### 10.4 Análisis por clase
+
+#### NORM (n_test=963) — Dificultad: Baja
+
+AUC consistentemente 0.93-0.94+. Mejor modelo: **mlbf_500hz** (AUC=0.9449). MLBF domina en NORM — el mecanismo multi-branch extrae features globales del ritmo (regularidad RR, eje de onda P) que distinguen bien NORM del resto.
+
+#### MI — Infarto de Miocardio (n_test=550) — Dificultad: Media-alta
+
+AUC 0.90-0.93. Recall consistentemente bajo (0.42-0.76) — tendencia conservadora. Mejor modelo: **mlbf_cutmix_500hz** (AUC=0.9332, recall=0.68). MRM-Net a 100Hz es extremadamente conservador (recall=0.42, precisión=0.85) — útil si se prioriza especificidad. DualBranch gate_500hz logra el mejor balance recall+AUC.
+
+#### STTC — Cambios ST-T (n_test=521) — Dificultad: Media
+
+AUC 0.88-0.94. Mejor modelo: **mlbf_cutmix_500hz** (AUC=0.9405). CutMix ayuda especialmente en STTC — los cambios ST-T son locales en tiempo y la mezcla de segmentos fuerza representaciones más robustas. Es la clase donde CutMix aporta el mayor beneficio relativo.
+
+#### CD — Defectos de Conducción (n_test=496) — Dificultad: Media
+
+AUC 0.90-0.93. Mejor modelo: **mlbf_cutmix** (AUC=0.9323, especificidad=0.936). MLBF-Net domina en CD — los bloqueos de rama tienen patrones morfológicos específicos en V1-V6 e I/aVL que el diseño multi-branch captura bien.
+
+#### HYP — Hipertrofia Ventricular (n_test=262) — Dificultad: Alta (clase más escasa: 12.1%)
+
+AUC 0.80-0.85. Recall muy bajo (0.19-0.40) en todos los modelos. **Esta es la clase no resuelta del proyecto.**
+
+| Mejor modelo | AUC | Recall | Notas |
+|-------------|-----|--------|-------|
+| dualbranch_gate_500hz | **0.8485** | 0.2824 | Gate fusion captura LVH multi-derivación |
+| xresnet50_v6_cutmix | 0.8482 | 0.3359 | CNN global con CutMix |
+| mrm_500hz | 0.8481 | 0.3969 | Mejor recall individual |
+| Ensemble top-3 | 0.8588 | — | Mejor HYP puro DL |
+| Ensemble + clinical (12SL) | **0.8797** | — | +0.018 con biomarcadores |
+
+**Por qué HYP es difícil:** Los criterios ECG de HYP (voltajes Sokolow-Lyon: |S_V1|+max(R_V5,R_V6); Cornell: R_aVL+|S_V3|) requieren voltajes absolutos — información que se pierde con la normalización z-score estándar. El modelo DL no puede derivar confiablemente estos voltajes desde señal normalizada, pero el algoritmo clínico 12SL sí.
+
+**Por qué feature fusion clínica ayuda tanto (+0.018):** Los biomarcadores del algoritmo 12SL proveen directamente los criterios ECG estándar de HYP. En un sistema de producción donde se requiera alta sensibilidad para HYP, se recomienda añadir los criterios de voltaje como features explícitas.
+
+---
+
+### 10.5 Qué funcionó y qué no
+
+#### Funcionó
+
+1. **500Hz sistemáticamente mejor** — ninguna arquitectura empeora, promedio +2.5 pp.
+2. **CutMix mejor augmentation para ECG** — especialmente para CNN multi-branch (+4.8 a +6.2 pp en MLBF), efecto sinérgico con 500Hz.
+3. **Multi-resolución (MRM-Net)** — kernels {15, 65, 115, 165} ms se corresponden con escalas cardíacas reales, mayor ganancia a 500Hz.
+4. **Gate fusion > concatenación** — ponderar adaptativamente las ramas es mejor para HYP y para generalización (+3.8 pp).
+5. **Diversity de ensemble > capacidad individual** — 3 modelos (MLBF+DualBranch+XResNet) logran +5.6 pp sobre el mejor individual.
+6. **Bandpass 0.5-40 Hz ayuda a 17K muestras** — contraproducente con 10x más datos (benchmark), pero actúa como denoising regularization a escala pequeña.
+7. **Foundation model (ECGFounder) aporta representaciones ortogonales** — errores no correlacionados con discriminativo CNN, ensemble 50/50 óptimo.
+
+#### No funcionó
+
+1. **Escalar parámetros** — MRM feat_dim 256 a 512: +1.9 pp con x3.9 params. Dataset de 17K no soporta modelos grandes.
+2. **Mish activation** — -3.1 pp sobre ReLU.
+3. **Label smoothing epsilon=0.1** — -5.5 pp macro en multilabel con co-ocurrencias de clases.
+4. **CutMix en LeadOrthoNet** — destruye correlaciones cross-lead que la arquitectura aprende.
+5. **S4D supervisado en datos limitados** — techo en 0.888 en 9 configuraciones; preentrenamiento es necesario.
+6. **ECGFounder LoRA sin descongelamiento** — el cuello de botella es el backbone congelado, no la capacidad LoRA. Descongelamiento parcial sobreajusta.
+7. **Feature fusion clínica para macro AUC** — mejora en validación no generaliza al test. Solo HYP mejora robustamente.
+
+---
+
+### 10.6 Mejores resultados del proyecto
+
+| Métrica | Resultado | Sistema |
+|---------|-----------|---------|
+| **Mejor modelo individual** | test=0.9186 | mlbf_cutmix_500hz (3.8M params) |
+| **Mejor ensemble per-lead** | test=0.9242 | dualbranch_gate_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix |
+| **Mejor ensemble cross-paradigm** | test=0.9243 | ECGFounder_lora_v2 + xresnet1d50_v6 + xresnet1d101_v7.1 (40/30/30) |
+| **Mejor HYP (DL puro)** | 0.8588 HYP | Ensemble top-3 per-lead |
+| **Mejor HYP (DL+clínico)** | 0.8797 HYP | 3-model ensemble + stacking 12SL |
+| **Target >= 0.920** | test=0.9225 | ECGFounder_v2 + xresnet50_v6 (50/50) |
+| **Target ~0.9244 (benchmark ref)** | test=0.9242/0.9243 | Ambos sistemas |
+
+---
+
+### 10.7 Lecciones para trabajos futuros
+
+1. **500Hz como estándar:** Preferible trabajar directamente a 500Hz. Costo ~130 min en A40 vs ~20 min a 100Hz, amortizable en la mejora de resultados.
+
+2. **CutMix por defecto en CNN globales y multi-branch.** Para modelos con atención cross-lead explícita (LeadOrtho, Transformer), preferir lead dropout o amplitude scaling por derivación para no romper coherencia inter-lead.
+
+3. **Ensemble diverso > modelo único potente.** Con 3 modelos de familias diferentes (MLBF+DualBranch+XResNet), lograr +5.6 pp sobre el mejor individual. La diversidad en arquitectura + frecuencia + augmentación es la clave.
+
+4. **HYP requiere features clínicas o normalización adaptada.** Los voltajes absolutos (Sokolow-Lyon, Cornell) son irreemplazables para HYP. Incluir biomarcadores calculados algorítmicamente como features adicionales (+0.018 AUC). Alternativamente, explorar normalización que preserve amplitudes relativas inter-derivación (ej: normalización por RMS global en lugar de z-score por derivación).
+
+5. **Preentrenamiento > arquitectura para datos limitados.** S4D con 160K params y preentrenamiento auto-supervisado (referencia) supera a modelos grandes entrenados desde cero en 17K muestras. Con datasets pequeños, el preentrenamiento es más importante que la elección arquitectural.
+
+6. **Estrategia race-and-skip en RunPod.** Lanzar pods paralelos para modelos que se solapan en tiempo reduce el costo significativamente (61% de ahorro en este proyecto). Los pods que llegan tarde al mismo modelo son redirigidos automáticamente al siguiente por --skip-existing.

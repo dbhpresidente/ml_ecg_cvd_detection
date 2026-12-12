@@ -1,0 +1,50 @@
+[
+  {
+    "pod": "pod1",
+    "runpod_id": "33m8ld84hnn5e7",
+    "models": "dualbranch_500hz mrm_100hz leadortho_100hz",
+    "gpu": "RTX 4090"
+  },
+  {
+    "pod": "pod2",
+    "runpod_id": "5sx0o5xhl000sg",
+    "models": "mrm_500hz mlbf_cutmix mrm_cutmix",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod3",
+    "runpod_id": "262qnaww969pcz",
+    "models": "leadortho_500hz dualbranch_gate mrm_featdim512 xresnet50_v6_cutmix",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod4",
+    "runpod_id": "l4i1uwx5mmntji",
+    "models": "dualbranch_gate_500hz mlbf_cutmix_500hz leadortho_cutmix",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod5",
+    "runpod_id": "54isbxqtq7kf2k",
+    "models": "cnn1d_500hz mlbf_leakysine mlbf_mish",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod6",
+    "runpod_id": "s8f0fecoafsykb",
+    "models": "xresnet50_v6_cutmix",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod7",
+    "runpod_id": "23ysy03yomz38u",
+    "models": "mlbf_cutmix_500hz",
+    "gpu": "NVIDIA A40"
+  },
+  {
+    "pod": "pod8",
+    "runpod_id": "17doq9nab85fki",
+    "models": "leadortho_cutmix",
+    "gpu": "NVIDIA A40"
+  }
+]
