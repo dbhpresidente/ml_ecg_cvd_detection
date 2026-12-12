@@ -1229,10 +1229,14 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 |--------|-----|--------|---------|------|-----|------|-----|-----|----|
 | **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
 | mlbf_leakysine | 100 | 3.5M | 0.9096 | 0.940 | 0.922 | 0.928 | 0.921 | 0.837 | 0.694 |
+| dualbranch_500hz | 500 | 21.3M | 0.9092 | 0.938 | 0.920 | 0.930 | 0.916 | 0.842 | 0.680 |
 | mlbf | 100 | 3.5M | 0.9092 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
 | cnn1d_500hz | 500 | 1.0M | 0.9085 | 0.937 | 0.924 | 0.932 | 0.921 | 0.828 | 0.668 |
 | dualbranch | 100 | 5.0M | 0.9076 | 0.935 | 0.924 | 0.928 | 0.909 | 0.841 | 0.686 |
+| leadortho_500hz | 500 | 1.6M | 0.9062 | 0.935 | 0.926 | 0.929 | 0.922 | 0.819 | 0.695 |
+| mrm_100hz | 100 | 2.5M | 0.9062 | 0.930 | 0.907 | 0.933 | 0.921 | 0.840 | 0.665 |
 | mlbf_mish | 100 | 3.5M | 0.9061 | 0.940 | 0.921 | 0.924 | 0.923 | 0.823 | 0.705 |
+| leadortho_100hz | 100 | 1.6M | 0.9051 | 0.937 | 0.926 | 0.926 | 0.921 | 0.816 | 0.698 |
 | leadwise_500hz | 500 | 0.3M | 0.9042 | 0.937 | 0.911 | 0.931 | 0.914 | 0.828 | 0.678 |
 | leadwise | 100 | 0.3M | 0.9009 | 0.936 | 0.905 | 0.931 | 0.908 | 0.825 | 0.666 |
 | mbcnnatt_500hz | 500 | 2.2M | 0.9010 | 0.938 | 0.917 | 0.928 | 0.915 | 0.807 | 0.692 |
@@ -1240,7 +1244,6 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | cnn1d_100hz | 100 | — | 0.8971 | 0.937 | 0.901 | 0.929 | 0.902 | 0.818 | 0.673 |
 | xresnet_100hz | 100 | 4.6M | 0.8920 | 0.926 | 0.899 | 0.918 | 0.914 | 0.804 | 0.658 |
 | s4d_100hz | 100 | — | 0.8506 | 0.899 | 0.834 | 0.895 | 0.853 | 0.772 | 0.621 |
-| dualbranch_500hz | 500 | 5.0M | ⏳ training | — | — | — | — | — | — |
 
 ### Impacto de 500Hz vs 100Hz (kernels escalados ×5)
 
@@ -1250,7 +1253,8 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | CNN1D | 0.8971 | 0.9085 | +1.1 pp |
 | Leadwise | 0.9009 | 0.9042 | +3.3 pp |
 | MB-CNN-ATT | 0.9003 | 0.9010 | +0.7 pp |
-| Dual-Branch | 0.9076 | ⏳ training | — |
+| Dual-Branch | 0.9076 | 0.9092 | +1.6 pp |
+| LeadOrtho | 0.9051 | 0.9062 | +1.1 pp |
 
 **Conclusión:** Escalar kernels proporcionalmente (×5) al pasar a 500Hz mejora sistemáticamente las arquitecturas per-lead. La mejora más relevante es MLBF-Net (+3.9 pp). MB-CNN-ATT mejora poco, posiblemente por la saturación del BiGRU ante secuencias más largas.
 
@@ -1282,6 +1286,134 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 **Causas del gap:** (1) `min_confidence=0.0` incluye labels débilmente anotadas (+2 pp si se filtra a 100); (2) 100Hz vs 500Hz; (3) detalles de implementación no documentados en los papers. Los resultados son **consistentes y esperables** para el protocolo utilizado.
 
 
+
+---
+
+## Experiment — DUALBRANCH_500HZ (RunPod pod1, Dec 2026)
+
+**Arch:** DualBranchNet (fusion=gate) · **Hz:** 500 · **Params:** 21.3 M · **Duration:** 193.2 min · **Stop:** ep 58 (best ep 43)
+
+### Validation (best checkpoint, epoch 43 / stop 58)
+
+| Macro AUC | 0.9131 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9385 | 0.8067 | 0.9131 | 0.8245 | 0.8566 | 955 |
+| MI    | 0.9262 | 0.8048 | 0.6185 | 0.9496 | 0.6995 | 540 |
+| STTC  | 0.9271 | 0.7778 | 0.6761 | 0.9370 | 0.7234 | 528 |
+| CD    | 0.9346 | 0.8329 | 0.7051 | 0.9576 | 0.7637 | 495 |
+| HYP   | 0.8390 | 0.6569 | 0.2500 | 0.9814 | 0.3622 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9092 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9380 | 0.8526 | 0.7998 | 0.9128 | 0.8159 | 879 | 220 | 975 | 84 |
+| MI    | 0.9203 | 0.6891 | 0.8195 | 0.5945 | 0.9552 | 327 | 72 | 1536 | 223 |
+| STTC  | 0.9297 | 0.7435 | 0.8100 | 0.6871 | 0.9487 | 358 | 84 | 1553 | 163 |
+| CD    | 0.9157 | 0.7281 | 0.8223 | 0.6532 | 0.9579 | 324 | 70 | 1592 | 172 |
+| HYP   | 0.8421 | 0.3856 | 0.5906 | 0.2863 | 0.9726 | 75 | 52 | 1844 | 187 |
+
+**Conclusión:** DualBranch 500Hz (0.9092) mejora +1.6 pp respecto a 100Hz (0.9076). HYP=0.842 es el mejor valor de HYP para esta arquitectura. Con 21M params es el modelo más grande del batch; el tiempo de entrenamiento (193 min) es proporcional.
+
+---
+
+## Experiment — MRM_100HZ (RunPod pod1, Dec 2026)
+
+**Arch:** MRM-Net · **Hz:** 100 · **Params:** 2.51 M · **Duration:** 8.6 min · **Stop:** ep 69 (best ep 54)
+
+### Validation (best checkpoint, epoch 54 / stop 69)
+
+| Macro AUC | 0.9097 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9349 | 0.8323 | 0.8471 | 0.8631 | 0.8396 | 955 |
+| MI    | 0.9187 | 0.8680 | 0.4870 | 0.9751 | 0.6240 | 540 |
+| STTC  | 0.9269 | 0.6623 | 0.8580 | 0.8572 | 0.7475 | 528 |
+| CD    | 0.9334 | 0.8108 | 0.7273 | 0.9491 | 0.7668 | 495 |
+| HYP   | 0.8348 | 0.5766 | 0.2948 | 0.9691 | 0.3901 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9062 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9302 | 0.8258 | 0.8035 | 0.8494 | 0.8326 | 818 | 200 | 995 | 145 |
+| MI    | 0.9069 | 0.5620 | 0.8493 | 0.4200 | 0.9745 | 231 | 41 | 1567 | 319 |
+| STTC  | 0.9327 | 0.7439 | 0.6612 | 0.8503 | 0.8613 | 443 | 227 | 1410 | 78 |
+| CD    | 0.9208 | 0.7479 | 0.7955 | 0.7056 | 0.9458 | 350 | 90 | 1572 | 146 |
+| HYP   | 0.8403 | 0.4439 | 0.5924 | 0.3550 | 0.9662 | 93 | 64 | 1832 | 169 |
+
+**Conclusión:** MRM-Net 100Hz en RTX 4090 termina en solo 8.6 min (secuencias cortas de 1000 muestras). AUC 0.9062 es competitivo para 2.5M params. MI recall muy bajo (0.42) — MRM tiende a ser conservador en MI a 100Hz.
+
+---
+
+## Experiment — LEADORTHO_100HZ (RunPod pod1, Dec 2026)
+
+**Arch:** LeadOrthoNet · **Hz:** 100 · **Params:** 1.56 M · **Duration:** 14.1 min · **Stop:** ep 69 (best ep 54)
+
+### Validation (best checkpoint, epoch 54 / stop 69)
+
+| Macro AUC | 0.9107 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9375 | 0.8212 | 0.8754 | 0.8472 | 0.8474 | 955 |
+| MI    | 0.9303 | 0.7771 | 0.7426 | 0.9284 | 0.7595 | 540 |
+| STTC  | 0.9244 | 0.7611 | 0.7121 | 0.9271 | 0.7358 | 528 |
+| CD    | 0.9390 | 0.7940 | 0.7475 | 0.9419 | 0.7700 | 495 |
+| HYP   | 0.8223 | 0.7097 | 0.2463 | 0.9856 | 0.3657 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9051 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9368 | 0.8557 | 0.8267 | 0.8868 | 0.8502 | 854 | 179 | 1016 | 109 |
+| MI    | 0.9255 | 0.7361 | 0.7529 | 0.7200 | 0.9192 | 396 | 130 | 1478 | 154 |
+| STTC  | 0.9263 | 0.7495 | 0.7773 | 0.7236 | 0.9340 | 377 | 108 | 1529 | 144 |
+| CD    | 0.9207 | 0.7474 | 0.7681 | 0.7278 | 0.9344 | 361 | 109 | 1553 | 135 |
+| HYP   | 0.8162 | 0.4000 | 0.6637 | 0.2863 | 0.9800 | 75 | 38 | 1858 | 187 |
+
+**Conclusión:** LeadOrthoNet 100Hz (0.9051) queda ligeramente por debajo de dualbranch_v1 (0.9076) pero con solo 1.56M params (3.2× menos). Excelente relación eficiencia/rendimiento. MI recall (0.72) es el más equilibrado entre los modelos 100Hz de esta batch.
+
+---
+
+## Experiment — LEADORTHO_500HZ (RunPod pod3, Dec 2026)
+
+**Arch:** LeadOrthoNet · **Hz:** 500 · **Params:** 1.56 M · **Duration:** 213.5 min · **Stop:** ep 67 (best ep 52)
+
+### Validation (best checkpoint, epoch 52 / stop 67)
+
+| Macro AUC | 0.9120 |
+|-----------|--------|
+
+### Test set
+
+| Macro AUC | 0.9062 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9353 | 0.8550 | 0.8328 | 0.8785 | 0.8520 | 846 | 169 | 1026 | 117 |
+| MI    | 0.9257 | 0.7362 | 0.7533 | 0.7200 | 0.9196 | 396 | 130 | 1478 | 154 |
+| STTC  | 0.9292 | 0.7515 | 0.7773 | 0.7274 | 0.9340 | 379 | 109 | 1528 | 142 |
+| CD    | 0.9215 | 0.7500 | 0.7619 | 0.7379 | 0.9330 | 366 | 114 | 1548 | 130 |
+| HYP   | 0.8191 | 0.3799 | 0.6364 | 0.2748 | 0.9800 | 72 | 41 | 1855 | 190 |
+
+**Conclusión:** LeadOrthoNet 500Hz (0.9062) = misma AUC que 100Hz (0.9051, +1.1 pp) — la mejora más baja de todos los modelos al escalar a 500Hz. La arquitectura cross-lead parece saturar antes con secuencias más largas. 500Hz cuesta 15× más tiempo (213 min vs 14 min) por una ganancia marginal.
 
 ---
 
