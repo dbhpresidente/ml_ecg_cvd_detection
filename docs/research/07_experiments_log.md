@@ -1227,7 +1227,8 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 
 | Modelo | Hz | Params | Test AUC | NORM | MI | STTC | CD | HYP | F1 |
 |--------|-----|--------|---------|------|-----|------|-----|-----|----|
-| **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
+| **mlbf_cutmix_500hz** | 500 | 3.8M | **0.9186** | 0.944 | 0.933 | 0.941 | 0.932 | 0.843 | 0.718 |
+| mlbf_500hz | 500 | 3.7M | 0.9124 | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
 | dualbranch_gate_500hz | 500 | 21.3M | 0.9130 | 0.942 | 0.926 | 0.930 | 0.918 | 0.849 | 0.695 |
 | mrm_500hz | 500 | 12.4M | 0.9112 | 0.940 | 0.917 | 0.927 | 0.924 | 0.848 | 0.704 |
 | xresnet50_v6_cutmix | 500 | 4.6M | 0.9100 | 0.937 | 0.914 | 0.927 | 0.923 | 0.848 | 0.704 |
@@ -1253,15 +1254,17 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 
 ### Impacto de 500Hz vs 100Hz (kernels escalados ×5)
 
-| Modelo | 100Hz AUC | 500Hz AUC | Δ |
-|--------|-----------|-----------|---|
-| MLBF-Net | 0.9092 | **0.9124** | **+3.2 pp** |
-| MRM-Net | 0.9062 | **0.9112** | **+5.0 pp** |
-| CNN1D | 0.8971 | 0.9085 | +1.1 pp |
-| Leadwise | 0.9009 | 0.9042 | +3.3 pp |
-| MB-CNN-ATT | 0.9003 | 0.9010 | +0.7 pp |
-| Dual-Branch | 0.9076 | 0.9092 | +1.6 pp |
-| LeadOrtho | 0.9051 | 0.9062 | +1.1 pp |
+| Modelo | 100Hz AUC | 500Hz AUC | 500Hz+CutMix | Δ (500Hz) | Δ (CutMix) |
+|--------|-----------|-----------|--------------|-----------|------------|
+| MLBF-Net | 0.9092 | 0.9124 | **0.9186** | +3.2 pp | +6.2 pp |
+| MRM-Net | 0.9062 | 0.9112 | 0.9082* | +5.0 pp | +2.0 pp* |
+| CNN1D | 0.8971 | 0.9085 | — | +1.1 pp | — |
+| Leadwise | 0.9009 | 0.9042 | — | +3.3 pp | — |
+| MB-CNN-ATT | 0.9003 | 0.9010 | — | +0.7 pp | — |
+| Dual-Branch | 0.9076 | 0.9092 | — | +1.6 pp | — |
+| LeadOrtho | 0.9051 | 0.9062 | — | +1.1 pp | — |
+
+\* mrm_cutmix es 100Hz+CutMix (no 500Hz+CutMix)
 
 **Conclusión:** Escalar kernels proporcionalmente (×5) al pasar a 500Hz mejora sistemáticamente las arquitecturas per-lead. La mejora más relevante es MLBF-Net (+3.9 pp). MB-CNN-ATT mejora poco, posiblemente por la saturación del BiGRU ante secuencias más largas.
 
@@ -1753,6 +1756,42 @@ DualBranch con fusión gate en lugar de concatenación, y señal a 500Hz. Combin
 | HYP   | 0.8485 | 0.3957 | 0.6607 | 0.2824 | 0.9800 | 74 | 38 | 1858 | 188 |
 
 **Conclusión:** DualBranch gate 500Hz (0.9130) supera a gate 100Hz (dualbranch_gate: pendiente) y a dualbranch_500hz (0.9092) en +3.8 pp. La combinación gate fusion + 500Hz es sinérgica: gate pondera adaptativamente las dos ramas a resolución completa. Con 21.3M params y 339 min de entrenamiento es el modelo más costoso del conjunto, pero logra el 4.° mejor test AUC individual. Val=0.9161 — el mejor val de modelos 500Hz sin CutMix.
+
+---
+
+## Experiment — MLBF_CUTMIX_500HZ (RunPod pod7, Dec 2026)
+
+**Arch:** MLBF-Net · **Hz:** 500 · **Params:** 3,759,809 · **Duration:** 129.2 min · **Stop:** ep 46 (best ep 31)
+
+Combinación de las dos mejores mejoras individuales: 500Hz (kernels ×5) + CutMix (α=0.4, prob=0.5). `mlbf_500hz` aportó +3.2 pp sobre 100Hz; `mlbf_cutmix` aportó +0.3 pp. Hipótesis: el efecto es mayor que la suma de sus partes por sinergia entre la resolución temporal fina y la regularización por mezcla de segmentos.
+
+### Validation (best checkpoint, epoch 31 / stop 46)
+
+| Macro AUC | 0.9215 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9443 | 0.8581 | 0.8419 | 0.8883 | 0.8499 |
+| MI    | 0.9384 | 0.8348 | 0.7019 | 0.9533 | 0.7626 |
+| STTC  | 0.9333 | 0.7556 | 0.7670 | 0.9190 | 0.7613 |
+| CD    | 0.9476 | 0.7789 | 0.8040 | 0.9316 | 0.7913 |
+| HYP   | 0.8440 | 0.6290 | 0.2910 | 0.9755 | 0.3980 |
+
+### Test set
+
+| Macro AUC | **0.9186** |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9444 | 0.8656 | 0.8683 | 0.8629 | 0.8946 | 831 | 126 | 1069 | 132 |
+| MI    | 0.9332 | 0.7543 | 0.8412 | 0.6836 | 0.9558 | 376 | 71 | 1537 | 174 |
+| STTC  | 0.9405 | 0.7697 | 0.7795 | 0.7601 | 0.9316 | 396 | 112 | 1525 | 125 |
+| CD    | 0.9319 | 0.7713 | 0.7744 | 0.7681 | 0.9332 | 381 | 111 | 1551 | 115 |
+| HYP   | 0.8429 | 0.4275 | 0.6412 | 0.3206 | 0.9752 | 84 | 47 | 1849 | 178 |
+
+**Conclusión:** MLBF-Net 500Hz + CutMix (0.9186) es el **mejor modelo individual de toda la batería**, superando mlbf_500hz (0.9124) en +6.2 pp y al anterior mejor (dualbranch_gate_500hz, 0.9130) en +5.6 pp. La combinación 500Hz+CutMix es claramente sinérgica: 500Hz aporta resolución morfológica fina y CutMix regulariza la mezcla temporal — ambas ortogonales, se complementan. STTC=0.941 y CD=0.932 son los mejores valores per-clase de cualquier modelo individual. Val=0.9215 sugiere generalización robusta (val≈test). Con solo 3.8M params y 129 min es además muy eficiente comparado con dualbranch_gate_500hz (21.3M, 339 min).
 
 ---
 
