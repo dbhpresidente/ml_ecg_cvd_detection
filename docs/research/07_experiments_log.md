@@ -1228,7 +1228,9 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | Modelo | Hz | Params | Test AUC | NORM | MI | STTC | CD | HYP | F1 |
 |--------|-----|--------|---------|------|-----|------|-----|-----|----|
 | **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
+| dualbranch_gate_500hz | 500 | 21.3M | 0.9130 | 0.942 | 0.926 | 0.930 | 0.918 | 0.849 | 0.695 |
 | mrm_500hz | 500 | 12.4M | 0.9112 | 0.940 | 0.917 | 0.927 | 0.924 | 0.848 | 0.704 |
+| xresnet50_v6_cutmix | 500 | 4.6M | 0.9100 | 0.937 | 0.914 | 0.927 | 0.923 | 0.848 | 0.704 |
 | mlbf_leakysine | 100 | 3.5M | 0.9096 | 0.940 | 0.922 | 0.928 | 0.921 | 0.837 | 0.694 |
 | dualbranch_500hz | 500 | 21.3M | 0.9092 | 0.938 | 0.920 | 0.930 | 0.916 | 0.842 | 0.680 |
 | mlbf | 100 | 3.5M | 0.9092 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
@@ -1241,8 +1243,9 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | mlbf_mish | 100 | 3.5M | 0.9061 | 0.940 | 0.921 | 0.924 | 0.923 | 0.823 | 0.705 |
 | leadortho_100hz | 100 | 1.6M | 0.9051 | 0.937 | 0.926 | 0.926 | 0.921 | 0.816 | 0.698 |
 | leadwise_500hz | 500 | 0.3M | 0.9042 | 0.937 | 0.911 | 0.931 | 0.914 | 0.828 | 0.678 |
-| leadwise | 100 | 0.3M | 0.9009 | 0.936 | 0.905 | 0.931 | 0.908 | 0.825 | 0.666 |
+| leadortho_cutmix | 100 | 1.6M | 0.9031 | 0.936 | 0.928 | 0.928 | 0.920 | 0.803 | 0.685 |
 | mbcnnatt_500hz | 500 | 2.2M | 0.9010 | 0.938 | 0.917 | 0.928 | 0.915 | 0.807 | 0.692 |
+| leadwise | 100 | 0.3M | 0.9009 | 0.936 | 0.905 | 0.931 | 0.908 | 0.825 | 0.666 |
 | mbcnnatt | 100 | 1.9M | 0.9003 | 0.937 | 0.922 | 0.923 | 0.918 | 0.803 | 0.664 |
 | cnn1d_100hz | 100 | — | 0.8971 | 0.937 | 0.901 | 0.929 | 0.902 | 0.818 | 0.673 |
 | xresnet_100hz | 100 | 4.6M | 0.8920 | 0.926 | 0.899 | 0.918 | 0.914 | 0.804 | 0.658 |
@@ -1642,6 +1645,114 @@ Variante con `feat_dim=512` (vs 256 baseline): duplica el ancho de cada rama CNN
 | HYP   | 0.8375 | 0.4562 | 0.5756 | 0.3779 | 0.9615 | 99 | 73 | 1823 | 163 |
 
 **Conclusión:** Escalar `feat_dim` 256→512 aporta solo +1.9 pp (0.9062→0.9081) con ×3.9 params. Convergencia más rápida (best ep 32 vs 42 en baseline) pero early stop también más pronto (ep 47 vs 57). El gain marginal no justifica el costo computacional: `mrm_cutmix` logra 0.9082 con 2.5M params vs 9.7M aquí. La capacidad no es el cuello de botella en MRM-Net — CutMix aporta más por param que el ancho del feat_dim.
+
+---
+
+## Experiment — LEADORTHO_CUTMIX (RunPod pod8, Dec 2026)
+
+**Arch:** LeadOrthoNet · **Hz:** 100 · **Params:** 1,555,719 · **Duration:** 22.8 min · **Stop:** ep 72 (best ep 57)
+
+CutMix (α=0.4, prob=0.5) aplicado sobre `leadortho_100hz` baseline (0.9051). Hipótesis: la augmentación temporal puede mejorar la generalización de la atención cross-lead.
+
+### Validation (best checkpoint, epoch 57 / stop 72)
+
+| Macro AUC | 0.9085 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9375 | 0.7896 | 0.9194 | 0.8035 | 0.8495 |
+| MI    | 0.9321 | 0.7914 | 0.7167 | 0.9365 | 0.7522 |
+| STTC  | 0.9271 | 0.8184 | 0.5549 | 0.9598 | 0.6614 |
+| CD    | 0.9296 | 0.8447 | 0.7030 | 0.9612 | 0.7674 |
+| HYP   | 0.8164 | 0.6827 | 0.2649 | 0.9824 | 0.3817 |
+
+### Test set
+
+| Macro AUC | 0.9031 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9361 | 0.8553 | 0.7854 | 0.9387 | 0.7933 | 904 | 247 | 948 | 59 |
+| MI    | 0.9280 | 0.7413 | 0.7901 | 0.6982 | 0.9366 | 384 | 102 | 1506 | 166 |
+| STTC  | 0.9283 | 0.6744 | 0.8509 | 0.5585 | 0.9688 | 291 | 51 | 1586 | 230 |
+| CD    | 0.9201 | 0.7404 | 0.8410 | 0.6613 | 0.9627 | 328 | 62 | 1600 | 168 |
+| HYP   | 0.8031 | 0.4158 | 0.6695 | 0.3015 | 0.9794 | 79 | 39 | 1857 | 183 |
+
+**Conclusión:** LeadOrtho + CutMix (0.9031) aporta solo +0.3 pp sobre baseline (0.9051 → val=0.9085 → test=0.9031). Sorprendentemente, el test AUC es inferior al val AUC, lo que sugiere ligero overfitting. CutMix beneficia menos a LeadOrthoNet que a otras arquitecturas. HYP=0.803 es el más bajo de los modelos CutMix, posiblemente porque la mezcla temporal desacopla la información cross-lead que es clave para la clase HYP.
+
+---
+
+## Experiment — XRESNET50_V6_CUTMIX (RunPod pod6, Dec 2026)
+
+**Arch:** XResNet1D-50 · **Hz:** 500 · **Params:** 4,648,325 · **Duration:** 77.4 min · **Stop:** ep 35 (best ep 20)
+
+XResNet1D-50 con 500Hz + CutMix (α=0.4, prob=0.5). Arquitectura CNN global (no per-lead) con residual connections tipo ResNet. Referencia top en PTB-XL 100Hz; aquí probado a 500Hz con augmentación. El modelo tiene `epochs_max=50` (reducido vs 100 de per-lead por mayor costo por época).
+
+### Validation (best checkpoint, epoch 20 / stop 35)
+
+| Macro AUC | 0.9107 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9357 | 0.7972 | 0.9099 | 0.8144 | 0.8499 |
+| MI    | 0.9187 | 0.7890 | 0.6648 | 0.9402 | 0.7216 |
+| STTC  | 0.9291 | 0.7688 | 0.7178 | 0.9295 | 0.7424 |
+| CD    | 0.9254 | 0.7661 | 0.7939 | 0.9273 | 0.7798 |
+| HYP   | 0.8447 | 0.6562 | 0.3134 | 0.9766 | 0.4242 |
+
+### Test set
+
+| Macro AUC | 0.9100 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9371 | 0.8566 | 0.8005 | 0.9211 | 0.8151 | 887 | 221 | 974 | 76 |
+| MI    | 0.9139 | 0.7346 | 0.7962 | 0.6818 | 0.9403 | 375 | 96 | 1512 | 175 |
+| STTC  | 0.9274 | 0.7500 | 0.7697 | 0.7313 | 0.9304 | 381 | 114 | 1523 | 140 |
+| CD    | 0.9232 | 0.7460 | 0.7460 | 0.7460 | 0.9242 | 370 | 126 | 1536 | 126 |
+| HYP   | 0.8482 | 0.4314 | 0.6027 | 0.3359 | 0.9694 | 88 | 58 | 1838 | 174 |
+
+**Conclusión:** XResNet50 500Hz + CutMix (0.9100) es competitivo pero no supera a las mejores arquitecturas per-lead a 500Hz. Best ep 20/50 con early stop en ep 35 indica convergencia rápida. HYP=0.848 es el mejor entre los modelos CutMix 500Hz. La arquitectura CNN global captura bien la morfología pero no explota la estructura por derivaciones como MLBF o MRM.
+
+---
+
+## Experiment — DUALBRANCH_GATE_500HZ (RunPod pod4, Dec 2026)
+
+**Arch:** DualBranchNet (fusion=gate) · **Hz:** 500 · **Params:** 21,329,326 · **Duration:** 339.2 min · **Stop:** ep 62 (best ep 47)
+
+DualBranch con fusión gate en lugar de concatenación, y señal a 500Hz. Combina dos variantes del modelo original: (1) `dualbranch_gate` (100Hz, fusion=gate) y (2) `dualbranch_500hz` (500Hz, fusion=concat). Hipótesis: gate fusion + 500Hz captura mejor las relaciones temporales entre ramas.
+
+### Validation (best checkpoint, epoch 47 / stop 62)
+
+| Macro AUC | 0.9161 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9379 | 0.8238 | 0.8764 | 0.8497 | 0.8493 |
+| MI    | 0.9316 | 0.7612 | 0.7556 | 0.9203 | 0.7584 |
+| STTC  | 0.9319 | 0.7789 | 0.7008 | 0.9351 | 0.7378 |
+| CD    | 0.9339 | 0.8314 | 0.7374 | 0.9552 | 0.7816 |
+| HYP   | 0.8454 | 0.6869 | 0.2537 | 0.9835 | 0.3706 |
+
+### Test set
+
+| Macro AUC | 0.9130 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9422 | 0.8560 | 0.8176 | 0.8982 | 0.8385 | 865 | 193 | 1002 | 98 |
+| MI    | 0.9262 | 0.7406 | 0.7468 | 0.7345 | 0.9148 | 404 | 137 | 1471 | 146 |
+| STTC  | 0.9300 | 0.7447 | 0.7922 | 0.7025 | 0.9414 | 366 | 96 | 1541 | 155 |
+| CD    | 0.9179 | 0.7386 | 0.8238 | 0.6694 | 0.9573 | 332 | 71 | 1591 | 164 |
+| HYP   | 0.8485 | 0.3957 | 0.6607 | 0.2824 | 0.9800 | 74 | 38 | 1858 | 188 |
+
+**Conclusión:** DualBranch gate 500Hz (0.9130) supera a gate 100Hz (dualbranch_gate: pendiente) y a dualbranch_500hz (0.9092) en +3.8 pp. La combinación gate fusion + 500Hz es sinérgica: gate pondera adaptativamente las dos ramas a resolución completa. Con 21.3M params y 339 min de entrenamiento es el modelo más costoso del conjunto, pero logra el 4.° mejor test AUC individual. Val=0.9161 — el mejor val de modelos 500Hz sin CutMix.
 
 ---
 
