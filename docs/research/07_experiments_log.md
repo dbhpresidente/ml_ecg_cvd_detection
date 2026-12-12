@@ -1228,8 +1228,11 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | Modelo | Hz | Params | Test AUC | NORM | MI | STTC | CD | HYP | F1 |
 |--------|-----|--------|---------|------|-----|------|-----|-----|----|
 | **mlbf_500hz** | 500 | 3.7M | **0.9124** | 0.943 | 0.924 | 0.933 | 0.926 | 0.836 | 0.720 |
-| mlbf | 100 | 3.5M | 0.9085 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
+| mlbf_leakysine | 100 | 3.5M | 0.9096 | 0.940 | 0.922 | 0.928 | 0.921 | 0.837 | 0.694 |
+| mlbf | 100 | 3.5M | 0.9092 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
+| cnn1d_500hz | 500 | 1.0M | 0.9085 | 0.937 | 0.924 | 0.932 | 0.921 | 0.828 | 0.668 |
 | dualbranch | 100 | 5.0M | 0.9076 | 0.935 | 0.924 | 0.928 | 0.909 | 0.841 | 0.686 |
+| mlbf_mish | 100 | 3.5M | 0.9061 | 0.940 | 0.921 | 0.924 | 0.923 | 0.823 | 0.705 |
 | leadwise_500hz | 500 | 0.3M | 0.9042 | 0.937 | 0.911 | 0.931 | 0.914 | 0.828 | 0.678 |
 | leadwise | 100 | 0.3M | 0.9009 | 0.936 | 0.905 | 0.931 | 0.908 | 0.825 | 0.666 |
 | mbcnnatt_500hz | 500 | 2.2M | 0.9010 | 0.938 | 0.917 | 0.928 | 0.915 | 0.807 | 0.692 |
@@ -1237,19 +1240,17 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | cnn1d_100hz | 100 | — | 0.8971 | 0.937 | 0.901 | 0.929 | 0.902 | 0.818 | 0.673 |
 | xresnet_100hz | 100 | 4.6M | 0.8920 | 0.926 | 0.899 | 0.918 | 0.914 | 0.804 | 0.658 |
 | s4d_100hz | 100 | — | 0.8506 | 0.899 | 0.834 | 0.895 | 0.853 | 0.772 | 0.621 |
-| dualbranch_500hz | 500 | 5.0M | ⏸ paused | — | — | — | — | — | — |
-
-> `dualbranch_500hz` pausado en epoch 2 para descanso de GPU. Reanudar con:
-> `python scripts/train_per_lead.py --arch dualbranch_500hz --resume checkpoints/dualbranch_500hz/last.pt`
+| dualbranch_500hz | 500 | 5.0M | ⏳ training | — | — | — | — | — | — |
 
 ### Impacto de 500Hz vs 100Hz (kernels escalados ×5)
 
 | Modelo | 100Hz AUC | 500Hz AUC | Δ |
 |--------|-----------|-----------|---|
-| MLBF-Net | 0.9085 | **0.9124** | **+3.9 pp** |
+| MLBF-Net | 0.9092 | **0.9124** | **+3.2 pp** |
+| CNN1D | 0.8971 | 0.9085 | +1.1 pp |
 | Leadwise | 0.9009 | 0.9042 | +3.3 pp |
 | MB-CNN-ATT | 0.9003 | 0.9010 | +0.7 pp |
-| Dual-Branch | 0.9076 | ⏸ | — |
+| Dual-Branch | 0.9076 | ⏳ training | — |
 
 **Conclusión:** Escalar kernels proporcionalmente (×5) al pasar a 500Hz mejora sistemáticamente las arquitecturas per-lead. La mejora más relevante es MLBF-Net (+3.9 pp). MB-CNN-ATT mejora poco, posiblemente por la saturación del BiGRU ante secuencias más largas.
 
@@ -1281,6 +1282,122 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 **Causas del gap:** (1) `min_confidence=0.0` incluye labels débilmente anotadas (+2 pp si se filtra a 100); (2) 100Hz vs 500Hz; (3) detalles de implementación no documentados en los papers. Los resultados son **consistentes y esperables** para el protocolo utilizado.
 
 
+
+---
+
+## Experiment — CNN1D_500HZ (RunPod pod5, Dec 2026)
+
+**Arch:** CNN1D · **Hz:** 500 · **Params:** 999 K · **Duration:** 68.8 min · **Stop:** ep 35 (best ep 20)
+
+### Validation (best checkpoint, epoch 20 / stop 35)
+
+| Macro AUC | 0.9130 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9344 | 0.8045 | 0.9047 | 0.8237 | 0.8517 | 955 |
+| MI    | 0.9299 | 0.8784 | 0.6019 | 0.9720 | 0.7143 | 540 |
+| STTC  | 0.9276 | 0.7819 | 0.6723 | 0.9388 | 0.7230 | 528 |
+| CD    | 0.9360 | 0.8964 | 0.6121 | 0.9788 | 0.7275 | 495 |
+| HYP   | 0.8370 | 0.6695 | 0.2948 | 0.9792 | 0.4093 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9085 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9370 | 0.8468 | 0.7898 | 0.9128 | 0.8042 | 879 | 234 | 961 | 84 |
+| MI    | 0.9243 | 0.6760 | 0.8246 | 0.5727 | 0.9583 | 315 | 67 | 1541 | 235 |
+| STTC  | 0.9319 | 0.7413 | 0.8239 | 0.6737 | 0.9542 | 351 | 75 | 1562 | 170 |
+| CD    | 0.9213 | 0.6936 | 0.9259 | 0.5544 | 0.9868 | 275 | 22 | 1640 | 221 |
+| HYP   | 0.8281 | 0.3844 | 0.6016 | 0.2824 | 0.9742 | 74 | 49 | 1847 | 188 |
+
+**Conclusión:** CNN1D a 500Hz (0.9085) supera levemente a su variante 100Hz (0.8971, +1.1 pp). El baseline simple se beneficia de la mayor resolución temporal, aunque permanece por debajo de las arquitecturas multi-branch.
+
+---
+
+## Experiment — MLBF_LEAKYSINE (RunPod pod5, Dec 2026)
+
+**Arch:** MLBFNet · **Hz:** 100 · **Params:** 3.46 M · **Duration:** 20.9 min · **Stop:** ep 38 (best ep 23)
+**Variación:** Función de activación LeakySineLU: f(x) = sin²(x)+x (x>0), x/2 (x≤0)
+
+### Validation (best checkpoint, epoch 23 / stop 38)
+
+| Macro AUC | 0.9149 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9398 | 0.8522 | 0.8450 | 0.8825 | 0.8486 | 955 |
+| MI    | 0.9332 | 0.7348 | 0.7852 | 0.9047 | 0.7592 | 540 |
+| STTC  | 0.9260 | 0.7190 | 0.7803 | 0.9005 | 0.7484 | 528 |
+| CD    | 0.9353 | 0.8471 | 0.7051 | 0.9618 | 0.7696 | 495 |
+| HYP   | 0.8404 | 0.7654 | 0.2313 | 0.9899 | 0.3553 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9096 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9401 | 0.8488 | 0.8524 | 0.8453 | 0.8820 | 814 | 141 | 1054 | 149 |
+| MI    | 0.9223 | 0.7396 | 0.7187 | 0.7618 | 0.8980 | 419 | 164 | 1444 | 131 |
+| STTC  | 0.9280 | 0.7548 | 0.7533 | 0.7562 | 0.9212 | 394 | 129 | 1508 | 127 |
+| CD    | 0.9211 | 0.7385 | 0.8329 | 0.6633 | 0.9603 | 329 | 66 | 1596 | 167 |
+| HYP   | 0.8367 | 0.3889 | 0.7143 | 0.2672 | 0.9852 | 70 | 28 | 1868 | 192 |
+
+**Conclusión:** LeakySineLU produce una mejora marginal sobre ReLU (+0.4 pp: 0.9096 vs mlbf_v1 0.9092). Mayor ganancia en STTC (+0.32 pp) y HYP (+0.48 pp). La activación sinusoidal es ligeramente mejor pero la mejora no justifica su adopción por defecto.
+
+---
+
+## Experiment — MLBF_MISH (RunPod pod5, Dec 2026)
+
+**Arch:** MLBFNet · **Hz:** 100 · **Params:** 3.46 M · **Duration:** 20.5 min · **Stop:** ep 38 (best ep 23)
+**Variación:** Función de activación Mish: f(x) = x · tanh(softplus(x))
+
+### Validation (best checkpoint, epoch 23 / stop 38)
+
+| Macro AUC | 0.9090 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 | Support |
+|-------|-----|-----------|--------|-------------|-----|---------|
+| NORM  | 0.9418 | 0.8578 | 0.8398 | 0.8883 | 0.8487 | 955 |
+| MI    | 0.9292 | 0.7850 | 0.7167 | 0.9340 | 0.7493 | 540 |
+| STTC  | 0.9189 | 0.6957 | 0.7576 | 0.8918 | 0.7253 | 528 |
+| CD    | 0.9319 | 0.7847 | 0.7657 | 0.9370 | 0.7751 | 495 |
+| HYP   | 0.8231 | 0.6082 | 0.2201 | 0.9798 | 0.3233 | 268 |
+
+### Test set
+
+| Macro AUC | 0.9061 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9400 | 0.8444 | 0.8520 | 0.8370 | 0.8828 | 806 | 140 | 1055 | 157 |
+| MI    | 0.9209 | 0.7425 | 0.7906 | 0.7000 | 0.9366 | 385 | 102 | 1506 | 165 |
+| STTC  | 0.9235 | 0.7442 | 0.7220 | 0.7678 | 0.9059 | 400 | 154 | 1483 | 121 |
+| CD    | 0.9232 | 0.7578 | 0.7787 | 0.7379 | 0.9374 | 366 | 104 | 1558 | 130 |
+| HYP   | 0.8227 | 0.4370 | 0.6693 | 0.3244 | 0.9778 | 85 | 42 | 1854 | 177 |
+
+**Conclusión:** Mish queda por debajo de ReLU (−3.1 pp: 0.9061 vs mlbf_v1 0.9092) y por debajo de LeakySineLU (−3.5 pp). A pesar de ser una activación suave y bien derivable, no aporta beneficio en esta arquitectura con PTB-XL.
+
+---
+
+## Resumen Comparativo — Funciones de Activación MLBF-Net (100Hz)
+
+| Activación | Test AUC | NORM | MI | STTC | CD | HYP | Δ vs ReLU |
+|------------|----------|------|----|------|----|-----|-----------|
+| **LeakySineLU** | **0.9096** | 0.9401 | 0.9223 | 0.9280 | 0.9211 | 0.8367 | **+0.4 pp** |
+| ReLU (`mlbf_v1`) | 0.9092 | 0.9415 | 0.9223 | 0.9248 | 0.9254 | 0.8319 | — |
+| Mish | 0.9061 | 0.9400 | 0.9209 | 0.9235 | 0.9232 | 0.8227 | −3.1 pp |
+
+**Veredicto:** ReLU es sólido para MLBF-Net. LeakySineLU da una mejora marginal (+0.4 pp) que podría considerarse ruido estadístico. Mish es claramente peor. Se mantiene ReLU como activación estándar.
 
 ---
 

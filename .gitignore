@@ -233,9 +233,11 @@ wandb/
 reports/figures/
 reports/*.html
 
-# Secrets
+# Secrets — NEVER commit GCP service account keys or credentials
 .env
 *.key
+*-sa-key.json
+*-key.json
 secrets/
 
 # Editor
