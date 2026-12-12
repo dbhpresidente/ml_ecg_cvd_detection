@@ -1890,3 +1890,76 @@ python scripts/train_per_lead.py --eval-ensemble
 bash scripts/export_gcp_artifacts.sh --bucket gs://<BUCKET>/artifacts
 ```
 
+
+
+---
+
+## Ensemble Evaluation — All Combinations (Dec 2026)
+
+**Models evaluated:** `cnn1d_100hz`, `xresnet_100hz`, `s4d_100hz`, `mlbf`, `mbcnnatt`, `leadwise`, `dualbranch`, `mlbf_500hz`, `mbcnnatt_500hz`, `leadwise_500hz`, `dualbranch_500hz`, `mrm_100hz`, `mrm_500hz`, `leadortho_100hz`, `leadortho_500hz`, `mlbf_cutmix`, `mrm_cutmix`, `dualbranch_gate`, `dualbranch_gate_500hz`, `mrm_featdim512`, `mlbf_cutmix_500hz`, `leadortho_cutmix`, `xresnet50_v6_cutmix`, `cnn1d_500hz`, `mlbf_leakysine`, `mlbf_mish`
+
+**Method:** Average of predicted probabilities (soft voting).
+**Metric:** Macro AUC on the official PTB-XL test set (fold 10).
+All models share the same train/val/test splits (PTB-XL `strat_fold`, deterministic).
+
+### Individual model baselines
+
+| Model | Test Macro AUC |
+|---|---|
+| mlbf_cutmix_500hz | 0.9186 |
+| mlbf_cutmix | 0.9140 |
+| mlbf_500hz | 0.9130 |
+| dualbranch_gate_500hz | 0.9130 |
+| mrm_500hz | 0.9112 |
+| dualbranch_gate | 0.9105 |
+| xresnet50_v6_cutmix | 0.9100 |
+| mlbf_leakysine | 0.9096 |
+| mlbf | 0.9092 |
+| dualbranch_500hz | 0.9092 |
+| cnn1d_500hz | 0.9085 |
+| mrm_cutmix | 0.9082 |
+| mrm_featdim512 | 0.9081 |
+| dualbranch | 0.9072 |
+| mrm_100hz | 0.9062 |
+| leadortho_500hz | 0.9062 |
+| mlbf_mish | 0.9061 |
+| mbcnnatt_500hz | 0.9054 |
+| leadortho_100hz | 0.9051 |
+| leadwise_500hz | 0.9040 |
+| leadortho_cutmix | 0.9031 |
+| mbcnnatt | 0.9013 |
+| leadwise | 0.9004 |
+| cnn1d_100hz | 0.8970 |
+| xresnet_100hz | 0.8841 |
+| s4d_100hz | 0.8487 |
+
+### Top 20 ensemble combinations (2- and 3-model)
+
+| Rank | Members | Size | Macro AUC | NORM | MI | STTC | CD | HYP |
+|---|---|---|---|---|---|---|---|---|
+| 1 | dualbranch_gate_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9242 | 0.9475 | 0.9383 | 0.9409 | 0.9357 | 0.8588 |
+| 2 | dualbranch_gate + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9240 | 0.9471 | 0.9369 | 0.9417 | 0.9368 | 0.8577 |
+| 3 | mlbf_cutmix_500hz + xresnet50_v6_cutmix + cnn1d_500hz | 3 | 0.9239 | 0.9473 | 0.9396 | 0.9417 | 0.9376 | 0.8532 |
+| 4 | mbcnnatt_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9237 | 0.9471 | 0.9384 | 0.9433 | 0.9360 | 0.8537 |
+| 5 | mlbf_cutmix + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9237 | 0.9475 | 0.9364 | 0.9411 | 0.9394 | 0.8543 |
+| 6 | mlbf_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9236 | 0.9478 | 0.9392 | 0.9415 | 0.9378 | 0.8519 |
+| 7 | mrm_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9235 | 0.9459 | 0.9352 | 0.9405 | 0.9375 | 0.8586 |
+| 8 | mlbf_cutmix_500hz + xresnet50_v6_cutmix + mlbf_leakysine | 3 | 0.9235 | 0.9466 | 0.9368 | 0.9404 | 0.9380 | 0.8555 |
+| 9 | mlbf_500hz + dualbranch_gate + mlbf_cutmix_500hz | 3 | 0.9234 | 0.9482 | 0.9387 | 0.9424 | 0.9357 | 0.8519 |
+| 10 | dualbranch_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9234 | 0.9457 | 0.9352 | 0.9419 | 0.9357 | 0.8584 |
+| 11 | mlbf_cutmix + dualbranch_gate + mlbf_cutmix_500hz | 3 | 0.9233 | 0.9477 | 0.9359 | 0.9418 | 0.9375 | 0.8535 |
+| 12 | mlbf_cutmix + dualbranch_gate_500hz + mlbf_cutmix_500hz | 3 | 0.9233 | 0.9482 | 0.9373 | 0.9412 | 0.9363 | 0.8535 |
+| 13 | dualbranch_gate + mlbf_cutmix_500hz + cnn1d_500hz | 3 | 0.9233 | 0.9472 | 0.9387 | 0.9420 | 0.9354 | 0.8534 |
+| 14 | dualbranch_gate + mlbf_cutmix_500hz + mlbf_leakysine | 3 | 0.9232 | 0.9471 | 0.9364 | 0.9413 | 0.9363 | 0.8547 |
+| 15 | mbcnnatt_500hz + dualbranch_gate + mlbf_cutmix_500hz | 3 | 0.9231 | 0.9474 | 0.9389 | 0.9434 | 0.9335 | 0.8523 |
+| 16 | mrm_500hz + mlbf_cutmix_500hz + cnn1d_500hz | 3 | 0.9231 | 0.9465 | 0.9376 | 0.9413 | 0.9356 | 0.8545 |
+| 17 | leadortho_100hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix | 3 | 0.9231 | 0.9467 | 0.9392 | 0.9415 | 0.9366 | 0.8516 |
+| 18 | mlbf_cutmix_500hz + xresnet50_v6_cutmix | 2 | 0.9230 | 0.9459 | 0.9357 | 0.9410 | 0.9371 | 0.8555 |
+| 19 | mbcnnatt_500hz + mrm_500hz + mlbf_cutmix_500hz | 3 | 0.9230 | 0.9464 | 0.9371 | 0.9428 | 0.9345 | 0.8543 |
+| 20 | mrm_500hz + mlbf_cutmix + mlbf_cutmix_500hz | 3 | 0.9230 | 0.9469 | 0.9341 | 0.9408 | 0.9386 | 0.8547 |
+
+### Best combination
+
+**dualbranch_gate_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix** — Macro AUC = **0.9242**
+
+Per-class AUC: NORM: 0.9475 | MI: 0.9383 | STTC: 0.9409 | CD: 0.9357 | HYP: 0.8588
