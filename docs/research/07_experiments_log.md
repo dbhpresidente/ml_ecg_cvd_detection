@@ -1233,6 +1233,8 @@ Per-class AUC: NORM: 0.9438 | MI: 0.9288 | STTC: 0.9336 | CD: 0.9283 | HYP: 0.84
 | dualbranch_500hz | 500 | 21.3M | 0.9092 | 0.938 | 0.920 | 0.930 | 0.916 | 0.842 | 0.680 |
 | mlbf | 100 | 3.5M | 0.9092 | 0.942 | 0.923 | 0.925 | 0.925 | 0.829 | 0.698 |
 | cnn1d_500hz | 500 | 1.0M | 0.9085 | 0.937 | 0.924 | 0.932 | 0.921 | 0.828 | 0.668 |
+| mrm_cutmix | 100 | 2.5M | 0.9082 | 0.938 | 0.912 | 0.934 | 0.922 | 0.837 | 0.683 |
+| mrm_featdim512 | 100 | 9.7M | 0.9081 | 0.937 | 0.914 | 0.934 | 0.918 | 0.838 | 0.690 |
 | dualbranch | 100 | 5.0M | 0.9076 | 0.935 | 0.924 | 0.928 | 0.909 | 0.841 | 0.686 |
 | leadortho_500hz | 500 | 1.6M | 0.9062 | 0.935 | 0.926 | 0.929 | 0.922 | 0.819 | 0.695 |
 | mrm_100hz | 100 | 2.5M | 0.9062 | 0.930 | 0.907 | 0.933 | 0.921 | 0.840 | 0.665 |
@@ -1568,6 +1570,78 @@ Kernels escalados ×5 respecto a 100Hz: {15, 65, 115, 165} → {75, 325, 575, 82
 | HYP   | 0.8481 | 0.4571 | 0.5389 | 0.3969 | 0.9531 | 104 | 89 | 1807 | 158 |
 
 **Conclusión:** MRM-Net 500Hz (0.9112) mejora +5.0 pp sobre 100Hz (0.9062) — la mayor ganancia de 500Hz observada hasta ahora. HYP=0.848 es el segundo mejor HYP individual tras `mrm_500hz`. El escalado de kernels multi-resolución captura mejor las morfologías de baja frecuencia a 500Hz. Con 12.4M params (5× más que 100Hz), el tiempo de entrenamiento se triplicó (209 vs 8.6 min), pero la ganancia justifica el costo.
+
+---
+
+## Experiment — MRM_CUTMIX (RunPod pod2, Dec 2026)
+
+**Arch:** MRM-Net · **Hz:** 100 · **Params:** 2,506,505 · **Duration:** 15.9 min · **Stop:** ep 57 (best ep 42)
+
+CutMix (α=0.4, prob=0.5) aplicado sobre la señal temporal: segmento `[cut_start, cut_start+(1−λ)·T]` de una muestra reemplazado por el de otra; labels mezclados `λ·y+(1−λ)·y'`. Mismo esquema que `mlbf_cutmix`.
+
+### Validation (best checkpoint, epoch 42 / stop 57)
+
+| Macro AUC | 0.9072 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9360 | 0.8043 | 0.8911 | 0.8262 | 0.8455 |
+| MI    | 0.9197 | 0.7554 | 0.6519 | 0.9290 | 0.6998 |
+| STTC  | 0.9296 | 0.7744 | 0.6761 | 0.9357 | 0.7219 |
+| CD    | 0.9309 | 0.8146 | 0.7455 | 0.9491 | 0.7785 |
+| HYP   | 0.8197 | 0.6933 | 0.1940 | 0.9878 | 0.3032 |
+
+### Test set
+
+| Macro AUC | 0.9082 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9376 | 0.8513 | 0.8024 | 0.9065 | 0.8201 | 873 | 215 | 980 | 90 |
+| MI    | 0.9116 | 0.6859 | 0.7566 | 0.6273 | 0.9310 | 345 | 111 | 1497 | 205 |
+| STTC  | 0.9335 | 0.7451 | 0.8058 | 0.6929 | 0.9469 | 361 | 87 | 1550 | 160 |
+| CD    | 0.9220 | 0.7649 | 0.7939 | 0.7379 | 0.9428 | 366 | 95 | 1567 | 130 |
+| HYP   | 0.8365 | 0.3657 | 0.7273 | 0.2443 | 0.9873 | 64 | 24 | 1872 | 198 |
+
+**Conclusión:** MRM-Net + CutMix (0.9082) mejora +2.0 pp sobre baseline MRM-Net 100Hz (0.9062). CutMix ayuda moderadamente: mismo patrón que `mlbf_cutmix` (+0.3 pp sobre mlbf). La mejora más visible en STTC y CD; HYP sigue siendo el cuello de botella (recall=0.244). CutMix parece beneficiar más a arquitecturas CNN globales que a per-lead.
+
+---
+
+## Experiment — MRM_FEATDIM512 (RunPod pod3, Dec 2026)
+
+**Arch:** MRM-Net · **Hz:** 100 · **Params:** 9,730,825 · **Duration:** 22.1 min · **Stop:** ep 47 (best ep 32)
+
+Variante con `feat_dim=512` (vs 256 baseline): duplica el ancho de cada rama CNN y del MLP de clasificación. Incrementa params de 2.5M → 9.7M (×3.9). Hipótesis: mayor capacidad de representación para capturar morfologías complejas.
+
+### Validation (best checkpoint, epoch 32 / stop 47)
+
+| Macro AUC | 0.9062 |
+|-----------|--------|
+
+| Class | AUC | Precision | Recall | Specificity | F1 |
+|-------|-----|-----------|--------|-------------|-----|
+| NORM  | 0.9331 | 0.7812 | 0.9236 | 0.7926 | 0.8464 |
+| MI    | 0.9173 | 0.7318 | 0.7426 | 0.9085 | 0.7371 |
+| STTC  | 0.9304 | 0.7866 | 0.5795 | 0.9487 | 0.6674 |
+| CD    | 0.9270 | 0.8568 | 0.6404 | 0.9679 | 0.7329 |
+| HYP   | 0.8233 | 0.5714 | 0.3284 | 0.9649 | 0.4171 |
+
+### Test set
+
+| Macro AUC | 0.9081 |
+|-----------|--------|
+
+| Class | AUC | F1 | Precision | Recall | Specificity | TP | FP | TN | FN |
+|-------|-----|----|-----------|--------|-------------|----|----|----|----|
+| NORM  | 0.9369 | 0.8497 | 0.7776 | 0.9367 | 0.7841 | 902 | 258 | 937 | 61 |
+| MI    | 0.9142 | 0.7190 | 0.7390 | 0.7000 | 0.9154 | 385 | 136 | 1472 | 165 |
+| STTC  | 0.9339 | 0.7069 | 0.8256 | 0.6180 | 0.9585 | 322 | 68 | 1569 | 199 |
+| CD    | 0.9180 | 0.7175 | 0.8571 | 0.6169 | 0.9693 | 306 | 51 | 1611 | 190 |
+| HYP   | 0.8375 | 0.4562 | 0.5756 | 0.3779 | 0.9615 | 99 | 73 | 1823 | 163 |
+
+**Conclusión:** Escalar `feat_dim` 256→512 aporta solo +1.9 pp (0.9062→0.9081) con ×3.9 params. Convergencia más rápida (best ep 32 vs 42 en baseline) pero early stop también más pronto (ep 47 vs 57). El gain marginal no justifica el costo computacional: `mrm_cutmix` logra 0.9082 con 2.5M params vs 9.7M aquí. La capacidad no es el cuello de botella en MRM-Net — CutMix aporta más por param que el ancho del feat_dim.
 
 ---
 
