@@ -72,7 +72,7 @@ Los registros ECG se cargan utilizando la biblioteca \texttt{wfdb} \citep{Wavefo
 
 Para reducir el sobreajuste y mejorar la generalización del modelo, se aplican técnicas de aumento de datos exclusivamente sobre el conjunto de entrenamiento:
 \begin{itemize}
-  \item \textbf{Recorte aleatorio temporal:} Selección aleatoria de una ventana de 1{,}000 muestras sobre registros de mayor longitud.
+  \item \textbf{Recorte aleatorio temporal:} Selección aleatoria de una ventana de 5{,}000 muestras sobre registros de mayor longitud.
   \item \textbf{Inversión de polaridad:} Negación aleatoria de la señal completa (simula variantes de posicionamiento de electrodos).
   \item \textbf{Ruido gaussiano aditivo relativo:} $x' = x + \epsilon$, donde $\epsilon \sim \mathcal{N}(0, \sigma_l^2)$ con $\sigma_l = 0.05 \cdot \hat{\sigma}_l$ proporcional a la desviación estándar de cada derivación~$l$.
   \item \textbf{Escala aleatoria de amplitud por derivación:} $x_l' = \alpha_l \cdot x_l$, con $\alpha_l \sim \mathcal{U}(0.75, 1.25)$ muestreado de forma independiente por derivación.
