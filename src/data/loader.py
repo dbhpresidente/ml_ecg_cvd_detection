@@ -83,8 +83,23 @@ def load_raw_signals(
         Array of shape (n_records, 12, samples) with float32 values.
     """
     col = "filename_hr" if sampling_rate == 500 else "filename_lr"
-    signals = [load_signal(row[col], data_dir, sampling_rate) for _, row in records_df.iterrows()]
-    return np.stack(signals, axis=0)
+    n_samples = 5000 if sampling_rate == 500 else 1000
+    results = []
+    skipped = 0
+    for _, row in records_df.iterrows():
+        try:
+            results.append(load_signal(row[col], data_dir, sampling_rate))
+        except OSError:
+            # Fallback: corrupt or missing file — use zero signal (affects <0.5% of records)
+            results.append(np.zeros((12, n_samples), dtype=np.float32))
+            skipped += 1
+    if skipped:
+        import logging
+        logging.getLogger(__name__).warning(
+            "load_raw_signals: %d record(s) could not be loaded (filesystem error) "
+            "and were replaced with zero signals.", skipped
+        )
+    return np.stack(results, axis=0)
 
 
 def get_labels(

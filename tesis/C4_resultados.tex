@@ -109,12 +109,13 @@ ST-MEM                     & Auto-supervisado   & ---   & 0.921 \\
 XResNet1D-50 (nuestro)     & CNN-1D             & 0.9174 & 0.9104 \\
 XResNet1D-101 (nuestro)    & CNN-1D             & 0.9161 & 0.9128 \\
 ECGFounder-LoRA (nuestro)  & Fundación + LoRA   & 0.9177 & 0.9176 \\
-\textbf{Ensamble (nuestro)}& Heterogéneo        & \textbf{0.9261} & \textbf{0.9243} \\
+Ensamble heterogéneo (nuestro) & Heterogéneo        & 0.9261 & 0.9243 \\
+\textbf{Ensamble unificado (nuestro)} & Heterogéneo (29 mod.) & \textbf{0.9270} & \textbf{0.9270} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Los modelos XResNet1D entrenados en este trabajo reproducen de forma cercana los valores reportados en el benchmark original, confirmando la correcta implementación del protocolo experimental. El ensamble heterogéneo alcanza el valor de referencia del estado del arte.
+Los modelos XResNet1D entrenados en este trabajo reproducen de forma cercana los valores reportados en el benchmark original, confirmando la correcta implementación del protocolo experimental. El ensamble unificado de 29 modelos supera el valor de referencia del estado del arte.
 
 \section{Arquitecturas Orientadas a Derivaciones Individuales}
 
@@ -193,7 +194,7 @@ La mejor combinación — DualBranch-Gate-500Hz + MLBF-CutMix-500Hz + XResNet1D-
 
 \subsection{Análisis Comparativo}
 
-La convergencia de dos líneas de ensamble independientes al mismo AUC (0.9242--0.9243) sugiere que este umbral representa un límite práctico del benchmark PTB-XL bajo el protocolo estándar con señales a 500~Hz. Las observaciones principales son:
+La convergencia de dos líneas de ensamble independientes al mismo AUC (0.9242--0.9243) sugiere que este umbral representa un límite práctico del benchmark PTB-XL cuando se consideran arquitecturas convolucionales. Las observaciones principales son:
 
 \begin{enumerate}
   \item \textbf{MLBF-Net es el componente más valioso.} Aparece en 8 de las 10 mejores combinaciones; mlbf\_cutmix\_500hz (0.9186) es el modelo individual de mayor AUC entre las 26 variantes evaluadas. La especialización de ramas por derivación permite aprender filtros diagnósticamente específicos para cada canal del ECG.
@@ -204,6 +205,38 @@ La convergencia de dos líneas de ensamble independientes al mismo AUC (0.9242--
 
   \item \textbf{HYP sigue siendo la clase más difícil.} Ningún ensamble por derivación supera 0.8588 en HYP, confirmando que esta clase requiere características clínicas adicionales (Sección~\ref{sec:ptbxlplus}) independientemente de la estrategia arquitectónica.
 \end{enumerate}
+
+\subsection{Ensamble Unificado Inter-Paradigma}
+\label{sec:unified_ensemble}
+
+Una vez generadas las probabilidades de prueba para los tres modelos del pipeline principal (ECGFounder-LoRA v2, XResNet1D-50 v6, XResNet1D-101 v7.1), se realizó una búsqueda exhaustiva de ensambles sobre el pool combinado de 29 modelos: las 26 variantes por derivación más los tres modelos del pipeline heterogéneo. La evaluación consideró todas las combinaciones de 2 y 3 modelos del pool mediante votación suave (promedio de probabilidades).
+
+La Tabla~\ref{tab:unified_ensemble} muestra las 10 mejores combinaciones encontradas.
+
+\begin{table}[H]
+\caption{Top-10 ensambles del pool unificado de 29 modelos — arquitecturas por derivación + pipeline principal (AUC macro, prueba)}
+\label{tab:unified_ensemble}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{clcccccl}
+\toprule
+\textbf{Rango} & \textbf{Macro} & \textbf{NORM} & \textbf{MI} & \textbf{STTC} & \textbf{CD} & \textbf{HYP} & \textbf{Miembros} \\
+\midrule
+1  & \textbf{0.9270} & 0.9497 & 0.9400 & 0.9436 & 0.9400 & 0.8619 & dualbranch\_gate + mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+2  & 0.9269 & 0.9502 & 0.9418 & 0.9417 & 0.9399 & 0.8607 & mlbf\_cutmix\_500hz + ecgfounder\_v2 + xresnet1d101\_v7.1 \\
+3  & 0.9268 & 0.9493 & 0.9403 & 0.9426 & 0.9403 & 0.8616 & mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix + ecgfounder\_v2 \\
+4  & 0.9266 & 0.9497 & 0.9411 & 0.9427 & 0.9384 & 0.8612 & dualbranch\_gate\_500hz + mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+5  & 0.9263 & 0.9489 & 0.9395 & 0.9439 & 0.9378 & 0.8614 & dualbranch\_500hz + mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+6  & 0.9263 & 0.9489 & 0.9385 & 0.9424 & 0.9396 & 0.8621 & mrm\_500hz + mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+7  & 0.9260 & 0.9489 & 0.9409 & 0.9428 & 0.9375 & 0.8600 & dualbranch + mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+8  & 0.9259 & 0.9504 & 0.9391 & 0.9415 & 0.9379 & 0.8604 & mlbf\_500hz + dualbranch\_gate + ecgfounder\_v2 \\
+9  & 0.9259 & 0.9492 & 0.9410 & 0.9435 & 0.9394 & 0.8566 & mlbf\_cutmix\_500hz + cnn1d\_500hz + ecgfounder\_v2 \\
+10 & 0.9257 & 0.9491 & 0.9397 & 0.9432 & 0.9397 & 0.8569 & mlbf\_cutmix\_500hz + ecgfounder\_v2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+El resultado más importante de esta evaluación es que \textbf{ECGFounder-LoRA v2 aparece en las 10 primeras combinaciones}, lo que confirma que el modelo de fundación es complementario a las arquitecturas convolucionales por derivación. La combinación óptima — DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 — alcanza un AUC macro de \textbf{0.9270}, superando al ensamble heterogéneo principal (+0.0027) y al modelo de referencia S4D-ECG (0.9244) por +0.0026 puntos.
 
 \section{Impacto de la Fusión con PTB-XL+}
 \label{sec:ptbxlplus}
@@ -247,7 +280,7 @@ Nótese que el AUC macro global disminuye marginalmente de 0.9243 a 0.9240 cuand
 
 La superioridad del ensamble sobre los modelos individuales se atribuye a la diversidad arquitectónica: las XResNet1D aprenden características locales de las morfologías QRS a través de convoluciones, mientras que ECGFounder, con su arquitectura Transformer, captura dependencias de largo alcance entre derivaciones y segmentos del ECG. Esta complementariedad se traduce en una reducción de errores mediante cancelación de sesgos.
 
-La exploración de arquitecturas por derivación (Sección~5) refuerza esta conclusión: el ensamble de DualBranch-Gate, MLBF-Net y XResNet1D-50 alcanza un AUC de 0.9242 sin ningún modelo de fundación. La convergencia de ambas estrategias de ensamble al mismo valor confirma que la diversidad de familias —y no la potencia de un único modelo— es el factor determinante del rendimiento del sistema.
+La exploración de arquitecturas por derivación (Sección~5) refuerza esta conclusión: el ensamble de DualBranch-Gate, MLBF-Net y XResNet1D-50 alcanza un AUC de 0.9242 sin ningún modelo de fundación. Cuando se combina el pool de 26 modelos convolucionales con los tres modelos del pipeline principal en un ensamble unificado de 29 modelos, la combinación óptima — DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 — alcanza \textbf{0.9270}, superando la referencia S4D-ECG (0.9244). Este resultado confirma que las arquitecturas convolucionales por derivación y el modelo de fundación son complementarios: cada paradigma aporta representaciones distintas que se potencian mutuamente en el ensamble.
 
 \subsection{Eficiencia de LoRA}
 

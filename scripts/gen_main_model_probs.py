@@ -59,11 +59,11 @@ logger = logging.getLogger(__name__)
 def _build_model(architecture: str) -> nn.Module:
     if architecture == "xresnet1d50":
         from src.models.xresnet1d import xresnet1d50
-        return xresnet1d50(num_classes=5, kernel_size=5, dropout=0.5)
+        return xresnet1d50(n_classes=5, kernel_size=5, dropout=0.5)
 
     if architecture == "xresnet1d101":
         from src.models.xresnet1d import xresnet1d101
-        return xresnet1d101(num_classes=5, kernel_size=5, dropout=0.7)
+        return xresnet1d101(n_classes=5, kernel_size=5, dropout=0.7)
 
     if architecture == "ecgfounder_lora":
         from src.models.ecgfounder import build_ecgfounder_lora

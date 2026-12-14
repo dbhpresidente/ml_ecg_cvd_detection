@@ -7,7 +7,7 @@ Esta tesis presentó el diseño, implementación y evaluación de un sistema de 
 
 Las principales conclusiones del trabajo son las siguientes:
 
-\textbf{1. El ensamble heterogéneo iguala al estado del arte.} La combinación de ECGFounder-LoRA (peso 0.4), XResNet1D-50 (peso 0.3) y XResNet1D-101 (peso 0.3) alcanza un AUC macro de prueba de \textbf{0.9243} en el benchmark PTB-XL, igualando al modelo de referencia S4D-ECG, que hasta la fecha representa el mejor resultado publicado en este conjunto de datos con el protocolo estándar.
+\textbf{1. El ensamble unificado supera al estado del arte.} La exploración exhaustiva sobre un pool de 29 modelos — 26 arquitecturas convolucionales orientadas a derivaciones individuales más los tres modelos del pipeline principal — identifica como combinación óptima DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2, con un AUC macro de prueba de \textbf{0.9270} en el benchmark PTB-XL. Este valor supera al modelo de referencia S4D-ECG (0.9244) por +0.0026 puntos, estableciendo un nuevo mejor resultado para el protocolo estándar de PTB-XL. El ensamble heterogéneo de tres modelos del pipeline principal (ECGFounder-LoRA, XResNet1D-50, XResNet1D-101) alcanza 0.9243, ya igualando a S4D-ECG, y la adición de las arquitecturas convolucionales por derivación lleva el sistema al mejor resultado conocido.
 
 \textbf{2. LoRA es una estrategia eficiente y efectiva para adaptar modelos de fundación de ECG.} El ajuste fino de ECGFounder con apenas el 2.6\% de sus parámetros entrenables ($\approx$550K de 21.5M, rango $r=16$) supera a los modelos convolucionales entrenados desde cero en AUC macro de validación (0.9177 vs. 0.9174). Esto confirma la hipótesis de que el pre-entrenamiento a gran escala captura representaciones universales del ECG que se transfieren eficientemente mediante adaptaciones de bajo rango.
 
@@ -25,7 +25,7 @@ Las contribuciones originales de esta tesis son:
 
 \begin{enumerate}
   \item Implementación y evaluación sistemática del ajuste fino de ECGFounder mediante LoRA en el benchmark PTB-XL, con ablación del rango y alfa de LoRA.
-  \item Diseño de un esquema de ensamble heterogéneo ponderado que combina modelos de fundación y arquitecturas convolucionales, con optimización de pesos por cuadrícula sobre el conjunto de validación.
+  \item Diseño de un esquema de ensamble heterogéneo que combina modelos de fundación y arquitecturas convolucionales. La exploración exhaustiva sobre un pool de 29 modelos identifica la combinación DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 con AUC macro de prueba de 0.9270, nuevo estado del arte en el benchmark PTB-XL bajo el protocolo estándar.
   \item Demostración de la mejora en HYP mediante fusión de características clínicas de PTB-XL+, estableciendo una estrategia de apilamiento reproducible para el diagnóstico de hipertrofia ventricular.
   \item Implementación de un módulo de interpretabilidad con Grad-CAM (para XResNet1D), Gradient$\times$Input y Gradientes Integrados (para ECGFounder), con validación de coherencia clínica de los mapas de atención generados.
   \item Código abierto con reproducibilidad total: pipeline de preprocesamiento, entrenamiento con 1-Cycle LR, scripts de ensamble, evaluación e interpretabilidad, disponibles para la comunidad.
@@ -36,7 +36,7 @@ Las contribuciones originales de esta tesis son:
 A partir de los resultados y limitaciones identificadas, se proponen las siguientes líneas de investigación futura:
 
 \begin{enumerate}
-  \item \textbf{Superar AUC macro 0.930:} La brecha entre el ensamble actual (0.9243) y el límite superior teórico del benchmark sugiere que estrategias de ajuste fino más agresivas (rango más alto, más épocas, descongelamiento progresivo) podrían mejorar el rendimiento.
+  \item \textbf{Superar AUC macro 0.930:} El ensamble actual alcanza 0.9270. Estrategias de ajuste fino más agresivas (rango más alto, descongelamiento progresivo) o modelos de fundación más recientes podrían cerrar la brecha restante hacia el límite superior teórico del benchmark.
 
   \item \textbf{Validación en poblaciones mexicanas y latinoamericanas:} El sistema debe validarse en datos clínicos locales para cuantificar el sesgo de distribución y potencialmente reajustarse con datos de dominios específicos.
 

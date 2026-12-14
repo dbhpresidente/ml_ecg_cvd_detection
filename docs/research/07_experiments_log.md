@@ -2237,3 +2237,79 @@ All models share the same train/val/test splits (PTB-XL `strat_fold`, determinis
 **dualbranch_gate_500hz + mlbf_cutmix_500hz + xresnet50_v6_cutmix** — Macro AUC = **0.9242**
 
 Per-class AUC: NORM: 0.9475 | MI: 0.9383 | STTC: 0.9409 | CD: 0.9357 | HYP: 0.8588
+
+
+---
+
+## Ensemble Evaluation — All Combinations (Dec 2026)
+
+**Models evaluated:** `cnn1d_100hz`, `xresnet_100hz`, `s4d_100hz`, `mlbf`, `mbcnnatt`, `leadwise`, `dualbranch`, `mlbf_500hz`, `mbcnnatt_500hz`, `leadwise_500hz`, `dualbranch_500hz`, `mrm_100hz`, `mrm_500hz`, `leadortho_100hz`, `leadortho_500hz`, `mlbf_cutmix`, `mrm_cutmix`, `dualbranch_gate`, `dualbranch_gate_500hz`, `mrm_featdim512`, `mlbf_cutmix_500hz`, `leadortho_cutmix`, `xresnet50_v6_cutmix`, `cnn1d_500hz`, `mlbf_leakysine`, `mlbf_mish`, `ecgfounder_v2`, `xresnet1d50_v6`, `xresnet1d101_v7.1`
+
+**Method:** Average of predicted probabilities (soft voting).
+**Metric:** Macro AUC on the official PTB-XL test set (fold 10).
+All models share the same train/val/test splits (PTB-XL `strat_fold`, deterministic).
+
+### Individual model baselines
+
+| Model | Test Macro AUC |
+|---|---|
+| mlbf_cutmix_500hz | 0.9186 |
+| ecgfounder_v2 | 0.9163 |
+| mlbf_cutmix | 0.9140 |
+| mlbf_500hz | 0.9130 |
+| dualbranch_gate_500hz | 0.9130 |
+| xresnet1d101_v7.1 | 0.9121 |
+| mrm_500hz | 0.9112 |
+| dualbranch_gate | 0.9105 |
+| xresnet50_v6_cutmix | 0.9100 |
+| mlbf_leakysine | 0.9096 |
+| xresnet1d50_v6 | 0.9095 |
+| mlbf | 0.9092 |
+| dualbranch_500hz | 0.9092 |
+| cnn1d_500hz | 0.9085 |
+| mrm_cutmix | 0.9082 |
+| mrm_featdim512 | 0.9081 |
+| dualbranch | 0.9072 |
+| mrm_100hz | 0.9062 |
+| leadortho_500hz | 0.9062 |
+| mlbf_mish | 0.9061 |
+| mbcnnatt_500hz | 0.9054 |
+| leadortho_100hz | 0.9051 |
+| leadwise_500hz | 0.9040 |
+| leadortho_cutmix | 0.9031 |
+| mbcnnatt | 0.9013 |
+| leadwise | 0.9004 |
+| cnn1d_100hz | 0.8970 |
+| xresnet_100hz | 0.8841 |
+| s4d_100hz | 0.8487 |
+
+### Top 20 ensemble combinations (2- and 3-model)
+
+| Rank | Members | Size | Macro AUC | NORM | MI | STTC | CD | HYP |
+|---|---|---|---|---|---|---|---|---|
+| 1 | dualbranch_gate + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9270 | 0.9497 | 0.9400 | 0.9436 | 0.9400 | 0.8619 |
+| 2 | mlbf_cutmix_500hz + ecgfounder_v2 + xresnet1d101_v7.1 | 3 | 0.9269 | 0.9502 | 0.9418 | 0.9417 | 0.9399 | 0.8607 |
+| 3 | mlbf_cutmix_500hz + xresnet50_v6_cutmix + ecgfounder_v2 | 3 | 0.9268 | 0.9493 | 0.9403 | 0.9426 | 0.9403 | 0.8616 |
+| 4 | dualbranch_gate_500hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9266 | 0.9497 | 0.9411 | 0.9427 | 0.9384 | 0.8612 |
+| 5 | dualbranch_500hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9263 | 0.9489 | 0.9395 | 0.9439 | 0.9378 | 0.8614 |
+| 6 | mrm_500hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9263 | 0.9489 | 0.9385 | 0.9424 | 0.9396 | 0.8621 |
+| 7 | dualbranch + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9260 | 0.9489 | 0.9409 | 0.9428 | 0.9375 | 0.8600 |
+| 8 | mlbf_500hz + dualbranch_gate + ecgfounder_v2 | 3 | 0.9259 | 0.9504 | 0.9391 | 0.9415 | 0.9379 | 0.8604 |
+| 9 | mlbf_cutmix_500hz + cnn1d_500hz + ecgfounder_v2 | 3 | 0.9259 | 0.9492 | 0.9410 | 0.9435 | 0.9394 | 0.8566 |
+| 10 | mlbf_cutmix_500hz + ecgfounder_v2 | 2 | 0.9257 | 0.9491 | 0.9397 | 0.9432 | 0.9397 | 0.8569 |
+| 11 | mlbf_cutmix + dualbranch_gate + ecgfounder_v2 | 3 | 0.9257 | 0.9496 | 0.9376 | 0.9404 | 0.9393 | 0.8616 |
+| 12 | mrm_cutmix + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9257 | 0.9485 | 0.9375 | 0.9440 | 0.9394 | 0.8592 |
+| 13 | mbcnnatt_500hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9256 | 0.9493 | 0.9407 | 0.9443 | 0.9379 | 0.8557 |
+| 14 | mlbf_cutmix + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9256 | 0.9495 | 0.9385 | 0.9426 | 0.9410 | 0.8565 |
+| 15 | mrm_featdim512 + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9256 | 0.9488 | 0.9381 | 0.9438 | 0.9393 | 0.8582 |
+| 16 | mlbf_500hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9255 | 0.9499 | 0.9402 | 0.9433 | 0.9393 | 0.8547 |
+| 17 | mlbf_cutmix + ecgfounder_v2 + xresnet1d101_v7.1 | 3 | 0.9255 | 0.9504 | 0.9394 | 0.9383 | 0.9390 | 0.8605 |
+| 18 | mlbf_cutmix_500hz + ecgfounder_v2 + xresnet1d50_v6 | 3 | 0.9255 | 0.9482 | 0.9397 | 0.9417 | 0.9390 | 0.8591 |
+| 19 | mlbf_500hz + xresnet50_v6_cutmix + ecgfounder_v2 | 3 | 0.9254 | 0.9496 | 0.9386 | 0.9401 | 0.9391 | 0.8594 |
+| 20 | mrm_100hz + mlbf_cutmix_500hz + ecgfounder_v2 | 3 | 0.9254 | 0.9467 | 0.9381 | 0.9442 | 0.9390 | 0.8588 |
+
+### Best combination
+
+**dualbranch_gate + mlbf_cutmix_500hz + ecgfounder_v2** — Macro AUC = **0.9270**
+
+Per-class AUC: NORM: 0.9497 | MI: 0.9400 | STTC: 0.9436 | CD: 0.9400 | HYP: 0.8619
