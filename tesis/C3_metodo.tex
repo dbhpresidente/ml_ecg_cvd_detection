@@ -76,6 +76,12 @@ Para reducir el sobreajuste y mejorar la generalización del modelo, se aplican 
   \item \textbf{Inversión de polaridad:} Negación aleatoria de la señal completa (simula variantes de posicionamiento de electrodos).
   \item \textbf{Ruido gaussiano aditivo relativo:} $x' = x + \epsilon$, donde $\epsilon \sim \mathcal{N}(0, \sigma_l^2)$ con $\sigma_l = 0.05 \cdot \hat{\sigma}_l$ proporcional a la desviación estándar de cada derivación~$l$.
   \item \textbf{Escala aleatoria de amplitud por derivación:} $x_l' = \alpha_l \cdot x_l$, con $\alpha_l \sim \mathcal{U}(0.75, 1.25)$ muestreado de forma independiente por derivación.
+  \item \textbf{CutMix temporal:} Una ventana contigua de longitud $\lfloor(1-\lambda)T\rfloor$ muestras es extraída de una señal $x_b$ y pegada sobre la señal $x_a$ \citep{yun2019cutmix}:
+  \begin{equation}
+    x' = \mathbf{M} \odot x_a + (1 - \mathbf{M}) \odot x_b, \quad y' = \lambda\, y_a + (1-\lambda)\, y_b
+    \label{eq:cutmix}
+  \end{equation}
+  donde $\mathbf{M} \in \{0,1\}^T$ es una máscara binaria 1D y $\lambda \sim \mathrm{Beta}(0.4, 0.4)$, recortado al intervalo $[0.1, 0.9]$. Se aplica con probabilidad 0.5 por lote en la variante CutMix de los modelos MLBF-Net, XResNet1D-50 y DualBranch, obteniendo una mejora de $\approx$0.5~pp en AUC macro respecto a las versiones sin CutMix.
 \end{itemize}
 
 \section{Arquitecturas de Modelos}
@@ -119,6 +125,44 @@ La implementación de LoRA sigue la formulación de \citet{hu2022lora}. Los hipe
 
 Esta configuración reduce dramáticamente el costo de ajuste fino: el modelo completo requeriría actualizar 21.5~M parámetros, mientras que LoRA con rango 16 opera con solo 550K parámetros entrenables, con un consumo de memoria de GPU inferior a 8~GB.
 
+\subsection{Arquitecturas Orientadas a Derivaciones Individuales}
+\label{sec:perlead_arch}
+
+Como extensión del pipeline principal, se implementaron seis familias de arquitecturas convolucionales diseñadas para procesar las 12 derivaciones del ECG de forma diferenciada antes de la fusión inter-derivación. Todas aceptan tensores de forma $(B, 12, T)$ y producen logits de forma $(B, 5)$, siendo compatibles con el mismo protocolo de entrenamiento.
+
+\begin{description}
+  \item[\normalfont\textbf{MLBF-Net}] \citep{liu2021mlbf} Doce ramas CNN+BiGRU independientes (una por derivación) generan embeddings que se concatenan y se proyectan mediante un clasificador global. El entrenamiento aplica una función de pérdida multi-objetivo: $\mathcal{L} = \mathcal{L}_{\text{BCE}}^{\text{global}} + 0.4 \cdot \overline{\mathcal{L}}_{\text{BCE}}^{\text{ramas}}$, forzando que cada rama individual sea también discriminativa.
+
+  \item[\normalfont\textbf{MBCNNAtt}] \citep{mbcnnatt2025} Variante de MLBF-Net que sustituye la concatenación por atención escalar inter-derivación: cada derivación recibe un peso $a_l = \text{softmax}(f(h_l))$, y la representación fusionada es $\hat{h} = \sum_l a_l h_l$.
+
+  \item[\normalfont\textbf{LeadWise}] \citep{zhou2024leadwise} Agrupa las 12 derivaciones en seis grupos clínicos (frontal inferior, frontal lateral, aVR, V1--V2, V3--V4, V5--V6) y aplica a cada grupo una rama CNN multiescala con kernels $k \in \{25, 45, 75\}$ a 500~Hz ($\approx$50/90/150~ms), capturando simultáneamente morfologías locales y tendencias de segmento.
+
+  \item[\normalfont\textbf{DualBranch}] \citep{dualbranch2025} Combina una rama per-lead basada en bloques MARN (Multi-scale Attention Residual, kernels $k \in \{15, 25, 35\}$ a 500~Hz~$\approx$30/50/70~ms) con una rama conjunta de convoluciones amplias sobre las 12 derivaciones. La variante con compuerta (\textit{gate}) pondera dinámicamente ambas ramas: $\hat{y} = g \cdot f_{\text{local}} + (1-g) \cdot f_{\text{global}}$, donde $g = \sigma(f_{\text{local}} + f_{\text{global}})$.
+
+  \item[\normalfont\textbf{MRM-Net}] \citep{liu2024mrm} Cuatro streams CNN paralelos procesan las 12 derivaciones con kernels $k \in \{15, 65, 115, 165\}$ a 500~Hz ($\approx$30/130/230/330~ms), cubriendo desde el complejo QRS hasta el segmento ST completo. Las representaciones se fusionan mediante un promedio ponderado aprendible: $h = \sum_i w_i h_i$ con $w_i = \text{softmax}(\lambda)_i$.
+
+  \item[\normalfont\textbf{LeadOrtho}] \citep{dltmecg2022,kmerl2025} Separa explícitamente el procesamiento intra-derivación del inter-derivación: una CNN por derivación (3 capas, kernels 25/15) extrae mapas de características; una atención temporal suave dentro de cada derivación reduce el eje temporal a un embedding; finalmente, una atención cruzada inter-derivación pondera la contribución de cada derivación al diagnóstico.
+\end{description}
+
+\begin{table}[H]
+\caption{Resumen de familias arquitectónicas por derivación — kernels a 500~Hz (en paréntesis la cobertura en ms)}
+\label{tab:perlead_arch_summary}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Familia} & \textbf{Referencia} & \textbf{Estrategia de fusión} & \textbf{Kernels a 500~Hz} \\
+\midrule
+MLBF-Net   & \citeauthor{liu2021mlbf}      & 12 ramas independientes + concatenación        & 25, 15 (50/30~ms) \\
+MBCNNAtt   & \citeauthor{mbcnnatt2025}     & 12 ramas + atención escalar inter-derivación   & 25, 15 (50/30~ms) \\
+LeadWise   & \citeauthor{zhou2024leadwise} & 6 grupos clínicos + CNN multiescala            & 25, 45, 75 (50/90/150~ms) \\
+DualBranch & \citeauthor{dualbranch2025}   & Rama per-lead MARN + rama conjunta + compuerta & MARN: 15/25/35; Joint: 35/25/15 \\
+MRM-Net    & \citeauthor{liu2024mrm}       & 4 streams multi-resolución + promedio aprendible & 15, 65, 115, 165 \\
+LeadOrtho  & \citeauthor{dltmecg2022}      & CNN por derivación + atención intra + cruzada  & 25, 15 (50/30~ms) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \section{Protocolo de Entrenamiento}
 
 \subsection{Super-convergencia con 1-Cycle LR}
@@ -154,6 +198,10 @@ Dropout            & 0.5     & 0.7     & --- \\
 \bottomrule
 \end{tabular}}
 \end{table}
+
+\subsection{Parada Anticipada (\textit{Early Stopping})}
+
+Los modelos de las familias por derivación (Sección~\ref{sec:perlead_arch}) se entrenan con parada anticipada en lugar de un número fijo de épocas. El entrenamiento se detiene cuando el AUC macro de validación no mejora durante 15 épocas consecutivas (\textit{patience} = 15); el checkpoint de mejor validación se guarda para la evaluación final. Los modelos XResNet1D y ECGFounder-LoRA emplean el número fijo de épocas de la Tabla~\ref{tab:hyperparams_train}, siguiendo el protocolo del benchmark de referencia.
 
 \subsection{Función de Pérdida}
 
