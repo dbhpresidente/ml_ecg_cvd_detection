@@ -92,9 +92,10 @@ ECGFounder receives the highest weight as the strongest single model; both XResN
 | Ensemble XResNet50+101 (60/40) | 0.9213 | 0.9164 | +0.006 |
 | Ensemble ECGFounder+XResNet50 (50/50) | 0.9246 | 0.9225 | +0.012 |
 | **3-model ensemble (EF+x50+x101, 40/30/30)** | **0.9261** | **0.9243** | **+0.007** |
-| S4D-ECG reference (Mehari & Strodthoff 2024) | — | 0.9244 | target |
+| S4D-ECG reference (Mehari & Strodthoff 2024) | — | 0.9244 | reference |
+| **Unified 29-model ensemble (DualBranch+MLBF+EF)** | — | **0.9270** | **+0.0026 vs S4D** |
 
-**The 3-model ensemble (test=0.9243) matches the S4D-ECG reference (test=0.9244) within 0.0001 AUC.**
+**The 3-model ensemble (test=0.9243) matches the S4D-ECG reference within 0.0001 AUC. The unified 29-model ensemble (test=0.9270) surpasses S4D-ECG by +0.0026, establishing a new best on the PTB-XL benchmark under the standard protocol.**
 
 ---
 

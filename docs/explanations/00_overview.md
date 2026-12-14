@@ -2,7 +2,7 @@
 
 ## Summary
 
-This document describes the full ML pipeline for cardiovascular disease detection from 12-lead ECG signals, implemented in `ml_ecg_cvd_detection`. The system performs **multilabel classification** of 5 diagnostic superclasses on the PTB-XL dataset, reaching a test macro-AUC of **0.9243** — equivalent to the S4D-ECG state-of-the-art reference (0.9244).
+This document describes the full ML pipeline for cardiovascular disease detection from 12-lead ECG signals, implemented in `ml_ecg_cvd_detection`. The system performs **multilabel classification** of 5 diagnostic superclasses on the PTB-XL dataset. The 3-model heterogeneous ensemble reaches test macro-AUC **0.9243** (matching S4D-ECG 0.9244). A unified search over 29 models (26 per-lead CNNs + 3 pipeline models) finds the optimal combination — DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 — reaching **0.9270**, surpassing S4D-ECG by +0.0026.
 
 ---
 
@@ -52,6 +52,10 @@ PTB-XL Dataset (21,799 ECGs · 12 leads · 500 Hz · 10 s)
                         │  Test AUC = 0.9240  │
                         │  HYP +0.018         │
                         └─────────────────────┘
+
+── Unified 29-model pool (3-model pipeline + 26 per-lead CNNs) ──
+           Best combo: DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2
+                        Test AUC = 0.9270  ← new best (beats S4D-ECG 0.9244)
 ```
 
 ---

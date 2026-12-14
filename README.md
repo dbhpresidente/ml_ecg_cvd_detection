@@ -88,8 +88,9 @@ Best results on PTB-XL (macro AUC, test set, folds 1-8/9/10 protocol):
 | XResNet1D-101 | 0.9128 | Deeper CNN |
 | ECGFounder-LoRA r=16 | 0.9176 | Foundation model, 550K trainable params (2.6%) |
 | Ensemble 2-model (EF+X50) | 0.9225 | Heterogeneous ensemble |
-| **Ensemble 3-model (EF+X50+X101, 40/30/30)** | **0.9243** | ≈ S4D-ECG reference (0.9244) |
+| **Ensemble 3-model (EF+X50+X101, 40/30/30)** | **0.9243** | Matches S4D-ECG reference (0.9244) |
 | Stacking-on-Ensemble + PTB-XL+ | 0.9240 | HYP: 0.8615 → 0.8797 (+0.018) |
+| **Unified ensemble (29-model pool)** | **0.9270** | Beats S4D-ECG by +0.0026 · DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 |
 
 Checkpoints: `checkpoints/ecgfounder_lora_v2/best.pt`, `checkpoints/xresnet1d50_v6/best.pt`, `checkpoints/xresnet_v7.1/best.pt` (not tracked by git).
 
