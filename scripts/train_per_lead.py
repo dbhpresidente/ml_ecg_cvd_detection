@@ -149,6 +149,7 @@ EXTERNAL_RUNS: dict[str, str] = {
     "ecgfounder_cutmix":  "ecgfounder_cutmix",
     "ecgfounder_rank32":  "ecgfounder_lora_rank32",
     "xresnet1d50_v6":     "xresnet1d50_v6",
+    "xresnet1d101_v7.1":  "xresnet_v7.1",
 }
 
 EXPERIMENTS_LOG = Path("docs/research/07_experiments_log.md")

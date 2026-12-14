@@ -4,6 +4,7 @@ Loads ECG records and metadata from the PTB-XL dataset.
 Reference: Wagner et al. (2020), Nature Scientific Data.
 """
 import ast
+import os
 from pathlib import Path
 
 import numpy as np
@@ -58,7 +59,9 @@ def load_signal(record_path: str, data_dir: Path, sampling_rate: int = 500) -> n
     Returns:
         ECG signal as a float32 array of shape (12, samples).
     """
-    full_path = str(data_dir / record_path)
+    # os.path.normpath converts forward-slashes to backslashes on Windows,
+    # which wfdb/fsspec requires when constructing absolute paths locally.
+    full_path = os.path.normpath(os.path.join(str(data_dir), record_path))
     record = wfdb.rdrecord(full_path)
     signal = record.p_signal.T.astype(np.float32)  # (leads, samples)
     return signal
