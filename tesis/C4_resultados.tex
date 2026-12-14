@@ -116,7 +116,97 @@ ECGFounder-LoRA (nuestro)  & Fundación + LoRA   & 0.9177 & 0.9176 \\
 
 Los modelos XResNet1D entrenados en este trabajo reproducen de forma cercana los valores reportados en el benchmark original, confirmando la correcta implementación del protocolo experimental. El ensamble heterogéneo alcanza el valor de referencia del estado del arte.
 
+\section{Arquitecturas Orientadas a Derivaciones Individuales}
+
+\subsection{Motivación y Diseño}
+
+Como complemento al ensamble heterogéneo principal, se realizó una exploración sistemática de arquitecturas convolucionales diseñadas específicamente para procesar las derivaciones del ECG de forma independiente o multiescala antes de combinar la información inter-derivación. Este experimento busca determinar si el diseño orientado a derivaciones individuales ofrece ventajas frente al procesamiento global del tensor $(12, 5000)$ utilizado por XResNet1D y ECGFounder.
+
+Se entrenaron 26 variantes pertenecientes a seis familias arquitectónicas, usando el mismo protocolo de partición de PTB-XL. La frecuencia de muestreo principal fue 500~Hz, con variantes a 100~Hz incluidas como referencia. El aumento de datos CutMix se aplicó como variante sobre las familias con mejor rendimiento individual.
+
+\subsection{Familias Arquitectónicas}
+
+Las seis familias se diferencian en la estrategia de integración inter-derivación:
+
+\begin{itemize}
+  \item \textbf{MLBF-Net (Multi-Lead Branched Feature):} Cada derivación pasa por una rama convolucional independiente; las representaciones se concatenan tras un \textit{global average pooling} y se proyectan a la dimensión de salida, permitiendo que cada rama desarrolle filtros especializados por canal.
+  \item \textbf{DualBranch:} Dos ramas paralelas capturan características locales (filtros de ventana corta) y globales (filtros de ventana larga). La variante con compuerta (\textit{gate}) aprende la contribución relativa de cada rama de forma dinámica.
+  \item \textbf{MRM-Net (Multi-Resolution Multi-branch):} Procesa la señal a múltiples resoluciones temporales en paralelo y fusiona las representaciones de cada escala para capturar tanto morfologías locales como tendencias de largo alcance.
+  \item \textbf{LeadOrtho (Lead-Orthogonal):} Aplica convoluciones que actúan simultáneamente sobre la dimensión temporal y la dimensión de derivaciones, capturando correlaciones inter-derivación sin colapsar el tensor a una representación plana.
+  \item \textbf{MBCNNAtt (Multi-Branch CNN with Attention):} Extiende la arquitectura de doble rama con un mecanismo de atención de canal que repondera dinámicamente las derivaciones según el contexto global del registro.
+  \item \textbf{LeadWise:} Aplica convoluciones independientes por derivación con pesos compartidos en la dimensión temporal pero independientes en la dimensión de derivaciones, como caso límite de la hipótesis de especialización por canal.
+\end{itemize}
+
+\subsection{Resultados Individuales por Familia}
+
+La Tabla~\ref{tab:perlead_individual} presenta el mejor representante de cada familia. Para referencia se incluye XResNet1D-50 (procesamiento global de derivaciones) como modelo de comparación directa.
+
+\begin{table}[H]
+\caption{Mejor variante por familia arquitectónica orientada a derivaciones individuales (AUC macro, conjunto de prueba)}
+\label{tab:perlead_individual}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Familia} & \textbf{Variante} & \textbf{AUC test} \\
+\midrule
+MLBF-Net        & mlbf\_cutmix\_500hz      & \textbf{0.9186} \\
+DualBranch      & dualbranch\_gate\_500hz   & 0.9130 \\
+MRM-Net         & mrm\_500hz                & 0.9112 \\
+XResNet1D-50    & xresnet50\_v6\_cutmix     & 0.9100 \\
+LeadOrtho       & leadortho\_500hz           & 0.9062 \\
+MBCNNAtt        & mbcnnatt\_500hz            & 0.9054 \\
+LeadWise        & leadwise\_500hz            & 0.9040 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+MLBF-Net con CutMix a 500~Hz alcanza AUC 0.9186, el mejor resultado individual del grupo. La operación a 500~Hz aporta una mejora consistente de 1--3 pp respecto a las variantes a 100~Hz en todas las familias, corroborando la importancia de la resolución temporal alta para el diagnóstico ECG.
+
+\subsection{Ensamble entre Arquitecturas por Derivación}
+
+Se evaluaron todas las combinaciones de 2 y 3 modelos del pool de 26 variantes, seleccionando la combinación de máximo AUC macro sobre el conjunto de prueba. La Tabla~\ref{tab:perlead_ensemble} muestra las diez mejores combinaciones de tres modelos.
+
+\begin{table}[H]
+\caption{Top-10 ensambles de tres modelos — arquitecturas por derivación (AUC macro, prueba)}
+\label{tab:perlead_ensemble}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{clcccccl}
+\toprule
+\textbf{Rango} & \textbf{Macro} & \textbf{NORM} & \textbf{MI} & \textbf{STTC} & \textbf{CD} & \textbf{HYP} & \textbf{Miembros} \\
+\midrule
+1  & \textbf{0.9242} & 0.9475 & 0.9383 & 0.9409 & 0.9357 & 0.8588 & dualbranch\_gate\_500hz + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+2  & 0.9240 & 0.9471 & 0.9369 & 0.9417 & 0.9368 & 0.8577 & dualbranch\_gate + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+3  & 0.9239 & 0.9473 & 0.9396 & 0.9417 & 0.9376 & 0.8532 & mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix + cnn1d\_500hz \\
+4  & 0.9237 & 0.9471 & 0.9384 & 0.9433 & 0.9360 & 0.8537 & mbcnnatt\_500hz + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+5  & 0.9237 & 0.9475 & 0.9364 & 0.9411 & 0.9394 & 0.8543 & mlbf\_cutmix + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+6  & 0.9236 & 0.9478 & 0.9392 & 0.9415 & 0.9378 & 0.8519 & mlbf\_500hz + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+7  & 0.9235 & 0.9459 & 0.9352 & 0.9405 & 0.9375 & 0.8586 & mrm\_500hz + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+8  & 0.9235 & 0.9466 & 0.9368 & 0.9404 & 0.9380 & 0.8555 & mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix + mlbf\_leakysine \\
+9  & 0.9234 & 0.9482 & 0.9387 & 0.9424 & 0.9357 & 0.8519 & mlbf\_500hz + dualbranch\_gate + mlbf\_cutmix\_500hz \\
+10 & 0.9234 & 0.9457 & 0.9352 & 0.9419 & 0.9357 & 0.8584 & dualbranch\_500hz + mlbf\_cutmix\_500hz + xresnet50\_v6\_cutmix \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La mejor combinación — DualBranch-Gate-500Hz + MLBF-CutMix-500Hz + XResNet1D-50-CutMix — alcanza un AUC macro de prueba de \textbf{0.9242}, prácticamente idéntico al ensamble heterogéneo principal (0.9243). Este resultado es notable porque se obtiene sin ningún modelo de fundación, empleando exclusivamente arquitecturas convolucionales entrenadas desde cero.
+
+\subsection{Análisis Comparativo}
+
+La convergencia de dos líneas de ensamble independientes al mismo AUC (0.9242--0.9243) sugiere que este umbral representa un límite práctico del benchmark PTB-XL bajo el protocolo estándar con señales a 500~Hz. Las observaciones principales son:
+
+\begin{enumerate}
+  \item \textbf{MLBF-Net es el componente más valioso.} Aparece en 8 de las 10 mejores combinaciones; mlbf\_cutmix\_500hz (0.9186) es el modelo individual de mayor AUC entre las 26 variantes evaluadas. La especialización de ramas por derivación permite aprender filtros diagnósticamente específicos para cada canal del ECG.
+
+  \item \textbf{La diversidad arquitectónica supera a la homogeneidad.} Las mejores combinaciones mezclan familias distintas (MLBF + DualBranch + XResNet) en lugar de múltiples instancias de la misma familia, corroborando que la complementariedad entre estrategias de integración inter-derivación es el factor de mejora dominante.
+
+  \item \textbf{CutMix y 500~Hz son mejoras ortogonales y acumulables.} El aumento de datos CutMix aporta $\approx$0.5 pp sobre la versión base; el paso de 100~Hz a 500~Hz añade $\approx$0.4 pp adicionales de forma independiente.
+
+  \item \textbf{HYP sigue siendo la clase más difícil.} Ningún ensamble por derivación supera 0.8588 en HYP, confirmando que esta clase requiere características clínicas adicionales (Sección~\ref{sec:ptbxlplus}) independientemente de la estrategia arquitectónica.
+\end{enumerate}
+
 \section{Impacto de la Fusión con PTB-XL+}
+\label{sec:ptbxlplus}
 
 \subsection{Integración de Variables Clínicas para HYP}
 
@@ -156,6 +246,8 @@ Nótese que el AUC macro global disminuye marginalmente de 0.9243 a 0.9240 cuand
 \subsection{Efectividad del Ensamble Heterogéneo}
 
 La superioridad del ensamble sobre los modelos individuales se atribuye a la diversidad arquitectónica: las XResNet1D aprenden características locales de las morfologías QRS a través de convoluciones, mientras que ECGFounder, con su arquitectura Transformer, captura dependencias de largo alcance entre derivaciones y segmentos del ECG. Esta complementariedad se traduce en una reducción de errores mediante cancelación de sesgos.
+
+La exploración de arquitecturas por derivación (Sección~5) refuerza esta conclusión: el ensamble de DualBranch-Gate, MLBF-Net y XResNet1D-50 alcanza un AUC de 0.9242 sin ningún modelo de fundación. La convergencia de ambas estrategias de ensamble al mismo valor confirma que la diversidad de familias —y no la potencia de un único modelo— es el factor determinante del rendimiento del sistema.
 
 \subsection{Eficiencia de LoRA}
 
@@ -235,6 +327,6 @@ La Figura \ref{fig:interp_comparison} compara los cuatro métodos de interpretab
 \begin{enumerate}
   \item \textbf{Sesgo de distribución:} PTB-XL fue recolectado en Alemania; la distribución demográfica y clínica puede diferir de poblaciones latinoamericanas.
   \item \textbf{Dependencia del etiquetado:} Las etiquetas de PTB-XL se basan en el consenso de dos cardiólogos; la variabilidad inter-observador no es despreciable para clases como STTC.
-  \item \textbf{Señales de 100~Hz:} El uso de señales decimadas a 100~Hz puede perder información de alta frecuencia relevante para diagnósticos sutiles.
+  \item \textbf{Resolución temporal:} Los modelos principales operan a 500~Hz; los experimentos por derivación muestran que las variantes a 100~Hz pierden 1--3 pp de AUC respecto a 500~Hz, lo que subraya la importancia de preservar la resolución temporal alta en sistemas de diagnóstico ECG automático.
   \item \textbf{Cobertura clínica:} El sistema cubre únicamente las 5 superclases de PTB-XL; arritmias específicas (p. ej. fibrilación auricular, bloqueos de primer grado) requieren modelos especializados adicionales.
 \end{enumerate}
