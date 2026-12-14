@@ -10,8 +10,8 @@ El conjunto de datos PTB-XL \citep{wagner2020ptbxl} es la colección pública de
 Características principales de PTB-XL:
 \begin{itemize}
   \item \textbf{Señales:} 12 derivaciones estándar ($\text{I, II, III, aVR, aVL, aVF, V1--V6}$).
-  \item \textbf{Frecuencia de muestreo:} 500~Hz (decimada a 100~Hz en este trabajo).
-  \item \textbf{Duración:} 10 segundos por registro ($1{,}000$ muestras a 100~Hz).
+  \item \textbf{Frecuencia de muestreo:} 500~Hz (utilizada íntegramente en este trabajo).
+  \item \textbf{Duración:} 10 segundos por registro ($5{,}000$ muestras a 500~Hz).
   \item \textbf{Etiquetas:} Asignadas por dos cardiólogos independientes; en caso de discrepancia se consultó un tercero.
   \item \textbf{Superclases diagnósticas:} NORM (9,528), MI (6,886), CD (5,772), STTC (5,575), HYP (2,819). Los totales superan 21,837 porque un registro puede pertenecer a más de una superclase (problema multi-etiqueta).
 \end{itemize}
@@ -38,10 +38,10 @@ PTB-XL+ \citep{strodthoff2023ptbxlplus} es una extensión de PTB-XL que provee c
   \item Amplitudes de ondas P, R, S, T en cada derivación.
   \item Eje eléctrico cardíaco.
   \item Frecuencia cardíaca y variabilidad del ritmo.
-  \item Un total de 40 características numéricas por registro.
+  \item Un total de 782 características numéricas por registro; para el modelo de apilamiento se seleccionaron las 40 con mayor AUC medio de discriminación sobre el conjunto de entrenamiento.
 \end{itemize}
 
-Estas características son utilizadas en esta tesis como entrada adicional al modelo de apilamiento orientado a mejorar el diagnóstico de HYP.
+Estas 40 características son utilizadas en esta tesis como entrada adicional al modelo de apilamiento orientado a mejorar el diagnóstico de HYP. Las más informativas son amplitudes de onda~T y segmento ST, coherentes con los criterios de voltaje diagnóstico de hipertrofia ventricular izquierda.
 
 \subsection{Protocolo de Partición}
 
@@ -62,10 +62,10 @@ Esta partición garantiza comparabilidad directa con todos los modelos del bench
 Los registros ECG se cargan utilizando la biblioteca \texttt{wfdb} \citep{Waveform82:online} en formato WFDB. El preprocesamiento consiste en:
 
 \begin{enumerate}
-  \item \textbf{Remuestreo:} Las señales a 500~Hz se decimán a 100~Hz mediante filtrado antialiasing.
-  \item \textbf{Recorte:} Se utilizan los primeros 1{,}000 pasos temporales (10 segundos).
-  \item \textbf{Normalización por registro:} Cada derivación se estandariza individualmente a media cero y varianza unitaria.
-  \item \textbf{Tensor de entrada:} La señal resultante tiene forma $(12, 1000)$, donde 12 es el número de derivaciones y 1000 el número de muestras temporales.
+  \item \textbf{Recorte:} Se utilizan los primeros $5{,}000$ pasos temporales (10 segundos a 500~Hz).
+  \item \textbf{Normalización por derivación:} Cada derivación se estandariza individualmente a media cero y varianza unitaria (\textit{z-score} por derivación).
+  \item \textbf{Filtrado de banda:} Filtro pasa-banda Butterworth 0.5--40~Hz aplicado a los modelos XResNet1D; sin filtrado para ECGFounder (consistente con su pre-entrenamiento).
+  \item \textbf{Tensor de entrada:} La señal resultante tiene forma $(12, 5000)$, donde 12 es el número de derivaciones y 5000 el número de muestras temporales.
 \end{enumerate}
 
 \subsection{Aumento de Datos}
@@ -74,8 +74,8 @@ Para reducir el sobreajuste y mejorar la generalización del modelo, se aplican 
 \begin{itemize}
   \item \textbf{Recorte aleatorio temporal:} Selección aleatoria de una ventana de 1{,}000 muestras sobre registros de mayor longitud.
   \item \textbf{Inversión de polaridad:} Negación aleatoria de la señal completa (simula variantes de posicionamiento de electrodos).
-  \item \textbf{Ruido gaussiano aditivo:} $x' = x + \epsilon$, donde $\epsilon \sim \mathcal{N}(0, \sigma^2)$ con $\sigma = 0.05$.
-  \item \textbf{Escala aleatoria de amplitud:} $x' = \alpha x$, con $\alpha \sim \mathcal{U}(0.8, 1.2)$.
+  \item \textbf{Ruido gaussiano aditivo relativo:} $x' = x + \epsilon$, donde $\epsilon \sim \mathcal{N}(0, \sigma_l^2)$ con $\sigma_l = 0.05 \cdot \hat{\sigma}_l$ proporcional a la desviación estándar de cada derivación~$l$.
+  \item \textbf{Escala aleatoria de amplitud por derivación:} $x_l' = \alpha_l \cdot x_l$, con $\alpha_l \sim \mathcal{U}(0.75, 1.25)$ muestreado de forma independiente por derivación.
 \end{itemize}
 
 \section{Arquitecturas de Modelos}
@@ -110,14 +110,14 @@ Para el ajuste fino sobre PTB-XL, se reemplaza la cabeza de clasificación origi
 
 La implementación de LoRA sigue la formulación de \citet{hu2022lora}. Los hiperparámetros de LoRA seleccionados tras validación son:
 \begin{itemize}
-  \item \textbf{Rango:} $r = 8$
-  \item \textbf{Alfa:} $\alpha = 16$ (escala de $\alpha/r = 2$)
+  \item \textbf{Rango:} $r = 16$
+  \item \textbf{Alfa:} $\alpha = 32$ (escala de $\alpha/r = 2$)
   \item \textbf{Capas objetivo:} matrices $W_q$ y $W_v$ de todas las capas de atención
   \item \textbf{Dropout de LoRA:} 0.1
-  \item \textbf{Parámetros entrenables:} 277{,}504 de un total de 21.5~M ($\approx 1.3\%$)
+  \item \textbf{Parámetros entrenables:} $\approx$550{,}000 de un total de 21.5~M ($\approx 2.6\%$)
 \end{itemize}
 
-Esta configuración reduce dramáticamente el costo de ajuste fino: el modelo completo requeriría aproximadamente 85~GB de memoria de GPU para actualizar todos sus gradientes, mientras que LoRA con rango 8 opera con menos de 4~GB.
+Esta configuración reduce dramáticamente el costo de ajuste fino: el modelo completo requeriría actualizar 21.5~M parámetros, mientras que LoRA con rango 16 opera con solo 550K parámetros entrenables, con un consumo de memoria de GPU inferior a 8~GB.
 
 \section{Protocolo de Entrenamiento}
 
@@ -144,13 +144,13 @@ La Tabla~\ref{tab:hyperparams_train} resume los hiperparámetros de entrenamient
 \toprule
 \textbf{Hiperparámetro} & \textbf{XResNet1D-50} & \textbf{XResNet1D-101} & \textbf{ECGFounder-LoRA} \\
 \midrule
-Épocas             & 100  & 100  & 50   \\
-Tamaño de lote     & 128  & 128  & 64   \\
-Optimizador        & Adam & Adam & Adam \\
-LR máxima          & 1e-3 & 1e-3 & 5e-4 \\
-LR mínima          & 1e-5 & 1e-5 & 1e-6 \\
-Weight decay       & 1e-4 & 1e-4 & 1e-4 \\
+Épocas             & 50      & 50      & 30   \\
+Tamaño de lote     & 32      & 32      & 32   \\
+Optimizador        & Adam    & Adam    & Adam \\
+LR máxima          & 1e-3    & 1e-3    & 5e-4 \\
+Weight decay       & 1e-4    & 3e-4    & 1e-4 \\
 Scheduler          & 1-Cycle & 1-Cycle & 1-Cycle \\
+Dropout            & 0.5     & 0.7     & --- \\
 \bottomrule
 \end{tabular}}
 \end{table}
