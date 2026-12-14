@@ -137,6 +137,9 @@ class GradCAM1D:
 
     @staticmethod
     def for_xresnet1d(model: "torch.nn.Module") -> "GradCAM1D":
-        """Convenience constructor: hooks the last conv3 of stage4."""
-        target = model.stage4[-1].conv3
+        """Convenience constructor: hooks the last conv3 of the final stage."""
+        # model.stages is a Sequential of 4 Sequential stage groups
+        last_stage = list(model.stages.children())[-1]
+        last_block  = list(last_stage.children())[-1]
+        target = last_block.conv3
         return GradCAM1D(model, target)

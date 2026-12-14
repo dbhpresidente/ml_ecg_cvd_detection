@@ -238,6 +238,22 @@ La Tabla~\ref{tab:unified_ensemble} muestra las 10 mejores combinaciones encontr
 
 El resultado más importante de esta evaluación es que \textbf{ECGFounder-LoRA v2 aparece en las 10 primeras combinaciones}, lo que confirma que el modelo de fundación es complementario a las arquitecturas convolucionales por derivación. La combinación óptima — DualBranch-Gate + MLBF-CutMix-500Hz + ECGFounder-LoRA v2 — alcanza un AUC macro de \textbf{0.9270}, superando al ensamble heterogéneo principal (+0.0027) y al modelo de referencia S4D-ECG (0.9244) por +0.0026 puntos.
 
+La Figura~\ref{fig:unified_ensemble_space} resume el espacio de optimización del ensamble unificado. El panel (a) muestra la distribución de AUC de todas las combinaciones evaluadas: la mayoría se concentra entre 0.910--0.920, con el mejor resultado en 0.9270 en el extremo superior. El panel (b) confirma que ECGFounder-LoRA v2 y MLBF-CutMix-500Hz son los componentes con mayor frecuencia de aparición en el top-20, reflejando su complementariedad. El panel (c) ilustra que la ganancia de ensamble es máxima cuando se combina el modelo de fundación con arquitecturas convolucionales de alta diversidad, independientemente del AUC individual.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/fig_unified_ensemble_space.pdf}
+    \caption{Espacio de optimización del ensamble unificado (pool de 29 modelos). (a) Distribución de AUC de todas las combinaciones de 2 y 3 modelos; la línea roja marca el mejor resultado (0.9270) y la línea gris la referencia S4D-ECG (0.9244). (b) Frecuencia de cada modelo en las mejores 20 combinaciones: ECGFounder aparece en las 20, MLBF-CutMix-500Hz en 17 de 20. (c) AUC individual del modelo vs. mejor ensamble que lo contiene, mostrando que ECGFounder aporta la mayor ganancia de ensamble pese a no ser el mejor modelo individual.}
+    \label{fig:unified_ensemble_space}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/fig_per_lead_families.pdf}
+    \caption{AUC del mejor modelo individual por familia arquitectónica (barras) frente al techo del ensamble por derivación (línea punteada, 0.9242) y del ensamble unificado (línea sólida roja, 0.9270). Las familias convolucionales por derivación (azul) y los modelos del pipeline principal (naranja) se separan con línea vertical; la combinación de ambos paradigmas rompe el límite del ensamble puramente convolucional.}
+    \label{fig:per_lead_families}
+\end{figure}
+
 \section{Impacto de la Fusión con PTB-XL+}
 \label{sec:ptbxlplus}
 

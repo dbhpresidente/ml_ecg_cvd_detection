@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib
 import matplotlib.colors as mcolors
 import matplotlib.cm as cm
 from matplotlib.collections import LineCollection
@@ -22,7 +23,7 @@ LEAD_NAMES = ["I", "II", "III", "aVR", "aVL", "aVF",
 SUPERCLASS_NAMES = {0: "NORM", 1: "MI", 2: "STTC", 3: "CD", 4: "HYP"}
 
 # Colormap: green (low attention) → yellow → red (high attention)
-_CMAP = cm.get_cmap("RdYlGn_r")
+_CMAP = matplotlib.colormaps.get_cmap("RdYlGn_r")
 
 
 # ---------------------------------------------------------------------------
